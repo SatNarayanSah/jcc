@@ -1,13 +1,22 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Outfit, Playfair_Display } from "next/font/google";
 import "./globals.css";
+import TopBar from "@/components/TopBar";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
-const inter = Inter({ subsets: ["latin"] });
+const outfit = Outfit({ 
+  subsets: ["latin"],
+  variable: '--font-outfit',
+});
+
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  variable: '--font-playfair',
+});
 
 export const metadata: Metadata = {
-  title: "Janakpur Community College | Affordable Quality Education",
+  title: "Janakpur Community College | Empowering Future Leaders",
   description: "Janakpur Community College (JCC) provides affordable, quality, and career-oriented education in BIT, B.Sc. Agriculture, and BSW in Janakpurdham, Nepal.",
 };
 
@@ -17,8 +26,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="scroll-smooth">
-      <body className={inter.className}>
+    <html lang="en" className={`scroll-smooth ${outfit.variable} ${playfair.variable}`}>
+      <body className="antialiased">
+        <TopBar />
         <Navbar />
         <main className="min-h-screen">
           {children}
