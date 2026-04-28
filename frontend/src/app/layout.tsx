@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import { Outfit, Playfair_Display } from "next/font/google";
 import "./globals.css";
-import TopBar from "@/components/TopBar";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import { AuthProvider } from "@/context/AuthContext";
 
 const outfit = Outfit({ 
   subsets: ["latin"],
@@ -20,6 +18,8 @@ export const metadata: Metadata = {
   description: "Janakpur Community College (JCC) provides affordable, quality, and career-oriented education in BIT, B.Sc. Agriculture, and BSW in Janakpurdham, Nepal.",
 };
 
+import ConditionalLayout from "@/components/ConditionalLayout";
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -28,12 +28,11 @@ export default function RootLayout({
   return (
     <html lang="en" className={`scroll-smooth ${outfit.variable} ${playfair.variable}`}>
       <body className="antialiased">
-        <TopBar />
-        <Navbar />
-        <main className="min-h-screen">
-          {children}
-        </main>
-        <Footer />
+        <AuthProvider>
+          <ConditionalLayout>
+            {children}
+          </ConditionalLayout>
+        </AuthProvider>
       </body>
     </html>
   );

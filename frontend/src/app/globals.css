@@ -7,15 +7,15 @@
     --secondary: #C23A3A;
     --secondary-foreground: #FFFFFF;
     --secondary-hover: #A52F2F;
-    --background: #F5F7F8;
-    --foreground: #333333;
-    --card: #FFFFFF;
-    --card-foreground: #333333;
-    --muted: #7A8A8F;
-    --muted-foreground: #4A5A5F;
-    --accent-blue: #4A90A4;
-    --accent-red: #E06A6A;
-    --border: #E5E7EB;
+    --background: #F1F3F6;
+    --foreground: #2D3748;
+    --card: #F9FAFB;
+    --card-foreground: #2D3748;
+    --muted: #718096;
+    --muted-foreground: #4A5568;
+    --accent-blue: #3182CE;
+    --accent-red: #E53E3E;
+    --border: #E2E8F0;
   }
 }
 
@@ -44,25 +44,33 @@ body {
   margin: 0;
   padding: 0;
   -webkit-font-smoothing: antialiased;
+  font-size: 0.9375rem; /* Slightly smaller than 16px */
 }
 
 @layer components {
   .btn-primary {
-    @apply bg-secondary text-white px-8 py-3 rounded-full hover:bg-secondary-hover transition-all duration-300 font-semibold shadow-lg hover:shadow-secondary/30 active:scale-95;
+    @apply bg-secondary text-white px-6 py-2.5 rounded-xl hover:bg-secondary-hover transition-all duration-300 font-bold shadow-md hover:shadow-secondary/20 active:scale-95 text-sm;
   }
   .btn-outline {
-    @apply border-2 border-primary text-primary px-8 py-3 rounded-full hover:bg-primary hover:text-white transition-all duration-300 font-semibold;
+    @apply border-2 border-primary text-primary px-6 py-2.5 rounded-xl hover:bg-primary hover:text-white transition-all duration-300 font-bold text-sm;
   }
   .card-premium {
-    @apply bg-white shadow-xl shadow-black/5 rounded-2xl p-8 transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl hover:shadow-primary/10;
+    @apply bg-card shadow-lg shadow-black/5 rounded-xl p-6 transition-all duration-500 hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/5;
   }
   .container-custom {
-    @apply max-w-7xl mx-auto px-6 md:px-12;
+    @apply max-w-6xl mx-auto px-4 md:px-8;
   }
   .heading-xl {
-    @apply text-5xl md:text-7xl font-bold text-primary leading-tight tracking-tight;
+    @apply text-4xl md:text-5xl font-black text-primary leading-tight tracking-tight;
   }
   .heading-lg {
-    @apply text-4xl md:text-5xl font-bold text-primary leading-tight;
+    @apply text-3xl md:text-4xl font-black text-primary leading-tight;
+  }
+  .hide-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 }

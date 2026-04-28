@@ -5,7 +5,7 @@ import Categories from '@/components/Categories';
 import CourseCard from '@/components/CourseCard';
 import CTA from '@/components/CTA';
 import { motion } from 'framer-motion';
-import { BookOpen, GraduationCap, Users, Shield, Award, Lightbulb, ChevronRight, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { BookOpen, GraduationCap, Users, Shield, Award, Lightbulb, ChevronRight, ArrowRight, CheckCircle2, Wallet, Book, Home as HomeIcon, Truck } from 'lucide-react';
 import Link from 'next/link';
 
 export default function Home() {
@@ -143,40 +143,40 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Online Platform Intro */}
-      <section className="py-32 bg-white">
-        <div className="container-custom">
-          <div className="flex flex-col lg:flex-row gap-20 items-center">
-            <div className="lg:w-1/2">
-              <motion.div initial={{ opacity: 0, x: -50 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}>
-                <h4 className="text-secondary font-bold uppercase tracking-[0.3em] text-sm mb-6">Best Online Learning Platform</h4>
-                <h2 className="text-4xl md:text-6xl font-black text-primary mb-8 leading-[1.1] uppercase tracking-tighter">
-                  Develop Your Skills <br /> With <span className="text-secondary">Global Experts</span>
-                </h2>
-                <p className="text-muted-foreground text-lg mb-10 leading-relaxed">
-                  From blogs to emails to ad copies, auto-generate catchy, original, and high-converting copies in popular tones languages.
-                </p>
-                <ul className="space-y-4 mb-12">
-                  {['9/10 Average Satisfaction Rate', '96% Completion Rate', 'Friendly Environment & Expert Teacher'].map((item) => (
-                    <li key={item} className="flex items-center gap-4 text-primary font-bold uppercase tracking-widest text-sm">
-                      <CheckCircle2 className="text-secondary" size={24} />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-                <Link href="/courses" className="bg-primary text-white px-10 py-4 rounded-xl text-lg font-bold hover:bg-secondary transition-all shadow-xl shadow-primary/20 inline-block">
-                  Explore Our Courses
-                </Link>
-              </motion.div>
-            </div>
-            <div className="lg:w-1/2 relative">
-               <div className="aspect-[4/3] bg-background rounded-[2rem] overflow-hidden relative shadow-2xl">
-                  <div className="absolute inset-0 flex items-center justify-center text-primary/5 font-black text-6xl uppercase tracking-widest text-center px-10 rotate-12">
-                     Modern Learning Ecosystem
-                  </div>
-                  <div className="absolute inset-0 bg-gradient-to-tr from-primary/20 to-transparent"></div>
-               </div>
-            </div>
+      {/* Portal Access Section */}
+      <section className="py-32 bg-primary relative overflow-hidden">
+        <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-5"></div>
+        <div className="container-custom relative z-10">
+          <div className="text-center max-w-3xl mx-auto mb-20">
+            <h4 className="text-secondary font-bold uppercase tracking-[0.3em] text-sm mb-6">Access Portals</h4>
+            <h2 className="text-4xl md:text-6xl font-black text-white uppercase tracking-tighter leading-none">
+              One System, <span className="text-secondary">Every Role</span>
+            </h2>
+            <p className="text-white/60 mt-8 text-lg font-medium">Select a portal to explore the features tailored for each role in the Nepal College Management System.</p>
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            {[
+              { role: "Super Admin", id: "super-admin", icon: Shield },
+              { role: "Teacher", id: "teacher", icon: BookOpen },
+              { role: "Student", id: "student", icon: GraduationCap },
+              { role: "Accountant", id: "accountant", icon: Wallet },
+              { role: "Librarian", id: "librarian", icon: Book },
+              { role: "Parent", id: "parent", icon: Users },
+              { role: "Hostel Warden", id: "hostel-warden", icon: HomeIcon },
+              { role: "Transport", id: "transport-manager", icon: Truck }
+            ].map((item, i) => (
+              <Link 
+                key={i} 
+                href={`/dashboard/${item.id}`}
+                className="bg-white/5 backdrop-blur-xl border border-white/10 p-8 rounded-3xl flex flex-col items-center justify-center text-center hover:bg-secondary transition-all group hover:-translate-y-2 shadow-2xl"
+              >
+                <div className="w-16 h-16 bg-white/10 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                  <item.icon size={32} className="text-white" />
+                </div>
+                <span className="text-white font-black uppercase tracking-widest text-[10px]">{item.role}</span>
+              </Link>
+            ))}
           </div>
         </div>
       </section>

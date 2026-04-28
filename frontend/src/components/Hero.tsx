@@ -3,9 +3,12 @@
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useAuth } from '@/context/AuthContext';
 import { Users, FileText } from 'lucide-react';
 
 export default function Hero() {
+  const { isAuthenticated } = useAuth();
+  
   return (
     <section className="relative pt-20 pb-32 lg:pt-32 lg:pb-48 bg-background overflow-hidden">
       {/* Decorative background element */}
@@ -21,8 +24,8 @@ export default function Hero() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
             >
-              <h1 className="text-5xl md:text-7xl font-bold text-primary leading-[1.1] tracking-tight">
-                JCC is the <span className="text-secondary">best choice</span> for everyone!
+              <h1 className="text-5xl md:text-7xl font-bold text-primary leading-[1.1] tracking-tight uppercase">
+                Janakpur's <span className="text-secondary">Next Gen</span> <br /> College Portal
               </h1>
             </motion.div>
 
@@ -30,25 +33,27 @@ export default function Hero() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.2 }}
-              className="text-lg md:text-xl text-muted-foreground leading-relaxed max-w-2xl mx-auto lg:mx-0"
+              className="text-lg md:text-xl text-muted-foreground leading-relaxed max-w-2xl mx-auto lg:mx-0 font-medium"
             >
-              Janakpur Community College provides a world-class education designed to bridge the gap between academic excellence and professional success in the heart of Janakpurdham.
+              Experience the power of a fully automated campus. From admissions to examinations, manage everything with Nepal's most advanced CMS.
             </motion.p>
 
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.4 }}
-              className="flex justify-center lg:justify-start"
+              className="flex flex-col sm:flex-row justify-center lg:justify-start gap-4"
             >
-              <Link href="/courses" className="group relative inline-flex items-center gap-3 bg-primary text-white px-10 py-4 rounded-xl text-lg font-bold hover:bg-primary/95 transition-all shadow-xl shadow-primary/20 overflow-hidden">
-                <span className="relative z-10">Explore Courses</span>
-                <svg width="18" height="18" viewBox="0 0 13 10" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="relative z-10 group-hover:translate-x-1 transition-transform">
-                  <path d="M1,5 L11,5"></path>
-                  <polyline points="8 1 12 5 8 9"></polyline>
-                </svg>
+              <Link href={isAuthenticated ? "/dashboard/super-admin" : "/login"} className="group relative inline-flex items-center justify-center gap-3 bg-primary text-white px-10 py-4 rounded-xl text-lg font-bold hover:bg-primary/95 transition-all shadow-xl shadow-primary/20 overflow-hidden">
+                <span className="relative z-10">{isAuthenticated ? "Go to Dashboard" : "Enter Portal"}</span>
                 <div className="absolute inset-0 bg-secondary translate-y-full group-hover:translate-y-0 transition-transform duration-300"></div>
               </Link>
+              
+              {!isAuthenticated && (
+                <Link href="/register" className="inline-flex items-center justify-center gap-3 border-2 border-primary/10 text-primary px-10 py-4 rounded-xl text-lg font-bold hover:bg-primary hover:text-white transition-all">
+                  Register Now
+                </Link>
+              )}
             </motion.div>
           </div>
 
