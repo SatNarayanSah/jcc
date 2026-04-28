@@ -109,13 +109,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <Link 
                 key={idx}
                 href={href}
-                className={`flex items-center p-2 cursor-pointer rounded-lg transition-all duration-200 group ${
+                className={`flex items-center ${isSidebarOpen ? "p-2" : "h-10 justify-center"} cursor-pointer rounded-lg transition-all duration-200 group ${
                   isActive 
                     ? "bg-secondary text-white shadow-md shadow-secondary/10" 
                     : "text-white/40 hover:text-white hover:bg-white/5"
                 }`}
+                title={!isSidebarOpen ? item : ""}
               >
-                <div className="shrink-0">
+                <div className="shrink-0 flex items-center justify-center">
                    <Icon size={16} strokeWidth={isActive ? 2.5 : 2} />
                 </div>
                 {isSidebarOpen && (
