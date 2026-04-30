@@ -51,7 +51,7 @@ export class AuthService {
       return { requiresTwoFactor: true, userId: user.id };
     }
 
-    const payload = { id: user.id, role: user.role };
+    const payload = { id: user.id, role: user.role, mustChangePassword: user.mustChangePassword };
     const accessToken = generateAccessToken(payload);
     const refreshToken = generateRefreshToken(payload);
 
@@ -67,6 +67,7 @@ export class AuthService {
         email: user.email,
         mobile: user.mobile,
         profilePhoto: user.profilePhoto,
+        mustChangePassword: user.mustChangePassword,
       },
       accessToken,
       refreshToken,
@@ -78,7 +79,11 @@ export class AuthService {
     const user = await this.userRepository.findOne({ where: { refreshToken: token } });
     if (!user) throw new Error("Invalid refresh token");
 
-    const accessToken = generateAccessToken({ id: user.id, role: user.role });
+    const accessToken = generateAccessToken({
+      id: user.id,
+      role: user.role,
+      mustChangePassword: user.mustChangePassword,
+    });
     return { accessToken, expiresIn: 3600 };
   }
 
@@ -202,10 +207,53 @@ export class AuthService {
     }
 
     user.password = await bcrypt.hash(newPassword, 12);
+    user.mustChangePassword = false;
     user.passwordResetToken = "";
     user.passwordResetExpires = undefined as any;
     await this.userRepository.save(user);
 
     return { message: "Password has been reset successfully" };
+  }
+
+  async changePassword(userId: string, currentPassword: string, newPassword: string) {
+    const user = await this.userRepository
+      .createQueryBuilder("user")
+      .where("user.id = :id", { id: userId })
+      .addSelect("user.password")
+      .getOne();
+
+    if (!user || !user.password) {
+      throw new Error("User not found");
+    }
+
+    const ok = await bcrypt.compare(currentPassword, user.password);
+    if (!ok) {
+      throw new Error("Current password is incorrect");
+    }
+
+    user.password = await bcrypt.hash(newPassword, 12);
+    user.mustChangePassword = false;
+
+    const payload = { id: user.id, role: user.role, mustChangePassword: false };
+    const accessToken = generateAccessToken(payload);
+    const refreshToken = generateRefreshToken(payload);
+    user.refreshToken = refreshToken;
+
+    await this.userRepository.save(user);
+
+    return {
+      user: {
+        id: user.id,
+        username: user.username,
+        role: user.role,
+        email: user.email,
+        mobile: user.mobile,
+        profilePhoto: user.profilePhoto,
+        mustChangePassword: false,
+      },
+      accessToken,
+      refreshToken,
+      expiresIn: 3600,
+    };
   }
 }

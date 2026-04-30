@@ -1,21 +1,37 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import DataTable from "@/components/DataTable";
 import StatCard from "@/components/StatCard";
-import mockData from "@/data/mockData.json";
 import { GraduationCap, FileText, Calendar, Plus, Award, AlertCircle } from "lucide-react";
+import { apiClient, Exam as ApiExam } from "@/lib/api";
 
 export default function ExaminationsPage() {
+  const [exams, setExams] = useState<ApiExam[]>([]);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const load = async () => {
+      setError(null);
+      try {
+        const data = await apiClient.getExams({ limit: "50" });
+        setExams(data);
+      } catch (e: unknown) {
+        setError(e instanceof Error ? e.message : "Failed to load exams");
+      }
+    };
+    load();
+  }, []);
+
   const scheduleColumns = [
     { header: "Exam Name", accessor: "name" },
-    { header: "Start Date", accessor: "startDate" },
+    { header: "Created", accessor: "createdAt", render: (row: any) => (row.createdAt ? new Date(row.createdAt).toLocaleDateString() : "-") },
     { 
       header: "Status", 
       accessor: "status",
       render: (row: any) => (
         <span className="px-2 py-0.5 bg-blue-50/50 text-blue-700 rounded-md text-[9px] font-black uppercase tracking-widest">
-          {row.status}
+          {row.status || (row.isPublished ? "Published" : "Draft")}
         </span>
       )
     },
@@ -42,8 +58,8 @@ export default function ExaminationsPage() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <StatCard label="Upcoming Exams" value="2" icon={Calendar} />
-        <StatCard label="Results Pending" value="1" icon={FileText} />
+        <StatCard label="Exams" value={String(exams.length)} icon={Calendar} />
+        <StatCard label="Results Pending" value={String(exams.filter(e => !e.isPublished).length)} icon={FileText} />
         <StatCard label="Avg Pass Rate" value="88.4%" icon={Award} trend="+1.2%" />
       </div>
 
@@ -52,7 +68,7 @@ export default function ExaminationsPage() {
            <DataTable 
              title="Active Schedules"
              columns={scheduleColumns}
-             data={mockData.exams.schedules}
+             data={exams}
            />
         </div>
         <div className="lg:col-span-1 bg-[var(--card)] p-4 rounded-xl border border-gray-100 shadow-sm">
@@ -99,6 +115,8 @@ export default function ExaminationsPage() {
             ))}
          </div>
       </div>
+
+      {error && <p className="text-[10px] font-bold text-red-600 uppercase tracking-widest">{error}</p>}
     </div>
   );
 }

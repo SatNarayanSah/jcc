@@ -1,16 +1,21 @@
-import { Entity, Column } from "typeorm";
+import { Entity, Column, ManyToOne, JoinColumn } from "typeorm";
 import { BaseEntity } from "./BaseEntity";
+import { User } from "./User";
 
 @Entity("departments")
 export class Department extends BaseEntity {
   @Column()
   name: string;
 
-  @Column({ nullable: true })
+  @Column({ nullable: true, unique: true })
   code: string;
 
+  @ManyToOne(() => User, { nullable: true })
+  @JoinColumn({ name: "hodId" })
+  headOfDepartment: User;
+
   @Column({ nullable: true })
-  hodId: string; // User ID of HOD
+  hodId: string;
 
   @Column({ default: true })
   isActive: boolean;

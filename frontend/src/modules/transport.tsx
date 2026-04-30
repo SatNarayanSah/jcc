@@ -1,23 +1,39 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import DataTable from "@/components/DataTable";
 import StatCard from "@/components/StatCard";
-import mockData from "@/data/mockData.json";
 import { Truck, MapPin, Users, AlertTriangle, Plus, Droplets } from "lucide-react";
+import { apiClient, Vehicle as ApiVehicle } from "@/lib/api";
 
 export default function TransportPage() {
+  const [vehicles, setVehicles] = useState<ApiVehicle[]>([]);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const load = async () => {
+      setError(null);
+      try {
+        const data = await apiClient.getVehicles();
+        setVehicles(data);
+      } catch (e: unknown) {
+        setError(e instanceof Error ? e.message : "Failed to load vehicles");
+      }
+    };
+    load();
+  }, []);
+
   const routeColumns = [
-    { header: "Route ID", accessor: "id" },
-    { header: "Route Name", accessor: "name" },
-    { header: "Vehicle", accessor: "vehicle" },
-    { header: "Students", accessor: "students" },
+    { header: "Vehicle ID", accessor: "id" },
+    { header: "Name", accessor: "name" },
+    { header: "Number", accessor: "vehicleNumber" },
+    { header: "Type", accessor: "type" },
     {
       header: "Status",
       accessor: "id",
-      render: () => (
+      render: (row: any) => (
         <span className="px-2 py-0.5 bg-green-100/50 text-green-700 rounded-md text-[9px] font-black uppercase tracking-widest">
-          On Time
+          {row.status || "Active"}
         </span>
       )
     }
@@ -37,7 +53,7 @@ export default function TransportPage() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard label="Active Vehicles" value="12" icon={Truck} />
+        <StatCard label="Active Vehicles" value={String(vehicles.length)} icon={Truck} />
         <StatCard label="Passengers" value="450" icon={Users} />
         <StatCard label="Fuel Exp." value="NPR 45K" icon={Droplets} trend="+2%" />
         <StatCard label="Alerts" value="2" icon={AlertTriangle} trend="-1" />
@@ -48,7 +64,7 @@ export default function TransportPage() {
            <DataTable 
              title="Transit Logs"
              columns={routeColumns}
-             data={mockData.transport.routes}
+             data={vehicles}
            />
         </div>
         <div className="lg:col-span-1 bg-[var(--card)] p-4 rounded-xl border border-gray-100 shadow-sm">
@@ -75,6 +91,8 @@ export default function TransportPage() {
            </div>
         </div>
       </div>
+
+      {error && <p className="text-[10px] font-bold text-red-600 uppercase tracking-widest">{error}</p>}
     </div>
   );
 }

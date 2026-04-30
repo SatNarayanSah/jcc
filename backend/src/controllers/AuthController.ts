@@ -135,3 +135,36 @@ export const resetPassword = async (req: Request, res: Response) => {
     return sendError(res, 400, "BAD_REQUEST", error.message);
   }
 };
+
+export const changePassword = async (req: any, res: Response) => {
+  const userId = req.user?.id;
+  const { currentPassword, newPassword } = req.body;
+
+  if (!userId) {
+    return sendError(res, 401, "UNAUTHORIZED", "Not authenticated");
+  }
+
+  if (!currentPassword || !newPassword) {
+    return sendError(res, 400, "BAD_REQUEST", "currentPassword and newPassword are required");
+  }
+
+  try {
+    const result = await authService.changePassword(userId, currentPassword, newPassword);
+
+    res.cookie("accessToken", result.accessToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      maxAge: 15 * 60 * 1000,
+    });
+
+    res.cookie("refreshToken", result.refreshToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
+
+    return sendResponse(res, 200, true, "Password changed successfully", result);
+  } catch (error: any) {
+    return sendError(res, 400, "BAD_REQUEST", error.message);
+  }
+};

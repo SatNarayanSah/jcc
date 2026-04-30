@@ -1,27 +1,42 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import DataTable from "@/components/DataTable";
 import StatCard from "@/components/StatCard";
-import mockData from "@/data/mockData.json";
 import { Wallet, CreditCard, Banknote, History, Filter, Plus } from "lucide-react";
+import { apiClient, Payment as ApiPayment, FeeStructure as ApiFeeStructure } from "@/lib/api";
 
 export default function FeeAccountsPage() {
+  const [payments, setPayments] = useState<ApiPayment[]>([]);
+  const [fees, setFees] = useState<ApiFeeStructure[]>([]);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const load = async () => {
+      setError(null);
+      try {
+        const [p, f] = await Promise.all([apiClient.getPayments({ limit: "50" }), apiClient.getFeeStructures({ limit: "50" })]);
+        setPayments(p);
+        setFees(f);
+      } catch (e: unknown) {
+        setError(e instanceof Error ? e.message : "Failed to load finance data");
+      }
+    };
+    load();
+  }, []);
+
   const columns = [
     { header: "Receipt #", accessor: "id" },
     { 
       header: "Student", 
       accessor: "studentId",
-      render: (row: any) => {
-        const student = mockData.students.find(s => s.id === row.studentId);
-        return student?.name || row.studentId;
-      }
+      render: (row: any) => row.studentId || row.student?.user?.username || "-"
     },
-    { header: "Date", accessor: "date" },
+    { header: "Date", accessor: "createdAt", render: (row: any) => (row.createdAt ? new Date(row.createdAt).toLocaleDateString() : "-") },
     { 
       header: "Amount", 
       accessor: "amount",
-      render: (row: any) => <span className="font-black text-gray-900">NPR {row.amount.toLocaleString()}</span>
+      render: (row: any) => <span className="font-black text-gray-900">NPR {row.amount?.toLocaleString?.() || row.amount}</span>
     },
     { 
       header: "Method", 
@@ -65,7 +80,7 @@ export default function FeeAccountsPage() {
            <DataTable 
              title="Recent Collections"
              columns={columns}
-             data={mockData.fees.collections}
+             data={payments}
            />
         </div>
         <div className="lg:col-span-1 bg-[var(--card)] p-4 rounded-xl border border-gray-100 shadow-sm">
@@ -76,18 +91,20 @@ export default function FeeAccountsPage() {
               </button>
            </div>
            <div className="space-y-2">
-              {mockData.fees.categories.map((cat, i) => (
+              {fees.map((cat: any, i) => (
                 <div key={i} className="p-3 bg-[var(--background)] border border-gray-100 rounded-lg flex items-center justify-between group hover:bg-white transition-all">
                    <div>
-                     <p className="font-black text-gray-900 uppercase tracking-tighter text-[11px]">{cat.name}</p>
+                     <p className="font-black text-gray-900 uppercase tracking-tighter text-[11px]">{cat.name || cat.program?.name || "Fee"}</p>
                      <p className="text-[9px] text-gray-400 font-bold uppercase tracking-widest">Global Category</p>
                    </div>
-                   <p className="font-black text-primary text-[12px]">NPR {cat.amount.toLocaleString()}</p>
+                   <p className="font-black text-primary text-[12px]">NPR {(cat.amount || 0).toLocaleString?.() || cat.amount || "-"}</p>
                 </div>
               ))}
            </div>
         </div>
       </div>
+
+      {error && <p className="text-[10px] font-bold text-red-600 uppercase tracking-widest">{error}</p>}
     </div>
   );
 }

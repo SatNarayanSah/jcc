@@ -5,7 +5,7 @@ import PortalLayout from "@/components/PortalLayout";
 import { 
   Users, UserCheck, Calendar, Filter, Download, 
   Search, MoreHorizontal, Mail, Phone, MapPin,
-  GraduationCap, CalendarDays, Award
+  GraduationCap, CalendarDays, Award, Book
 } from "lucide-react";
 
 const mockStudents = [

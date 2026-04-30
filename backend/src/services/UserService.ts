@@ -16,6 +16,8 @@ export class UserService {
   private readonly roleCreationRules: Record<UserRole, UserRole[]> = {
     [UserRole.SUPER_ADMIN]: [UserRole.ADMIN],
     [UserRole.ADMIN]: [
+      UserRole.FACULTY,
+      UserRole.STAFF,
       UserRole.ACCOUNTANT,
       UserRole.LIBRARIAN,
       UserRole.TEACHER,
@@ -25,6 +27,8 @@ export class UserService {
       UserRole.STUDENT,
       UserRole.PARENT,
     ],
+    [UserRole.FACULTY]: [],
+    [UserRole.STAFF]: [],
     [UserRole.ACCOUNTANT]: [],
     [UserRole.LIBRARIAN]: [],
     [UserRole.TEACHER]: [],
@@ -105,6 +109,7 @@ export class UserService {
     const verificationToken = crypto.randomBytes(32).toString("hex");
     userData.emailVerificationToken = verificationToken;
     userData.isEmailVerified = false;
+    userData.mustChangePassword = true;
 
     const user = this.userRepository.create(userData);
     const savedUser = await this.userRepository.save(user);
@@ -148,6 +153,7 @@ export class UserService {
   async resetPassword(id: string, newPassword: string) {
     const user = await this.getUserById(id);
     user.password = await bcrypt.hash(newPassword, 12);
+    user.mustChangePassword = true;
     return await this.userRepository.save(user);
   }
 }

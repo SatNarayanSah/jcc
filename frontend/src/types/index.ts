@@ -10,6 +10,8 @@
 export type UserRole = 
   | 'super_admin' 
   | 'admin' 
+  | 'faculty'
+  | 'staff'
   | 'accountant' 
   | 'librarian' 
   | 'teacher' 
@@ -295,6 +297,8 @@ export function isUserRole(value: any): value is UserRole {
   const validRoles: UserRole[] = [
     'super_admin',
     'admin',
+    'faculty',
+    'staff',
     'accountant',
     'librarian',
     'teacher',

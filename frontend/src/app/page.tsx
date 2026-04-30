@@ -152,7 +152,7 @@ export default function Home() {
             <h2 className="text-3xl md:text-4xl font-black text-white uppercase tracking-tighter leading-none">
               One System, <span className="text-secondary">Every Role</span>
             </h2>
-            <p className="text-white/60 mt-4 text-base font-medium">Select a portal to explore the features tailored for each role in the Nepal College Management System.</p>
+            <p className="text-white/60 mt-4 text-base font-medium">Select a portal to explore features tailored for each role in the Janakpur Community College Management System.</p>
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">

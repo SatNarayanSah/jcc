@@ -1,15 +1,31 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import DataTable from "@/components/DataTable";
 import StatCard from "@/components/StatCard";
-import mockData from "@/data/mockData.json";
 import { Book, BookOpen, Clock, DollarSign, Plus, Search } from "lucide-react";
+import { apiClient, Book as ApiBook } from "@/lib/api";
 
 export default function LibraryPage() {
+  const [books, setBooks] = useState<ApiBook[]>([]);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const load = async () => {
+      setError(null);
+      try {
+        const data = await apiClient.getBooks({ limit: "200" });
+        setBooks(data);
+      } catch (e: unknown) {
+        setError(e instanceof Error ? e.message : "Failed to load books");
+      }
+    };
+    load();
+  }, []);
+
   const bookColumns = [
     { header: "Book ID", accessor: "id" },
-    { header: "Title", accessor: "title" },
+    { header: "Title", accessor: "title", render: (row: any) => row.title || row.name || "-" },
     { header: "Author", accessor: "author" },
     { header: "Category", accessor: "category" },
     { 
@@ -42,10 +58,10 @@ export default function LibraryPage() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard label="Total Books" value="15,420" icon={Book} />
-        <StatCard label="Issued" value="420" icon={BookOpen} trend="+12" />
-        <StatCard label="Overdue" value="18" icon={Clock} trend="-2" />
-        <StatCard label="Fine Coll." value="NPR 12.5K" icon={DollarSign} />
+        <StatCard label="Total Books" value={String(books.length)} icon={Book} />
+        <StatCard label="Issued" value={String(books.filter(b => (b.status || '').toLowerCase() !== 'available').length)} icon={BookOpen} />
+        <StatCard label="Overdue" value="-" icon={Clock} />
+        <StatCard label="Fine Coll." value="-" icon={DollarSign} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -53,23 +69,16 @@ export default function LibraryPage() {
            <DataTable 
              title="Library Catalog"
              columns={bookColumns}
-             data={mockData.library.books}
+             data={books}
            />
         </div>
         <div className="lg:col-span-1 space-y-4">
            <div className="bg-[var(--card)] p-4 rounded-xl border border-gray-100 shadow-sm">
               <h3 className="text-[11px] font-black text-gray-900 uppercase tracking-widest mb-4">Recent Issues</h3>
               <div className="space-y-2">
-                 {mockData.library.issues.map((issue, i) => (
-                   <div key={i} className="p-3 bg-[var(--background)] border border-gray-100 rounded-lg">
-                      <p className="font-black text-gray-900 text-[11px] uppercase tracking-tight">Student: {issue.studentId}</p>
-                      <p className="text-[9px] text-gray-500 font-bold uppercase mt-1">Book: {issue.bookId}</p>
-                      <div className="flex items-center justify-between mt-2 text-[9px] font-black uppercase">
-                         <span className="text-primary tracking-widest">Due: {issue.dueDate}</span>
-                         <button className="text-secondary hover:underline">Return</button>
-                      </div>
-                   </div>
-                 ))}
+                <div className="p-3 bg-[var(--background)] border border-gray-100 rounded-lg">
+                  <p className="text-[10px] font-bold text-gray-500">Issue/return history is not yet surfaced in the UI.</p>
+                </div>
               </div>
            </div>
            
@@ -81,6 +90,8 @@ export default function LibraryPage() {
            </div>
         </div>
       </div>
+
+      {error && <p className="text-[10px] font-bold text-red-600 uppercase tracking-widest">{error}</p>}
     </div>
   );
 }

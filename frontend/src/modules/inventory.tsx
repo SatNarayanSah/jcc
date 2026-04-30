@@ -1,16 +1,27 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import DataTable from "@/components/DataTable";
 import StatCard from "@/components/StatCard";
 import { Package, Plus, AlertCircle, TrendingUp, History } from "lucide-react";
+import { apiClient, Asset as ApiAsset } from "@/lib/api";
 
 export default function InventoryPage() {
-  const inventoryData = [
-    { id: "INV001", name: "Dell Latitude 5420", category: "IT Assets", qty: 25, status: "In Stock" },
-    { id: "INV002", name: "Whiteboard Markers", category: "Stationery", qty: 120, status: "Low Stock" },
-    { id: "INV003", name: "Scientific Calculator", category: "Lab Equipment", qty: 15, status: "In Stock" }
-  ];
+  const [inventoryData, setInventoryData] = useState<ApiAsset[]>([]);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const load = async () => {
+      setError(null);
+      try {
+        const data = await apiClient.getAssets();
+        setInventoryData(data);
+      } catch (e: unknown) {
+        setError(e instanceof Error ? e.message : "Failed to load assets");
+      }
+    };
+    load();
+  }, []);
 
   const columns = [
     { header: "Asset ID", accessor: "id" },
@@ -44,8 +55,8 @@ export default function InventoryPage() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard label="Total Assets" value="1,250" icon={Package} />
-        <StatCard label="Low Stock" value="8" icon={AlertCircle} trend="+2" />
+        <StatCard label="Total Assets" value={String(inventoryData.length)} icon={Package} />
+        <StatCard label="Low Stock" value={String(inventoryData.filter(a => (a.status || '').toLowerCase().includes('low')).length)} icon={AlertCircle} />
         <StatCard label="Added Month" value="24" icon={TrendingUp} />
         <StatCard label="Total Value" value="NPR 1.8M" icon={History} />
       </div>
@@ -55,6 +66,7 @@ export default function InventoryPage() {
         columns={columns}
         data={inventoryData}
       />
+      {error && <p className="text-[10px] font-bold text-red-600 uppercase tracking-widest">{error}</p>}
     </div>
   );
 }

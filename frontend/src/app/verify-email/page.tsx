@@ -1,12 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { apiClient } from '@/lib/api';
 import { CheckCircle, XCircle, Loader, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 
-export default function VerifyEmailPage() {
+function VerifyEmailPageInner() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const token = searchParams.get('token');
@@ -23,19 +23,12 @@ export default function VerifyEmailPage() {
 
     const verifyToken = async () => {
       try {
-        const response = await fetch(`http://localhost:5000/api/v1/auth/verify-email?token=${token}`);
-        const data = await response.json();
-        
-        if (data.success) {
-          setStatus('success');
-          setMessage('Your email has been verified successfully!');
-        } else {
-          setStatus('error');
-          setMessage(data.message || 'Verification failed.');
-        }
+        await apiClient.verifyEmail(token);
+        setStatus('success');
+        setMessage('Your email has been verified successfully!');
       } catch (err) {
         setStatus('error');
-        setMessage('An error occurred during verification. Please try again later.');
+        setMessage(err instanceof Error ? err.message : 'An error occurred during verification. Please try again later.');
       }
     };
 
@@ -81,5 +74,13 @@ export default function VerifyEmailPage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function VerifyEmailPage() {
+  return (
+    <Suspense fallback={null}>
+      <VerifyEmailPageInner />
+    </Suspense>
   );
 }

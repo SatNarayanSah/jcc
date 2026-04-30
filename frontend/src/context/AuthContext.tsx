@@ -11,6 +11,7 @@ interface User {
   role: string;
   mobile?: string;
   profilePhoto?: string;
+  mustChangePassword?: boolean;
 }
 
 interface AuthContextType {
@@ -18,6 +19,7 @@ interface AuthContextType {
   isLoading: boolean;
   isAuthenticated: boolean;
   login: (credentials: LoginRequest) => Promise<void>;
+  changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
   logout: () => Promise<void>;
   error: string | null;
   clearError: () => void;
@@ -44,6 +46,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             role: profile.role,
             mobile: profile.mobile,
             profilePhoto: profile.profilePhoto,
+            mustChangePassword: profile.mustChangePassword,
           });
         }
       } catch (err) {
@@ -71,10 +74,39 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         role: response.user.role,
         mobile: response.user.mobile,
         profilePhoto: response.user.profilePhoto,
+        mustChangePassword: response.user.mustChangePassword,
       });
-      router.push(`/dashboard`);
-    } catch (err: any) {
-      const errorMessage = err.message || "Login failed";
+      if (response.user.mustChangePassword) {
+        router.push("/change-password");
+      } else {
+        router.push(`/dashboard`);
+      }
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : "Login failed";
+      setError(errorMessage);
+      throw new Error(errorMessage);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const changePassword = async (currentPassword: string, newPassword: string) => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const response = await apiClient.changePassword(currentPassword, newPassword);
+      setUser({
+        id: response.user.id,
+        username: response.user.username,
+        email: response.user.email,
+        role: response.user.role,
+        mobile: response.user.mobile,
+        profilePhoto: response.user.profilePhoto,
+        mustChangePassword: response.user.mustChangePassword,
+      });
+      router.push("/dashboard");
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : "Failed to change password";
       setError(errorMessage);
       throw new Error(errorMessage);
     } finally {
@@ -106,6 +138,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isLoading,
         isAuthenticated: !!user,
         login,
+        changePassword,
         logout,
         error,
         clearError,

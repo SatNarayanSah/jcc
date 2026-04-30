@@ -10,6 +10,7 @@ import userRoutes from "./routes/userRoutes";
 import academicRoutes from "./routes/academicRoutes";
 import admissionRoutes from "./routes/admissionRoutes";
 import studentRoutes from "./routes/studentRoutes";
+import publicRoutes from "./routes/publicRoutes";
 import { setupSwagger } from "./config/swagger";
 import cookieParser from "cookie-parser";
 import { User, UserRole } from "./entities/User";
@@ -48,6 +49,7 @@ app.use("/api/v1/staff", require("./routes/staffRoutes").default);
 app.use("/api/v1/facilities", require("./routes/facilityRoutes").default);
 app.use("/api/v1/reports", require("./routes/reportRoutes").default);
 app.use("/api/v1/settings", require("./routes/settingsRoutes").default);
+app.use("/api/v1/public", publicRoutes);
 
 // Root Route
 app.get("/", (req, res) => {
@@ -84,6 +86,7 @@ const seedSuperAdmin = async () => {
       role: UserRole.SUPER_ADMIN,
       isActive: true,
       isEmailVerified: false,
+      mustChangePassword: false,
       emailVerificationToken: verificationToken,
     });
 

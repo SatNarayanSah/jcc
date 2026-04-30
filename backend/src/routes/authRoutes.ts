@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { login, logout, refresh, getMe, sendOtp, verifyOtp, verifyEmail, resendVerification, forgotPassword, resetPassword } from "../controllers/AuthController";
+import { login, logout, refresh, getMe, sendOtp, verifyOtp, verifyEmail, resendVerification, forgotPassword, resetPassword, changePassword } from "../controllers/AuthController";
 import { authenticate } from "../middlewares/authMiddleware";
 
 const router = Router();
@@ -87,6 +87,8 @@ router.post("/forgot-password", (req, res, next) => {
  *     tags: [Authentication]
  */
 router.post("/reset-password", resetPassword);
+
+router.post("/change-password", authenticate, changePassword);
 
 /**
  * @swagger

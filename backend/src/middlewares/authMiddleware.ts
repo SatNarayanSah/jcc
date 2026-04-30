@@ -33,3 +33,20 @@ export const authenticate = (
   req.user = decoded;
   next();
 };
+
+export const requirePasswordChangeCompleted = (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction
+) => {
+  // Backward-compatible: tokens issued before this feature won't have the flag.
+  if (req.user?.mustChangePassword) {
+    return sendError(
+      res,
+      403,
+      "PASSWORD_CHANGE_REQUIRED",
+      "You must change your password before accessing the dashboard."
+    );
+  }
+  next();
+};

@@ -123,6 +123,30 @@ export default function UsersPage() {
   };
 
   const allowedRoles: string[] = user?.role ? ROLE_OPTIONS[user.role] ?? [] : [];
+
+  const toggleCreateForm = () => {
+    setShowForm((prev) => {
+      const next = !prev;
+      if (next) {
+        const defaultRole = allowedRoles[0] ?? "student";
+        setFormData((fd) => ({
+          ...fd,
+          role: allowedRoles.length && !allowedRoles.includes(fd.role) ? defaultRole : fd.role,
+        }));
+      }
+      return next;
+    });
+  };
+
+  // If the allowed roles change (or form is opened) ensure we never keep an invalid role selected.
+  useEffect(() => {
+    if (!showForm) return;
+    if (!allowedRoles.length) return;
+    if (allowedRoles.includes(formData.role)) return;
+
+    setFormData((fd) => ({ ...fd, role: allowedRoles[0] }));
+  }, [showForm, allowedRoles, formData.role]);
+
   const filteredUsers = (users ?? []).filter(u =>
     u.username.toLowerCase().includes(searchQuery.toLowerCase()) ||
     u.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -193,7 +217,7 @@ export default function UsersPage() {
             </div>
           </div>
           <button
-            onClick={() => setShowForm(!showForm)}
+            onClick={toggleCreateForm}
             className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition whitespace-nowrap"
           >
             <Plus className="w-5 h-5" />

@@ -1,28 +1,47 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import DataTable from "@/components/DataTable";
 import StatCard from "@/components/StatCard";
-import mockData from "@/data/mockData.json";
 import { CalendarCheck, Search, CheckCircle, XCircle, AlertCircle, Users, UserX, TrendingUp } from "lucide-react";
+import { apiClient } from "@/lib/api";
 
 export default function AttendancePage() {
+  const [logs, setLogs] = useState<any[]>([]);
+  const [classes, setClasses] = useState<any[]>([]);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const load = async () => {
+      setError(null);
+      try {
+        const data = await apiClient.getAttendance();
+        const classData = await apiClient.getAcademicClasses();
+        // backend returns flexible shapes; handle array or {records:[]}
+        const arr = Array.isArray(data) ? data : data?.records || data?.attendance || [];
+        setLogs(arr);
+        setClasses(classData);
+      } catch (e: unknown) {
+        setError(e instanceof Error ? e.message : "Failed to load attendance");
+      }
+    };
+    load();
+  }, []);
+
   const columns = [
-    { header: "Date", accessor: "date" },
+    { header: "Date (BS)", accessor: "dateBS" },
     { 
       header: "Student", 
       accessor: "studentId",
       render: (row: any) => {
-        const student = mockData.students.find(s => s.id === row.studentId);
-        return student?.name || row.studentId;
+        return row.student?.fullNameEn || row.studentId || "-";
       }
     },
     { 
       header: "Class", 
       accessor: "classId",
       render: (row: any) => {
-        const cls = mockData.classes.find(c => c.id === row.classId);
-        return cls?.name || row.classId;
+        return row.class?.section || row.classId || "-";
       }
     },
     { 
@@ -30,7 +49,7 @@ export default function AttendancePage() {
       accessor: "status",
       render: (row: any) => (
         <div className="flex items-center gap-1.5">
-          {row.status === 'P' ? (
+          {(row.status || "").toString().toUpperCase() === 'P' ? (
             <span className="flex items-center gap-1 text-green-600 font-black uppercase text-[9px] tracking-widest bg-green-50/50 px-2 py-0.5 rounded-md">
               <CheckCircle size={10} /> Present
             </span>
@@ -69,8 +88,12 @@ export default function AttendancePage() {
           <div className="flex-1 w-full space-y-1">
             <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest ml-1">Select Class</label>
             <select className="w-full px-3 py-2 bg-[var(--background)] border-none rounded-lg focus:ring-1 focus:ring-primary/20 font-bold text-sm">
-              <option>BSc CSIT 1st Sem</option>
-              <option>BBS 2nd Year</option>
+              <option value="">All Classes</option>
+              {classes.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.program?.name || "Program"} {c.semester ? `Sem ${c.semester}` : `Year ${c.year || "-"}`} - {c.section}
+                </option>
+              ))}
             </select>
           </div>
           <div className="flex-1 w-full space-y-1">
@@ -106,8 +129,9 @@ export default function AttendancePage() {
       <DataTable 
         title="Attendance Logs"
         columns={columns}
-        data={mockData.attendance}
+        data={logs}
       />
+      {error && <p className="text-[10px] font-bold text-red-600 uppercase tracking-widest">{error}</p>}
     </div>
   );
 }

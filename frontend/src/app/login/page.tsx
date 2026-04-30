@@ -53,7 +53,7 @@ export default function LoginPage() {
               </svg>
             </div>
           </div>
-          <h1 className="text-4xl font-bold text-gray-900 mb-2">Nepal CMS</h1>
+          <h1 className="text-4xl font-bold text-gray-900 mb-2">Janakpur Community College CMS</h1>
           <p className="text-gray-600">College Management System</p>
         </div>
 
@@ -149,24 +149,9 @@ export default function LoginPage() {
             </button>
           </form>
 
-          {/* Divider */}
-          <div className="my-6 relative">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-gray-300" />
-            </div>
-            <div className="relative flex justify-center text-sm">
-              <span className="px-2 bg-white text-gray-500">Or</span>
-            </div>
-          </div>
+         
 
-          {/* System Info */}
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-sm text-blue-800">
-            <p className="font-semibold mb-2">Demo Credentials:</p>
-            <div className="space-y-1">
-              <p>Super Admin: <code className="bg-blue-100 px-2 py-1 rounded text-xs font-mono">superadmin</code> / <code className="bg-blue-100 px-2 py-1 rounded text-xs font-mono">superadmin123</code></p>
-              <p className="text-[10px] opacity-70 italic">(Super Admin creates Admins)</p>
-            </div>
-          </div>
+        
         </div>
 
         {/* Footer */}

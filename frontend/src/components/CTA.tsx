@@ -23,7 +23,7 @@ export default function CTA() {
             </h2>
             <p className="text-lg text-white/70 mb-10 max-w-2xl mx-auto leading-relaxed">
               Become part of a vibrant community dedicated to excellence, innovation, 
-              and practical learning. Your future in BIT, Agriculture, or Social Work starts here.
+              and practical learning. Explore current programs and join Janakpur Community College.
             </p>
             <div className="flex flex-wrap justify-center gap-4">
               <Link href="/admissions" className="btn-primary text-base">

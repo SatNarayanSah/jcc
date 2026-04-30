@@ -5,6 +5,7 @@ import { User } from "./User";
 import { Program } from "./Program";
 import { AcademicYear } from "./AcademicYear";
 import { Section } from "./Section";
+import { Semester } from "./Semester";
 
 @Entity("enrollments")
 export class Enrollment extends BaseEntity {
@@ -20,6 +21,9 @@ export class Enrollment extends BaseEntity {
 
   @ManyToOne(() => AcademicYear)
   academicYear: AcademicYear;
+
+  @ManyToOne(() => Semester, { nullable: true })
+  semester: Semester;
 
   @Column({ unique: true })
   rollNumber: string;
@@ -47,8 +51,8 @@ export class Enrollment extends BaseEntity {
 
   @Column({
     type: "enum",
-    enum: ["active", "inactive", "graduated", "transferred", "expelled"],
-    default: "active",
+    enum: ["enrolled", "dropped", "completed", "active", "inactive", "graduated", "transferred", "expelled"],
+    default: "enrolled",
   })
   status: string;
 

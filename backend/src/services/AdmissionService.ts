@@ -1,7 +1,7 @@
 import { AppDataSource } from "../config/database";
 import { Inquiry, InquiryStatus } from "../entities/Inquiry";
 import { Application, ApplicationStatus } from "../entities/Application";
-import { Student, StudentStatus } from "../entities/Student";
+import { Student, StudentStatus, AdmissionStatus } from "../entities/Student";
 import { User, UserRole } from "../entities/User";
 import { Class } from "../entities/Class";
 import { Repository, QueryRunner } from "typeorm";
@@ -124,6 +124,7 @@ export class AdmissionService {
         user: savedUser,
         fullNameEn: application.fullNameEn,
         fullNameNp: application.fullNameNp,
+        admissionNumber: application.applicationId,
         rollNumber: `ROLL-${application.applicationId.split('-').pop()}`,
         dobAD: application.dobAD,
         dobBS: application.dobBS,
@@ -131,6 +132,8 @@ export class AdmissionService {
         program: application.program,
         currentClass: { id: classId } as Class,
         status: StudentStatus.ACTIVE,
+        admissionStatus: AdmissionStatus.ENROLLED,
+        admissionFormData: application, // Store raw application data
         fatherName: application.fatherName,
         motherName: application.motherName,
         guardianPhone: application.guardianPhone,

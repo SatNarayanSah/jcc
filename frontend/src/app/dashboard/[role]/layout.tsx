@@ -77,11 +77,16 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     }
 
     if (!isLoading && user) {
+      if (user.mustChangePassword) {
+        router.push("/change-password");
+        return;
+      }
       const userRoleSlug = user.role.replace("_", "-");
-      const isAuthorized = user.role === "super_admin" || user.role === "admin" || userRoleSlug === role;
+      // Only super_admin can access other role dashboards.
+      const isAuthorized = user.role === "super_admin" || userRoleSlug === role;
       
       if (!isAuthorized) {
-        router.push("/dashboard");
+        router.push(`/dashboard/${userRoleSlug}`);
       }
     }
   }, [isLoading, isAuthenticated, user, role, router]);

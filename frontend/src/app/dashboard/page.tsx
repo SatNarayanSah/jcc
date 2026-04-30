@@ -31,7 +31,16 @@ export default function DashboardSelection() {
     if (!isLoading && !isAuthenticated) {
       router.push("/login");
     }
-  }, [isLoading, isAuthenticated, router]);
+    if (!isLoading && isAuthenticated && user?.mustChangePassword) {
+      router.push("/change-password");
+    }
+
+    // Only super_admin can access the dashboard role-selection page.
+    if (!isLoading && isAuthenticated && user && user.role !== "super_admin") {
+      const roleSlug = user.role.replace("_", "-");
+      router.push(`/dashboard/${roleSlug}`);
+    }
+  }, [isLoading, isAuthenticated, user, router]);
 
   if (isLoading) {
     return (
@@ -43,6 +52,11 @@ export default function DashboardSelection() {
 
   if (!isAuthenticated) {
     return null; // Will redirect via useEffect
+  }
+
+  // Non-super_admin users are redirected to their own dashboard.
+  if (user?.role !== "super_admin") {
+    return null;
   }
 
   // If user is not super_admin or admin, maybe they should only see their own dashboard
@@ -108,7 +122,7 @@ export default function DashboardSelection() {
 
         <div className="mt-16 bg-indigo-900 rounded-3xl p-8 text-white flex flex-col md:flex-row items-center justify-between">
           <div className="mb-6 md:mb-0 md:mr-8 text-center md:text-left">
-            <h2 className="text-2xl font-bold mb-2">Nepal CMS Dashboard</h2>
+            <h2 className="text-2xl font-bold mb-2"> Dashboard</h2>
             <p className="text-indigo-200">Fully integrated with backend authentication and role-based access control.</p>
           </div>
           <div className="flex space-x-4">

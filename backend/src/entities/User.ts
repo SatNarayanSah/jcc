@@ -5,6 +5,8 @@ import * as bcrypt from "bcryptjs";
 export enum UserRole {
   SUPER_ADMIN = "super_admin",
   ADMIN = "admin",
+  FACULTY = "faculty",
+  STAFF = "staff",
   ACCOUNTANT = "accountant",
   LIBRARIAN = "librarian",
   TEACHER = "teacher",
@@ -41,6 +43,10 @@ export class User extends BaseEntity {
 
   @Column({ default: false })
   isEmailVerified: boolean;
+
+  // Enforced for admin-created accounts: user must change password before using the system.
+  @Column({ default: false })
+  mustChangePassword: boolean;
 
   @Column({ nullable: true })
   emailVerificationToken: string;

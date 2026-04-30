@@ -1,16 +1,32 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import DataTable from "@/components/DataTable";
 import StatCard from "@/components/StatCard";
-import mockData from "@/data/mockData.json";
 import { Briefcase, UserCheck, UserX, Plus, Mail, Phone, Users } from "lucide-react";
+import { apiClient, Staff as ApiStaff } from "@/lib/api";
 
 export default function StaffHRPage() {
+  const [staff, setStaff] = useState<ApiStaff[]>([]);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const load = async () => {
+      setError(null);
+      try {
+        const data = await apiClient.getStaff({ limit: "100" });
+        setStaff(data);
+      } catch (e: unknown) {
+        setError(e instanceof Error ? e.message : "Failed to load staff");
+      }
+    };
+    load();
+  }, []);
+
   const columns = [
-    { header: "Name", accessor: "name" },
-    { header: "Role", accessor: "role" },
-    { header: "Department", accessor: "dept" },
+    { header: "Name", accessor: "fullName", render: (row: any) => row.fullName || row.user?.username || "-" },
+    { header: "Role", accessor: "role", render: (row: any) => row.user?.role || "-" },
+    { header: "Department", accessor: "department", render: (row: any) => row.department || row.department?.name || "-" },
     { 
       header: "Status", 
       accessor: "status",
@@ -52,17 +68,18 @@ export default function StaffHRPage() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard label="Total Staff" value="85" icon={Users} />
-        <StatCard label="Teachers" value="62" icon={UserCheck} />
-        <StatCard label="Admin Staff" value="18" icon={Briefcase} />
-        <StatCard label="On Leave" value="5" icon={UserX} trend="+1" />
+        <StatCard label="Total Staff" value={String(staff.length)} icon={Users} />
+        <StatCard label="Teachers" value={String(staff.filter(s => (s.user?.role || '').includes('teacher')).length)} icon={UserCheck} />
+        <StatCard label="Admin Staff" value={String(staff.filter(s => ['admin', 'super_admin'].includes(s.user?.role || '')).length)} icon={Briefcase} />
+        <StatCard label="Other" value={String(staff.filter(s => !['admin', 'super_admin'].includes(s.user?.role || '') && !(s.user?.role || '').includes('teacher')).length)} icon={UserX} />
       </div>
 
       <DataTable 
         title="Employee Directory"
         columns={columns}
-        data={mockData.staff}
+        data={staff}
       />
+      {error && <p className="text-[10px] font-bold text-red-600 uppercase tracking-widest">{error}</p>}
     </div>
   );
 }

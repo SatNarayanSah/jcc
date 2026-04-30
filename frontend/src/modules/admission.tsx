@@ -1,14 +1,28 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import DataTable from "@/components/DataTable";
 import Modal from "@/components/Modal";
 import StatCard from "@/components/StatCard";
-import mockData from "@/data/mockData.json";
 import { UserCheck, UserPlus, ClipboardList, CheckCircle2, XCircle } from "lucide-react";
+import { apiClient, Inquiry as ApiInquiry } from "@/lib/api";
 
 export default function AdmissionPage() {
-  const [inquiries, setInquiries] = useState(mockData.inquiries);
+  const [inquiries, setInquiries] = useState<ApiInquiry[]>([]);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const load = async () => {
+      setError(null);
+      try {
+        const res = await apiClient.getInquiries({ limit: "50" });
+        setInquiries(res.inquiries);
+      } catch (e: unknown) {
+        setError(e instanceof Error ? e.message : "Failed to load inquiries");
+      }
+    };
+    load();
+  }, []);
 
   const columns = [
     { header: "ID", accessor: "id" },
@@ -66,6 +80,7 @@ export default function AdmissionPage() {
         columns={columns}
         data={inquiries}
       />
+      {error && <p className="text-[10px] font-bold text-red-600 uppercase tracking-widest">{error}</p>}
     </div>
   );
 }

@@ -1,9 +1,26 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { PieChart, FileText, Download, TrendingUp, Users, Wallet, GraduationCap } from "lucide-react";
+import { apiClient } from "@/lib/api";
 
 export default function ReportsPage() {
+  const [stats, setStats] = useState<any>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const load = async () => {
+      setError(null);
+      try {
+        const s = await apiClient.getDashboardStats();
+        setStats(s);
+      } catch (e: unknown) {
+        setError(e instanceof Error ? e.message : "Failed to load dashboard stats");
+      }
+    };
+    load();
+  }, []);
+
   const reportTypes = [
     { name: "Academic Performance", desc: "Student GPA, pass/fail ratios, and analysis.", icon: GraduationCap, color: "bg-blue-50/50 text-blue-600" },
     { name: "Financial Audit", desc: "Revenue, fee collection, and outstanding dues.", icon: Wallet, color: "bg-green-50/50 text-green-600" },
@@ -79,8 +96,15 @@ export default function ReportsPage() {
                   <p className="text-[10px] text-gray-500 font-bold leading-tight">Overall student GPA across all college programs.</p>
                </div>
             </div>
+            {stats && (
+              <pre className="mt-6 text-[10px] font-bold text-gray-500 bg-[var(--background)] border border-gray-100 rounded-lg p-3 overflow-auto max-h-48">
+                {JSON.stringify(stats, null, 2)}
+              </pre>
+            )}
          </div>
       </div>
+
+      {error && <p className="text-[10px] font-bold text-red-600 uppercase tracking-widest">{error}</p>}
     </div>
   );
 }

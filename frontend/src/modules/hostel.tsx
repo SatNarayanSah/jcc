@@ -1,12 +1,28 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import DataTable from "@/components/DataTable";
 import StatCard from "@/components/StatCard";
-import mockData from "@/data/mockData.json";
 import { Home, Coffee, AlertCircle, Plus, Users, ShieldAlert } from "lucide-react";
+import { apiClient, Room as ApiRoom } from "@/lib/api";
 
 export default function HostelPage() {
+  const [rooms, setRooms] = useState<ApiRoom[]>([]);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const load = async () => {
+      setError(null);
+      try {
+        const data = await apiClient.getRooms();
+        setRooms(data);
+      } catch (e: unknown) {
+        setError(e instanceof Error ? e.message : "Failed to load rooms");
+      }
+    };
+    load();
+  }, []);
+
   const roomColumns = [
     { header: "Room #", accessor: "id" },
     { header: "Type", accessor: "type" },
@@ -39,8 +55,8 @@ export default function HostelPage() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard label="Total Capacity" value="450" icon={Home} />
-        <StatCard label="Occupied Beds" value="382" icon={Users} />
+        <StatCard label="Total Rooms" value={String(rooms.length)} icon={Home} />
+        <StatCard label="Occupied Beds" value="-" icon={Users} />
         <StatCard label="Complaints" value="12" icon={AlertCircle} />
         <StatCard label="Security" value="Active" icon={ShieldAlert} />
       </div>
@@ -50,7 +66,7 @@ export default function HostelPage() {
            <DataTable 
              title="Room Inventory"
              columns={roomColumns}
-             data={mockData.hostel.rooms}
+             data={rooms}
            />
         </div>
         <div className="lg:col-span-1 bg-[var(--card)] p-4 rounded-xl border border-gray-100 shadow-sm">
@@ -87,6 +103,8 @@ export default function HostelPage() {
            </div>
         </div>
       </div>
+
+      {error && <p className="text-[10px] font-bold text-red-600 uppercase tracking-widest">{error}</p>}
     </div>
   );
 }

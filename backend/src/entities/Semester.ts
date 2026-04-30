@@ -21,4 +21,7 @@ export class Semester extends BaseEntity {
 
   @Column({ type: "enum", enum: ["semester", "annual"] })
   type: string;
+
+  @Column({ default: false })
+  isCurrent: boolean;
 }

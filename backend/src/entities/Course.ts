@@ -1,11 +1,15 @@
 import { Entity, Column, ManyToOne } from 'typeorm';
 import { BaseEntity } from './BaseEntity';
 import { Program } from './Program';
+import { Department } from './Department';
 
 @Entity('courses')
 export class Course extends BaseEntity {
   @ManyToOne(() => Program)
   program: Program;
+
+  @ManyToOne(() => Department, { nullable: true })
+  department: Department;
 
   @Column()
   name: string;

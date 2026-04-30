@@ -15,6 +15,13 @@ export enum StudentStatus {
   SUSPENDED = 'suspended',
 }
 
+export enum AdmissionStatus {
+  PENDING = 'pending',
+  APPROVED = 'approved',
+  REJECTED = 'rejected',
+  ENROLLED = 'enrolled',
+}
+
 export enum Gender {
   MALE = 'male',
   FEMALE = 'female',
@@ -34,7 +41,10 @@ export class Student extends BaseEntity {
   @Column({ nullable: true })
   fullNameNp: string;
 
-  @Column({ unique: true })
+  @Column({ unique: true, nullable: true })
+  admissionNumber: string;
+
+  @Column({ unique: true, nullable: true })
   rollNumber: string;
 
   @Column({ unique: true, nullable: true })
@@ -98,6 +108,12 @@ export class Student extends BaseEntity {
 
   @Column({ nullable: true })
   admissionDate: string;  // BS date
+
+  @Column({ type: 'enum', enum: AdmissionStatus, default: AdmissionStatus.PENDING })
+  admissionStatus: AdmissionStatus;
+
+  @Column({ type: 'jsonb', nullable: true })
+  admissionFormData: any;
 
   @Column({ type: 'enum', enum: StudentStatus, default: StudentStatus.ACTIVE })
   status: StudentStatus;

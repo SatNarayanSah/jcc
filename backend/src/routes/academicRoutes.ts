@@ -10,12 +10,13 @@ import {
   getClasses,
   createClass,
 } from "../controllers/AcademicController";
-import { authenticate } from "../middlewares/authMiddleware";
+import { authenticate, requirePasswordChangeCompleted } from "../middlewares/authMiddleware";
 import { authorize } from "../middlewares/roleMiddleware";
 
 const router = Router();
 
 router.use(authenticate);
+router.use(requirePasswordChangeCompleted);
 
 /**
  * @swagger

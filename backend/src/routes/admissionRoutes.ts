@@ -8,7 +8,7 @@ import {
   generateMeritList,
   admitStudent,
 } from "../controllers/AdmissionController";
-import { authenticate } from "../middlewares/authMiddleware";
+import { authenticate, requirePasswordChangeCompleted } from "../middlewares/authMiddleware";
 import { authorize } from "../middlewares/roleMiddleware";
 
 const router = Router();
@@ -86,6 +86,7 @@ router.post("/inquire", createInquiry);
 
 // Protected routes
 router.use(authenticate);
+router.use(requirePasswordChangeCompleted);
 
 /**
  * @swagger

@@ -4,7 +4,7 @@ import {
   createNotice,
   deleteNotice,
 } from "../controllers/NoticeController";
-import { authenticate } from "../middlewares/authMiddleware";
+import { authenticate, requirePasswordChangeCompleted } from "../middlewares/authMiddleware";
 import { authorize } from "../middlewares/roleMiddleware";
 
 const router = Router();
@@ -35,6 +35,7 @@ router.get("/", getNotices);
 
 // Protected routes
 router.use(authenticate);
+router.use(requirePasswordChangeCompleted);
 
 /**
  * @swagger

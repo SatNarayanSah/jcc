@@ -6,7 +6,7 @@ import {
   Users, UserCheck, CalendarCheck, Wallet, Activity, Banknote, Clock, 
   Coins, AlertCircle, TrendingUp, FileText, Book, BookOpen, DollarSign, 
   Video, UserX, FileEdit, Calendar, CheckCircle, TrendingDown, 
-  MessageSquare, GraduationCap, CreditCard, Star, Bell, Home, Tool, 
+  MessageSquare, GraduationCap, CreditCard, Star, Bell, Home, Wrench, 
   Coffee, Truck, AlertTriangle, Droplets, Menu, X, LogOut, ChevronRight,
   Search, Settings, LayoutDashboard, UserPlus, ClipboardList, PenTool
 } from "lucide-react";
