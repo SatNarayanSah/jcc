@@ -77,12 +77,7 @@ export default function Navbar() {
                 >
                   Login
                 </Link>
-                <Link
-                  href="/register"
-                  className="bg-secondary text-white px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-secondary-hover transition-all shadow-lg shadow-secondary/20"
-                >
-                  Register
-                </Link>
+                
               </div>
             ) : (
               <div className="flex items-center space-x-4">
