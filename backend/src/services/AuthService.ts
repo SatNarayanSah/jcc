@@ -2,6 +2,9 @@ import { AppDataSource } from "../config/database";
 import { User } from "../entities/User";
 import { generateAccessToken, generateRefreshToken } from "../utils/auth";
 import { Repository } from "typeorm";
+import * as bcrypt from "bcryptjs";
+import crypto from "crypto";
+import { sendVerificationEmail, sendPasswordResetEmail } from "../utils/email";
 
 export class AuthService {
   private userRepository: Repository<User>;
@@ -11,19 +14,35 @@ export class AuthService {
   }
 
   async login(username: string, password: string) {
-    const user = await this.userRepository.findOne({
-      where: [
-        { username },
-        { email: username },
-        { mobile: username },
-      ]
-    });
-
-    if (!user || !user.isActive) {
-      throw new Error("Invalid credentials or account deactivated");
+    if (!username || !password) {
+      throw new Error("Username and password are required");
     }
 
-    const isPasswordValid = await user.comparePassword(password);
+    // Use QueryBuilder to explicitly include the password field
+    const user = await this.userRepository.createQueryBuilder("user")
+      .where("user.username = :username OR user.email = :username OR user.mobile = :username", { username })
+      .addSelect("user.password")
+      .getOne();
+
+    if (!user) {
+      throw new Error("Invalid credentials");
+    }
+
+    if (!user.isActive) {
+      throw new Error("Account deactivated");
+    }
+
+    if (!user.isEmailVerified) {
+      throw new Error("Please verify your email address before logging in");
+    }
+
+    if (!user.password) {
+      console.error("[AuthService] Password hash is missing for user:", user.username);
+      throw new Error("Invalid credentials"); // Keep generic for security
+    }
+
+    const isPasswordValid = await bcrypt.compare(password, user.password);
+    
     if (!isPasswordValid) {
       throw new Error("Invalid credentials");
     }
@@ -98,7 +117,7 @@ export class AuthService {
     const user = await this.userRepository.findOne({ where: { mobile } });
     if (!user) throw new Error("User with this mobile number not found");
 
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    const otp = Math.floor(100000 + Math.random() * 1000000).toString().padStart(6, '0');
     const otpExpiresAt = new Date(Date.now() + 5 * 60 * 1000); // 5 minutes
 
     user.otp = otp;
@@ -112,5 +131,81 @@ export class AuthService {
     const user = await this.userRepository.findOne({ where: { id: userId } });
     if (!user) throw new Error("User not found");
     return user;
+  }
+
+  async verifyEmail(token: string) {
+    const user = await this.userRepository.findOne({ where: { emailVerificationToken: token } });
+    if (!user) {
+      throw new Error("Invalid or expired verification token");
+    }
+
+    user.isEmailVerified = true;
+    user.emailVerificationToken = "";
+    await this.userRepository.save(user);
+
+    return { message: "Email verified successfully" };
+  }
+
+  async resendVerification(email: string) {
+    const user = await this.userRepository.findOne({ where: { email } });
+    if (!user) {
+      throw new Error("User not found");
+    }
+
+    if (user.isEmailVerified) {
+      throw new Error("Email is already verified");
+    }
+
+    const token = crypto.randomBytes(32).toString("hex");
+    user.emailVerificationToken = token;
+    await this.userRepository.save(user);
+
+    await sendVerificationEmail(user.email, token);
+    return { message: "Verification email resent" };
+  }
+
+  async forgotPassword(email: string) {
+    const user = await this.userRepository.findOne({ where: { email } });
+    if (!user) {
+      // For security, don't reveal if user exists
+      if (process.env.NODE_ENV !== "production") {
+        console.log(`[AuthService] forgotPassword: no user found for email=${email}`);
+      }
+      return { message: "If an account with that email exists, we have sent a reset link." };
+    }
+
+    const token = crypto.randomBytes(32).toString("hex");
+    user.passwordResetToken = token;
+    user.passwordResetExpires = new Date(Date.now() + 3600000); // 1 hour
+    await this.userRepository.save(user);
+
+    try {
+      await sendPasswordResetEmail(user.email, token);
+    } catch (err) {
+      // Keep the response generic to avoid account enumeration, but log the real failure.
+      console.error(
+        "[AuthService] forgotPassword: failed to send reset email:",
+        (err as Error).message
+      );
+    }
+    return { message: "If an account with that email exists, we have sent a reset link." };
+  }
+
+  async resetUserPassword(token: string, newPassword: string) {
+    const user = await this.userRepository.createQueryBuilder("user")
+      .where("user.passwordResetToken = :token", { token })
+      .andWhere("user.passwordResetExpires > :now", { now: new Date() })
+      .getOne();
+
+    if (!user) {
+      throw new Error("Invalid or expired reset token");
+    }
+
+    user.password = await bcrypt.hash(newPassword, 12);
+    user.passwordResetToken = "";
+    user.passwordResetExpires = undefined as any;
+    await this.userRepository.save(user);
+
+    return { message: "Password has been reset successfully" };
   }
 }

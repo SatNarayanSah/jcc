@@ -10,10 +10,11 @@ import {
   Coffee, Truck, AlertTriangle, Droplets, Menu, X, LogOut, ChevronRight,
   Search, Settings, LayoutDashboard, Database, Shield, BookMarked,
   UserPlus, FileCheck, Landmark, ClipboardList, Briefcase, MapPin, 
-  Package, PieChart, Sliders
+  Package, PieChart, Sliders, Loader
 } from "lucide-react";
 import dashboardsData from "@/data/dashboards.json";
 import Link from "next/link";
+import { useAuth } from "@/context/AuthContext";
 
 const iconMap: Record<string, any> = {
   "Dashboard": LayoutDashboard,
@@ -61,6 +62,7 @@ const iconMap: Record<string, any> = {
 };
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+  const { user, isAuthenticated, isLoading, logout } = useAuth();
   const params = useParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -68,10 +70,40 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const [isSidebarOpen, setSidebarOpen] = useState(true);
   const dashboard = (dashboardsData.roles as any)[role];
 
-  if (!dashboard) return <>{children}</>;
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      router.push("/login");
+      return;
+    }
+
+    if (!isLoading && user) {
+      const userRoleSlug = user.role.replace("_", "-");
+      const isAuthorized = user.role === "super_admin" || user.role === "admin" || userRoleSlug === role;
+      
+      if (!isAuthorized) {
+        router.push("/dashboard");
+      }
+    }
+  }, [isLoading, isAuthenticated, user, role, router]);
+
+  if (isLoading) {
+    return (
+      <div className="h-screen w-screen flex items-center justify-center bg-gray-50">
+        <Loader className="w-12 h-12 text-primary animate-spin" />
+      </div>
+    );
+  }
+
+  if (!isAuthenticated || !dashboard) {
+    return null;
+  }
 
   const getIcon = (name: string) => {
     return iconMap[name] || LayoutDashboard;
+  };
+
+  const handleLogout = async () => {
+    await logout();
   };
 
   return (
@@ -130,7 +162,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </nav>
 
         <div className="p-3 border-t border-white/5 relative z-10">
-          <div className="flex items-center p-1.5 cursor-pointer hover:bg-white/5 rounded-lg transition-all text-white/40 hover:text-white group">
+          <div 
+            onClick={handleLogout}
+            className="flex items-center p-1.5 cursor-pointer hover:bg-white/5 rounded-lg transition-all text-white/40 hover:text-white group"
+          >
             <LogOut size={16} />
             {isSidebarOpen && <span className="ml-2.5 font-bold text-[10px] uppercase tracking-wider">Logout</span>}
           </div>
@@ -162,11 +197,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
             <div className="flex items-center gap-2.5 cursor-pointer hover:bg-gray-100 p-1 rounded-lg transition-all group">
               <div className="flex flex-col items-end">
-                <span className="text-[10px] font-black text-gray-900 leading-tight">Admin User</span>
-                <span className="text-[8px] text-gray-400 font-bold uppercase tracking-widest">{role.replace("-", " ")}</span>
+                <span className="text-[10px] font-black text-gray-900 leading-tight">{user?.username}</span>
+                <span className="text-[8px] text-gray-400 font-bold uppercase tracking-widest">{user?.role.replace("_", " ")}</span>
               </div>
               <div className="w-7 h-7 bg-primary rounded-lg flex items-center justify-center font-black text-white text-[11px] shadow-sm group-hover:scale-105 transition-transform">
-                AU
+                {user?.username.charAt(0).toUpperCase()}
               </div>
             </div>
           </div>

@@ -10,21 +10,21 @@ export default function Hero() {
   const { isAuthenticated } = useAuth();
   
   return (
-    <section className="relative pt-20 pb-32 lg:pt-32 lg:pb-48 bg-background overflow-hidden">
+    <section className="relative p-5 bg-background overflow-hidden">
       {/* Decorative background element */}
       <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[100px] -mr-64 -mt-32"></div>
       
       <div className="container-custom relative z-10">
-        <div className="flex flex-col lg:flex-row items-center gap-16 lg:gap-24">
+        <div className="flex flex-col lg:flex-row items-center gap-10 lg:gap-16">
           
           {/* Left Column: Content */}
-          <div className="flex-1 space-y-8 text-center lg:text-left">
+          <div className="flex-1 space-y-6 text-center lg:text-left">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
             >
-              <h1 className="text-5xl md:text-7xl font-bold text-primary leading-[1.1] tracking-tight uppercase">
+              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-primary leading-[1.1] tracking-tight uppercase">
                 Janakpur's <span className="text-secondary">Next Gen</span> <br /> College Portal
               </h1>
             </motion.div>
@@ -33,7 +33,7 @@ export default function Hero() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.2 }}
-              className="text-lg md:text-xl text-muted-foreground leading-relaxed max-w-2xl mx-auto lg:mx-0 font-medium"
+              className="text-base md:text-lg text-muted-foreground leading-relaxed max-w-xl mx-auto lg:mx-0 font-medium"
             >
               Experience the power of a fully automated campus. From admissions to examinations, manage everything with Nepal's most advanced CMS.
             </motion.p>
@@ -44,13 +44,13 @@ export default function Hero() {
               transition={{ duration: 0.6, delay: 0.4 }}
               className="flex flex-col sm:flex-row justify-center lg:justify-start gap-4"
             >
-              <Link href={isAuthenticated ? "/dashboard/super-admin" : "/login"} className="group relative inline-flex items-center justify-center gap-3 bg-primary text-white px-10 py-4 rounded-xl text-lg font-bold hover:bg-primary/95 transition-all shadow-xl shadow-primary/20 overflow-hidden">
+              <Link href={isAuthenticated ? "/dashboard/super-admin" : "/login"} className="group relative inline-flex items-center justify-center gap-2 bg-primary text-white px-8 py-3 rounded-xl text-base font-bold hover:bg-primary/95 transition-all shadow-lg shadow-primary/20 overflow-hidden">
                 <span className="relative z-10">{isAuthenticated ? "Go to Dashboard" : "Enter Portal"}</span>
                 <div className="absolute inset-0 bg-secondary translate-y-full group-hover:translate-y-0 transition-transform duration-300"></div>
               </Link>
               
               {!isAuthenticated && (
-                <Link href="/register" className="inline-flex items-center justify-center gap-3 border-2 border-primary/10 text-primary px-10 py-4 rounded-xl text-lg font-bold hover:bg-primary hover:text-white transition-all">
+                <Link href="/register" className="inline-flex items-center justify-center gap-2 border-2 border-primary/10 text-primary px-8 py-3 rounded-xl text-base font-bold hover:bg-primary hover:text-white transition-all">
                   Register Now
                 </Link>
               )}
@@ -68,8 +68,8 @@ export default function Hero() {
               <Image 
                 src="/assets/images/all-img/home-image.png" 
                 alt="Janakpur Community College Campus" 
-                width={600} 
-                height={700}
+                width={500} 
+                height={600}
                 className="w-full h-auto object-cover"
                 priority
               />
@@ -81,14 +81,14 @@ export default function Hero() {
               initial={{ opacity: 0, x: 50 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.6, delay: 0.6 }}
-              className="absolute -left-4 md:-left-12 bottom-12 bg-white p-5 rounded-2xl shadow-2xl flex items-center gap-4 border border-gray-100 group hover:scale-105 transition-transform"
+              className="absolute -left-4 md:-left-8 bottom-8 bg-white p-4 rounded-2xl shadow-xl flex items-center gap-3 border border-gray-100 group hover:scale-105 transition-transform"
             >
-              <div className="w-12 h-12 bg-secondary/10 rounded-xl flex items-center justify-center text-secondary">
-                <Users size={24} />
+              <div className="w-10 h-10 bg-secondary/10 rounded-xl flex items-center justify-center text-secondary">
+                <Users size={20} />
               </div>
               <div>
-                <h2 className="text-2xl font-bold text-primary leading-tight">7500+</h2>
-                <span className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Active student</span>
+                <h2 className="text-xl font-bold text-primary leading-tight">7500+</h2>
+                <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Active student</span>
               </div>
             </motion.div>
 
@@ -97,14 +97,14 @@ export default function Hero() {
               initial={{ opacity: 0, x: -50 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.6, delay: 0.8 }}
-              className="absolute -right-4 md:-right-8 top-12 bg-white p-5 rounded-2xl shadow-2xl flex items-center gap-4 border border-gray-100 group hover:scale-105 transition-transform"
+              className="absolute -right-4 md:-right-6 top-8 bg-white p-4 rounded-2xl shadow-xl flex items-center gap-3 border border-gray-100 group hover:scale-105 transition-transform"
             >
-              <div className="w-12 h-12 bg-accent-blue/10 rounded-xl flex items-center justify-center text-accent-blue">
-                <FileText size={24} />
+              <div className="w-10 h-10 bg-accent-blue/10 rounded-xl flex items-center justify-center text-accent-blue">
+                <FileText size={20} />
               </div>
               <div>
-                <h2 className="text-2xl font-bold text-primary leading-tight">4500+</h2>
-                <span className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Online Course</span>
+                <h2 className="text-xl font-bold text-primary leading-tight">4500+</h2>
+                <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Online Course</span>
               </div>
             </motion.div>
 

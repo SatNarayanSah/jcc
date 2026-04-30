@@ -8,13 +8,11 @@ const authService = new AuthService();
 export const login = async (req: Request, res: Response) => {
   const { username, password } = req.body;
   try {
-    const result = await authService.login(username, password);
+    const result = await authService.login(username, password) as any;
     
     if (result.requiresTwoFactor) {
       return sendResponse(res, 200, true, "OTP required", result);
     }
-
-    // Set Cookies
     res.cookie("accessToken", result.accessToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
@@ -94,5 +92,46 @@ export const getMe = async (req: any, res: Response) => {
     return sendResponse(res, 200, true, "User profile fetched", user);
   } catch (error: any) {
     return sendError(res, 404, "NOT_FOUND", error.message);
+  }
+};
+
+export const verifyEmail = async (req: Request, res: Response) => {
+  const { token } = req.query;
+  try {
+    const result = await authService.verifyEmail(token as string);
+    return sendResponse(res, 200, true, result.message);
+  } catch (error: any) {
+    return sendError(res, 400, "BAD_REQUEST", error.message);
+  }
+};
+
+export const resendVerification = async (req: Request, res: Response) => {
+  const { email } = req.body;
+  try {
+    const result = await authService.resendVerification(email);
+    return sendResponse(res, 200, true, result.message);
+  } catch (error: any) {
+    return sendError(res, 400, "BAD_REQUEST", error.message);
+  }
+};
+
+export const forgotPassword = async (req: Request, res: Response) => {
+  const { email } = req.body;
+  console.log(`[DEBUG] forgotPassword controller called with email: ${email}`);
+  try {
+    const result = await authService.forgotPassword(email);
+    return sendResponse(res, 200, true, result.message);
+  } catch (error: any) {
+    return sendError(res, 400, "BAD_REQUEST", error.message);
+  }
+};
+
+export const resetPassword = async (req: Request, res: Response) => {
+  const { token, newPassword } = req.body;
+  try {
+    const result = await authService.resetUserPassword(token, newPassword);
+    return sendResponse(res, 200, true, result.message);
+  } catch (error: any) {
+    return sendError(res, 400, "BAD_REQUEST", error.message);
   }
 };

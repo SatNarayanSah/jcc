@@ -2,6 +2,7 @@ import "reflect-metadata";
 import { DataSource } from "typeorm";
 import dotenv from "dotenv";
 import { Client } from "pg";
+import path from "path";
 
 dotenv.config();
 
@@ -40,8 +41,10 @@ export const AppDataSource = new DataSource({
   database: dbName,
   synchronize: true, // Auto migration (schema sync)
   logging: false,
-  entities: ["src/entities/**/*.ts"],
-  migrations: ["src/migrations/**/*.ts"],
+  // Resolve relative to compiled location so it works in both:
+  // - ts-node dev: backend/src/config -> backend/src/entities/*.ts
+  // - node dist:   backend/dist/config -> backend/dist/entities/*.js
+  entities: [path.join(__dirname, "..", "entities", "**", "*.{ts,js}")],
+  migrations: [path.join(__dirname, "..", "migrations", "**", "*.{ts,js}")],
   subscribers: [],
 });
-

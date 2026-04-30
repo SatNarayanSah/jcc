@@ -1,6 +1,9 @@
 import { AppDataSource } from "../config/database";
 import { User, UserRole } from "../entities/User";
 import { Like, Repository } from "typeorm";
+import * as bcrypt from "bcryptjs";
+import * as crypto from "crypto";
+import { sendVerificationEmail } from "../utils/email";
 
 export class UserService {
   private userRepository: Repository<User>;
@@ -8,6 +11,29 @@ export class UserService {
   constructor() {
     this.userRepository = AppDataSource.getRepository(User);
   }
+
+  // Role-based creation rules
+  private readonly roleCreationRules: Record<UserRole, UserRole[]> = {
+    [UserRole.SUPER_ADMIN]: [UserRole.ADMIN],
+    [UserRole.ADMIN]: [
+      UserRole.ACCOUNTANT,
+      UserRole.LIBRARIAN,
+      UserRole.TEACHER,
+      UserRole.CLASS_TEACHER,
+      UserRole.HOSTEL_WARDEN,
+      UserRole.TRANSPORT_MANAGER,
+      UserRole.STUDENT,
+      UserRole.PARENT,
+    ],
+    [UserRole.ACCOUNTANT]: [],
+    [UserRole.LIBRARIAN]: [],
+    [UserRole.TEACHER]: [],
+    [UserRole.CLASS_TEACHER]: [],
+    [UserRole.STUDENT]: [],
+    [UserRole.PARENT]: [],
+    [UserRole.HOSTEL_WARDEN]: [],
+    [UserRole.TRANSPORT_MANAGER]: [],
+  };
 
   async getAllUsers(filters: {
     page?: number;
@@ -43,8 +69,15 @@ export class UserService {
     };
   }
 
-  async createUser(userData: Partial<User>) {
-    const { email, username, mobile } = userData;
+  /**
+   * Create user with role-based authorization
+   * - SUPER_ADMIN can create ADMIN
+   * - ADMIN can create ACCOUNTANT, LIBRARIAN, TEACHER, etc.
+   */
+  async createUser(userData: Partial<User>, creatorId?: string, creatorRole?: UserRole) {
+    const { email, username, mobile, role, password } = userData;
+    
+    // Check for duplicate
     const existingUser = await this.userRepository.findOne({
       where: [{ email }, { username }, { mobile }],
     });
@@ -53,8 +86,44 @@ export class UserService {
       throw new Error("Email, username, or mobile already exists");
     }
 
+    // Check role-based permissions if creatorRole is provided
+    if (creatorRole) {
+      const allowedRoles = this.roleCreationRules[creatorRole];
+      if (!allowedRoles.includes(role as UserRole)) {
+        throw new Error(
+          `${creatorRole} can only create users with roles: ${allowedRoles.join(", ") || "none"}`
+        );
+      }
+    }
+
+    // Hash password if provided
+    if (password) {
+      userData.password = await bcrypt.hash(password, 12);
+    }
+
+    // Generate verification token
+    const verificationToken = crypto.randomBytes(32).toString("hex");
+    userData.emailVerificationToken = verificationToken;
+    userData.isEmailVerified = false;
+
     const user = this.userRepository.create(userData);
-    return await this.userRepository.save(user);
+    const savedUser = await this.userRepository.save(user);
+
+    // Send verification email
+    if (savedUser.email) {
+      try {
+        await sendVerificationEmail(savedUser.email, verificationToken);
+      } catch (err) {
+        console.error("Failed to send verification email:", (err as Error).message);
+        // We don't throw error here to allow user creation to succeed
+      }
+    }
+
+    return savedUser;
+  }
+
+  async createUserAsAdmin(userData: Partial<User>, creatorRole: UserRole) {
+    return this.createUser(userData, undefined, creatorRole);
   }
 
   async getUserById(id: string) {
@@ -78,7 +147,7 @@ export class UserService {
 
   async resetPassword(id: string, newPassword: string) {
     const user = await this.getUserById(id);
-    user.password = newPassword;
+    user.password = await bcrypt.hash(newPassword, 12);
     return await this.userRepository.save(user);
   }
 }

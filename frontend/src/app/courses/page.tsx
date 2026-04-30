@@ -13,7 +13,7 @@ export default function CoursesPage() {
       duration: "4 Years",
       career: ["Software Developer", "Network Administrator", "System Analyst", "IT Consultant", "Database Manager"],
       eligibility: "10+2 (Science or Management with Mathematics) or equivalent with minimum 45% marks.",
-      icon: <BookOpen className="text-secondary" size={32} />
+      icon: <BookOpen className="text-secondary" size={24} />
     },
     {
       id: "ag",
@@ -22,7 +22,7 @@ export default function CoursesPage() {
       duration: "4 Years",
       career: ["Agricultural Officer", "Farm Manager", "Research Scientist", "Agribusiness Consultant", "Soil Conservationist"],
       eligibility: "10+2 (Science) or equivalent with Biology and minimum 45% marks.",
-      icon: <Clock className="text-secondary" size={32} />
+      icon: <Clock className="text-secondary" size={24} />
     },
     {
       id: "bsw",
@@ -31,68 +31,68 @@ export default function CoursesPage() {
       duration: "3 Years",
       career: ["Social Worker", "NGO/INGO Officer", "Community Organizer", "Human Rights Activist", "Counselor"],
       eligibility: "10+2 or equivalent in any stream with minimum 45% marks.",
-      icon: <GraduationCap className="text-secondary" size={32} />
+      icon: <GraduationCap className="text-secondary" size={24} />
     }
   ];
 
   return (
-    <div className="pt-20">
+    <div className="pt-12">
       {/* Header */}
-      <section className="bg-primary text-white py-20 mb-20">
+      <section className="bg-primary text-white py-12 mb-12">
         <div className="container-custom text-center">
           <motion.h1 
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="text-4xl md:text-6xl font-bold mb-6"
+            className="text-3xl md:text-5xl font-bold mb-4"
           >
             Academic Programs
           </motion.h1>
-          <p className="text-xl text-gray-300 max-w-3xl mx-auto">
+          <p className="text-lg text-gray-300 max-w-2xl mx-auto">
             Choose a program that aligns with your passions and career aspirations.
           </p>
         </div>
       </section>
 
-      <div className="container-custom pb-24">
-        <div className="space-y-32">
+      <div className="container-custom pb-16">
+        <div className="space-y-16">
           {courses.map((course, index) => (
             <motion.section 
               key={course.id}
               id={course.id}
               initial={{ opacity: 0, y: 50 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-100px" }}
-              className={`flex flex-col ${index % 2 === 1 ? 'lg:flex-row-reverse' : 'lg:flex-row'} gap-16 items-start`}
+              viewport={{ once: true, margin: "-50px" }}
+              className={`flex flex-col ${index % 2 === 1 ? 'lg:flex-row-reverse' : 'lg:flex-row'} gap-10 items-start`}
             >
               <div className="lg:w-1/2">
-                <div className="w-20 h-20 bg-background rounded-3xl flex items-center justify-center mb-8 shadow-sm">
+                <div className="w-16 h-16 bg-background rounded-2xl flex items-center justify-center mb-6 shadow-sm">
                   {course.icon}
                 </div>
-                <h2 className="text-3xl md:text-4xl font-bold text-primary mb-6">{course.title}</h2>
-                <p className="text-muted text-lg leading-relaxed mb-8">
+                <h2 className="text-2xl md:text-3xl font-bold text-primary mb-4">{course.title}</h2>
+                <p className="text-muted text-base leading-relaxed mb-6">
                   {course.description}
                 </p>
                 
-                <div className="grid sm:grid-cols-2 gap-6 mb-8">
-                  <div className="bg-background p-6 rounded-2xl flex items-center gap-4">
-                    <Calendar className="text-secondary" />
+                <div className="grid sm:grid-cols-2 gap-4 mb-6">
+                  <div className="bg-background p-4 rounded-xl flex items-center gap-3">
+                    <Calendar className="text-secondary" size={20} />
                     <div>
-                      <p className="text-sm text-muted">Duration</p>
-                      <p className="font-bold text-primary">{course.duration}</p>
+                      <p className="text-xs text-muted">Duration</p>
+                      <p className="font-bold text-primary text-sm">{course.duration}</p>
                     </div>
                   </div>
-                  <div className="bg-background p-6 rounded-2xl flex items-center gap-4">
-                    <GraduationCap className="text-secondary" />
+                  <div className="bg-background p-4 rounded-xl flex items-center gap-3">
+                    <GraduationCap className="text-secondary" size={20} />
                     <div>
-                      <p className="text-sm text-muted">Eligibility</p>
-                      <p className="font-bold text-primary">10+2 Required</p>
+                      <p className="text-xs text-muted">Eligibility</p>
+                      <p className="font-bold text-primary text-sm">10+2 Required</p>
                     </div>
                   </div>
                 </div>
 
                 <div className="mb-8">
-                   <h4 className="font-bold text-primary text-xl mb-4 flex items-center gap-2">
-                      <Briefcase className="text-secondary" size={20} /> Career Opportunities
+                   <h4 className="font-bold text-primary text-lg mb-3 flex items-center gap-2">
+                      <Briefcase className="text-secondary" size={18} /> Career Opportunities
                    </h4>
                    <div className="flex flex-wrap gap-2">
                       {course.career.map((job) => (
@@ -105,10 +105,10 @@ export default function CoursesPage() {
               </div>
 
               <div className="lg:w-1/2 w-full">
-                 <div className="bg-primary rounded-[2.5rem] p-10 text-white relative overflow-hidden h-full">
+                 <div className="bg-primary rounded-[2rem] p-8 text-white relative overflow-hidden h-full">
                     <div className="absolute top-0 right-0 w-32 h-32 bg-secondary opacity-20 -translate-y-1/2 translate-x-1/2 rounded-full"></div>
-                    <h3 className="text-2xl font-bold mb-6">Program Highlights</h3>
-                    <ul className="space-y-6">
+                    <h3 className="text-xl font-bold mb-4">Program Highlights</h3>
+                    <ul className="space-y-4">
                        {[
                          "Industry-relevant curriculum",
                          "Hands-on practical sessions",
@@ -125,9 +125,9 @@ export default function CoursesPage() {
                          </li>
                        ))}
                     </ul>
-                    <div className="mt-12 bg-white/10 p-6 rounded-2xl">
-                       <p className="text-sm text-white/70 mb-2 uppercase tracking-wider font-bold">Admission Info</p>
-                       <p className="text-white font-medium">{course.eligibility}</p>
+                    <div className="mt-8 bg-white/10 p-5 rounded-xl">
+                       <p className="text-xs text-white/70 mb-1 uppercase tracking-wider font-bold">Admission Info</p>
+                       <p className="text-white text-sm font-medium">{course.eligibility}</p>
                     </div>
                  </div>
               </div>

@@ -12,6 +12,7 @@ import {
 import dashboardsData from "@/data/dashboards.json";
 import StatCard from "@/components/StatCard";
 import { motion } from "framer-motion";
+import { useAuth } from "@/context/AuthContext";
 
 const iconMap: Record<string, any> = {
   Users, UserCheck, CalendarCheck, Wallet, Activity, Banknote, Clock, 

@@ -1,10 +1,12 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/context/AuthContext";
 import { 
   Shield, User, Landmark, Book, GraduationCap, Users, 
-  Home, Truck, HardHat, School
+  Home, Truck, HardHat, School, Loader
 } from "lucide-react";
 import dashboardsData from "@/data/dashboards.json";
 
@@ -22,6 +24,30 @@ const roleIcons: Record<string, any> = {
 };
 
 export default function DashboardSelection() {
+  const { user, isAuthenticated, isLoading } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      router.push("/login");
+    }
+  }, [isLoading, isAuthenticated, router]);
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader className="w-12 h-12 text-primary animate-spin" />
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return null; // Will redirect via useEffect
+  }
+
+  // If user is not super_admin or admin, maybe they should only see their own dashboard
+  const userRole = user?.role.replace("_", "-");
+  
   const roles = Object.keys(dashboardsData.roles);
 
   return (
@@ -29,11 +55,14 @@ export default function DashboardSelection() {
       <div className="max-w-7xl mx-auto">
         <div className="text-center mb-12">
           <h1 className="text-4xl font-extrabold text-indigo-900 mb-4">
-            Nepal College Management System
+            Welcome, {user?.username}
           </h1>
           <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-            Select a role to view its dedicated, responsive dashboard driven by JSON data.
+            Access your dedicated dashboard or manage system components.
           </p>
+          <div className="mt-4 inline-flex items-center px-4 py-2 bg-indigo-100 text-indigo-800 rounded-full text-sm font-bold uppercase tracking-wider">
+            Logged in as: {user?.role.replace("_", " ")}
+          </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
@@ -41,6 +70,11 @@ export default function DashboardSelection() {
             const role = (dashboardsData.roles as any)[roleKey];
             const Icon = roleIcons[roleKey] || User;
             
+            // Only allow access to their own dashboard or all if they are admin/super_admin
+            const isAllowed = user?.role === "super_admin" || user?.role === "admin" || userRole === roleKey;
+
+            if (!isAllowed) return null;
+
             return (
               <Link 
                 key={roleKey} 
@@ -60,14 +94,26 @@ export default function DashboardSelection() {
           })}
         </div>
 
+        {(user?.role === "super_admin" || user?.role === "admin") && (
+          <div className="mt-12 flex justify-center">
+            <Link 
+              href="/dashboard/users"
+              className="px-8 py-4 bg-primary text-white rounded-2xl font-bold shadow-lg shadow-primary/20 hover:scale-105 transition-transform flex items-center gap-3"
+            >
+              <Users size={24} />
+              Manage System Users
+            </Link>
+          </div>
+        )}
+
         <div className="mt-16 bg-indigo-900 rounded-3xl p-8 text-white flex flex-col md:flex-row items-center justify-between">
           <div className="mb-6 md:mb-0 md:mr-8 text-center md:text-left">
-            <h2 className="text-2xl font-bold mb-2">Ready to implement?</h2>
-            <p className="text-indigo-200">This frontend is fully responsive and consistent across all roles.</p>
+            <h2 className="text-2xl font-bold mb-2">Nepal CMS Dashboard</h2>
+            <p className="text-indigo-200">Fully integrated with backend authentication and role-based access control.</p>
           </div>
           <div className="flex space-x-4">
-             <div className="px-6 py-3 bg-white text-indigo-900 rounded-xl font-bold">JSON Powered</div>
-             <div className="px-6 py-3 bg-indigo-800 text-white border border-indigo-700 rounded-xl font-bold">Next.js 15+</div>
+             <div className="px-6 py-3 bg-white text-indigo-900 rounded-xl font-bold">{user?.role.toUpperCase()}</div>
+             <div className="px-6 py-3 bg-indigo-800 text-white border border-indigo-700 rounded-xl font-bold">ACTIVE</div>
           </div>
         </div>
       </div>

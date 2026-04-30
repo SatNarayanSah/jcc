@@ -26,11 +26,37 @@ export const getUsers = async (req: Request, res: Response) => {
   }
 };
 
-export const createUser = async (req: Request, res: Response) => {
+export const createUser = async (req: any, res: Response) => {
   try {
-    const user = await userService.createUser(req.body);
-    return sendResponse(res, 201, true, "User created successfully", user);
+    // Get creator's role from authenticated user
+    const creatorRole = req.user?.role as UserRole;
+    const { role } = req.body;
+
+    if (!creatorRole) {
+      return sendError(res, 401, "UNAUTHORIZED", "Not authenticated");
+    }
+
+    // Validate role
+    if (!Object.values(UserRole).includes(role as UserRole)) {
+      return sendError(res, 400, "BAD_REQUEST", "Invalid role");
+    }
+
+    // Create user with role-based authorization
+    const user = await userService.createUserAsAdmin(req.body, creatorRole);
+    
+    return sendResponse(res, 201, true, "User created successfully", {
+      id: user.id,
+      username: user.username,
+      email: user.email,
+      mobile: user.mobile,
+      role: user.role,
+      isActive: user.isActive,
+    });
   } catch (error: any) {
+    // Check if error is due to unauthorized role
+    if (error.message.includes("can only create")) {
+      return sendError(res, 403, "FORBIDDEN", error.message);
+    }
     return sendError(res, 400, "BAD_REQUEST", error.message);
   }
 };

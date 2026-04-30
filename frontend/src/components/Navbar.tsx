@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Menu, X, GraduationCap, Search, ShoppingBag, User, LogOut } from 'lucide-react';
+import { Menu, X, GraduationCap, Search, User, LogOut, Users } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 
 export default function Navbar() {
@@ -25,6 +25,19 @@ export default function Navbar() {
     { name: 'Blog', href: '/blog' },
     { name: 'Contact', href: '/contact' },
   ];
+
+  const ROLE_LABELS: Record<string, string> = {
+    super_admin: 'Super Admin',
+    admin: 'Admin',
+    accountant: 'Accountant',
+    librarian: 'Librarian',
+    teacher: 'Teacher',
+    class_teacher: 'Class Teacher',
+    hostel_warden: 'Hostel Warden',
+    transport_manager: 'Transport Manager',
+    student: 'Student',
+    parent: 'Parent',
+  };
 
   return (
     <nav 
@@ -73,25 +86,36 @@ export default function Navbar() {
               <div className="flex items-center space-x-4">
                 <Link
                   href="/login"
-                  className="text-primary font-bold text-sm uppercase tracking-widest hover:text-secondary"
+                  className="text-primary font-bold text-sm uppercase tracking-widest hover:text-secondary transition"
                 >
                   Login
                 </Link>
-                
               </div>
             ) : (
               <div className="flex items-center space-x-4">
                 <div className="flex items-center gap-3 bg-gray-50 px-4 py-2 rounded-xl border border-gray-100">
                   <div className="w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center font-bold text-xs">
-                    {user?.name.charAt(0)}
+                    {user?.username.charAt(0).toUpperCase()}
                   </div>
                   <div className="flex flex-col">
-                    <span className="text-[10px] font-black uppercase text-primary leading-none">{user?.name}</span>
-                    <span className="text-[8px] font-bold uppercase text-muted-foreground">{user?.role}</span>
+                    <span className="text-[10px] font-black uppercase text-primary leading-none">{user?.username}</span>
+                    <span className="text-[8px] font-bold uppercase text-muted-foreground">{ROLE_LABELS[user?.role || 'student']}</span>
                   </div>
                 </div>
+                
+                {/* User Management Link for Admin/Super Admin */}
+                {(user?.role === 'admin' || user?.role === 'super_admin') && (
+                  <Link
+                    href="/dashboard/users"
+                    className="p-2 text-primary hover:bg-primary/10 rounded-xl transition-all"
+                    title="Manage Users"
+                  >
+                    <Users size={18} />
+                  </Link>
+                )}
+                
                 <button 
-                  onClick={logout}
+                  onClick={() => logout()}
                   className="p-2 text-red-500 hover:bg-red-50 rounded-xl transition-all"
                   title="Logout"
                 >
@@ -126,6 +150,18 @@ export default function Navbar() {
               {link.name}
             </Link>
           ))}
+          
+          {isAuthenticated && (user?.role === 'admin' || user?.role === 'super_admin') && (
+            <Link
+              href="/dashboard/users"
+              className="text-3xl font-bold text-white hover:text-secondary transition-colors uppercase tracking-widest flex items-center gap-2"
+              onClick={() => setIsOpen(false)}
+            >
+              <Users size={28} />
+              Users
+            </Link>
+          )}
+          
           <Link
             href="/admissions"
             className="bg-secondary text-white px-12 py-4 rounded-xl text-xl font-bold shadow-2xl shadow-secondary/40"

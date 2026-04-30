@@ -1,50 +1,116 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from "react";
-import Cookies from "js-cookie";
 import { useRouter } from "next/navigation";
+import { apiClient, User as ApiUser, LoginRequest } from "@/lib/api";
 
 interface User {
-  name: string;
-  role: string;
+  id: string;
+  username: string;
   email: string;
+  role: string;
+  mobile?: string;
+  profilePhoto?: string;
 }
 
 interface AuthContextType {
   user: User | null;
-  login: (name: string, role: string, email: string) => void;
-  logout: () => void;
+  isLoading: boolean;
   isAuthenticated: boolean;
+  login: (credentials: LoginRequest) => Promise<void>;
+  logout: () => Promise<void>;
+  error: string | null;
+  clearError: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const router = useRouter();
 
+  // Initialize auth state on mount
   useEffect(() => {
-    const savedUser = Cookies.get("cms_user");
-    if (savedUser) {
-      setUser(JSON.parse(savedUser));
+    const initializeAuth = async () => {
+      try {
+        if (apiClient.isAuthenticated()) {
+          const profile = await apiClient.getProfile();
+          setUser({
+            id: profile.id,
+            username: profile.username,
+            email: profile.email,
+            role: profile.role,
+            mobile: profile.mobile,
+            profilePhoto: profile.profilePhoto,
+          });
+        }
+      } catch (err) {
+        // Token expired or invalid - clear auth
+        setUser(null);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    if (typeof window !== "undefined") {
+      initializeAuth();
     }
   }, []);
 
-  const login = (name: string, role: string, email: string) => {
-    const newUser = { name, role, email };
-    setUser(newUser);
-    Cookies.set("cms_user", JSON.stringify(newUser), { expires: 7 }); // 7 days
-    router.push(`/dashboard/${role}`);
+  const login = async (credentials: LoginRequest) => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const response = await apiClient.login(credentials);
+      setUser({
+        id: response.user.id,
+        username: response.user.username,
+        email: response.user.email,
+        role: response.user.role,
+        mobile: response.user.mobile,
+        profilePhoto: response.user.profilePhoto,
+      });
+      router.push(`/dashboard`);
+    } catch (err: any) {
+      const errorMessage = err.message || "Login failed";
+      setError(errorMessage);
+      throw new Error(errorMessage);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  const logout = () => {
-    setUser(null);
-    Cookies.remove("cms_user");
-    router.push("/");
+  const logout = async () => {
+    setIsLoading(true);
+    try {
+      await apiClient.logout();
+      setUser(null);
+      router.push("/");
+    } catch (err) {
+      // Even if logout API fails, clear the local state
+      setUser(null);
+      router.push("/");
+    } finally {
+      setIsLoading(false);
+    }
   };
+
+  const clearError = () => setError(null);
 
   return (
-    <AuthContext.Provider value={{ user, login, logout, isAuthenticated: !!user }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        isLoading,
+        isAuthenticated: !!user,
+        login,
+        logout,
+        error,
+        clearError,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

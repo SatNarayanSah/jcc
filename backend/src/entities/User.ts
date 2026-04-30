@@ -40,6 +40,18 @@ export class User extends BaseEntity {
   isActive: boolean;
 
   @Column({ default: false })
+  isEmailVerified: boolean;
+
+  @Column({ nullable: true })
+  emailVerificationToken: string;
+
+  @Column({ nullable: true })
+  passwordResetToken: string;
+
+  @Column({ type: "timestamp", nullable: true })
+  passwordResetExpires: Date;
+
+  @Column({ default: false })
   twoFactorEnabled: boolean;
 
   @Column({ nullable: true, select: false })
@@ -62,13 +74,6 @@ export class User extends BaseEntity {
 
   @Column({ type: "jsonb", nullable: true })
   loginHistory: object[];
-
-  @BeforeInsert()
-  async hashPassword() {
-    if (this.password) {
-      this.password = await bcrypt.hash(this.password, 12);
-    }
-  }
 
   async comparePassword(plainText: string): Promise<boolean> {
     return bcrypt.compare(plainText, this.password);
