@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from "react";
+import Cookies from "js-cookie";
 import { useRouter } from "next/navigation";
 
 interface User {
@@ -23,7 +24,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
 
   useEffect(() => {
-    const savedUser = localStorage.getItem("cms_user");
+    const savedUser = Cookies.get("cms_user");
     if (savedUser) {
       setUser(JSON.parse(savedUser));
     }
@@ -32,13 +33,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const login = (name: string, role: string, email: string) => {
     const newUser = { name, role, email };
     setUser(newUser);
-    localStorage.setItem("cms_user", JSON.stringify(newUser));
+    Cookies.set("cms_user", JSON.stringify(newUser), { expires: 7 }); // 7 days
     router.push(`/dashboard/${role}`);
   };
 
   const logout = () => {
     setUser(null);
-    localStorage.removeItem("cms_user");
+    Cookies.remove("cms_user");
     router.push("/");
   };
 
