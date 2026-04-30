@@ -1,12 +1,12 @@
 import { AppDataSource } from "../config/database";
-import { CollegeSettings } from "../entities/CollegeSettings";
+import { College } from "../entities/College";
 import { Repository } from "typeorm";
 
 export class SettingsService {
-  private settingsRepo: Repository<CollegeSettings>;
+  private settingsRepo: Repository<College>;
 
   constructor() {
-    this.settingsRepo = AppDataSource.getRepository(CollegeSettings);
+    this.settingsRepo = AppDataSource.getRepository(College);
   }
 
   async getSettings() {
@@ -14,7 +14,7 @@ export class SettingsService {
     return settings[0] || null;
   }
 
-  async updateSettings(data: Partial<CollegeSettings>) {
+  async updateSettings(data: Partial<College>) {
     const settings = await this.getSettings();
     if (settings) {
       this.settingsRepo.merge(settings, data);

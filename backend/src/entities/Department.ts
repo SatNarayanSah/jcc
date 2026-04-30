@@ -1,9 +1,9 @@
 import { Entity, Column, ManyToOne, JoinColumn } from "typeorm";
-import { BaseEntity } from "./BaseEntity";
+import { TenantBaseEntity } from "./TenantBaseEntity";
 import { User } from "./User";
 
 @Entity("departments")
-export class Department extends BaseEntity {
+export class Department extends TenantBaseEntity {
   @Column()
   name: string;
 

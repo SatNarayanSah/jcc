@@ -14,7 +14,8 @@ export class UserService {
 
   // Role-based creation rules
   private readonly roleCreationRules: Record<UserRole, UserRole[]> = {
-    [UserRole.SUPER_ADMIN]: [UserRole.ADMIN],
+    [UserRole.SUPER_ADMIN]: [UserRole.TENANT_ADMIN, UserRole.ADMIN],
+    [UserRole.TENANT_ADMIN]: [UserRole.ADMIN],
     [UserRole.ADMIN]: [
       UserRole.FACULTY,
       UserRole.STAFF,

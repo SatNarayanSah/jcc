@@ -1,8 +1,8 @@
 import { Entity, Column } from "typeorm";
-import { BaseEntity } from "./BaseEntity";
+import { TenantBaseEntity } from "./TenantBaseEntity";
 
 @Entity("academic_years")
-export class AcademicYear extends BaseEntity {
+export class AcademicYear extends TenantBaseEntity {
   @Column({ unique: true })
   yearBS: string;   // e.g., "2081-82"
 

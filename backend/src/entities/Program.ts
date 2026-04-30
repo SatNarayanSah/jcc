@@ -1,5 +1,5 @@
 import { Entity, Column, ManyToOne } from "typeorm";
-import { BaseEntity } from "./BaseEntity";
+import { TenantBaseEntity } from "./TenantBaseEntity";
 import { Department } from "./Department";
 
 export enum GradingSystem {
@@ -18,7 +18,7 @@ export enum ProgramType {
 }
 
 @Entity("programs")
-export class Program extends BaseEntity {
+export class Program extends TenantBaseEntity {
   @ManyToOne(() => Department, { nullable: true })
   department: Department;
 

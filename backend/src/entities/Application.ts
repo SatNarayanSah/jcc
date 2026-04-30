@@ -1,5 +1,5 @@
 import { Entity, Column, ManyToOne } from 'typeorm';
-import { BaseEntity } from './BaseEntity';
+import { TenantBaseEntity } from "./TenantBaseEntity";
 import { Program } from './Program';
 import { AcademicYear } from './AcademicYear';
 
@@ -12,7 +12,7 @@ export enum ApplicationStatus {
 }
 
 @Entity('applications')
-export class Application extends BaseEntity {
+export class Application extends TenantBaseEntity {
   @Column({ unique: true })
   applicationId: string;
 

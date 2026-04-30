@@ -1,5 +1,5 @@
 import { Entity, Column, ManyToOne } from 'typeorm';
-import { BaseEntity } from './BaseEntity';
+import { TenantBaseEntity } from "./TenantBaseEntity";
 import { Program } from './Program';
 import { AcademicYear } from './AcademicYear';
 
@@ -13,7 +13,7 @@ export enum ExamType {
 }
 
 @Entity('exams')
-export class Exam extends BaseEntity {
+export class Exam extends TenantBaseEntity {
   @Column()
   name: string;  // e.g., "First Semester Final Exam 2081"
 

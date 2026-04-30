@@ -1,5 +1,5 @@
 import { Entity, Column, ManyToOne } from 'typeorm';
-import { BaseEntity } from './BaseEntity';
+import { TenantBaseEntity } from "./TenantBaseEntity";
 import { Student } from './Student';
 import { Class } from './Class';
 import { Course } from './Course';
@@ -13,7 +13,7 @@ export enum AttendanceStatus {
 }
 
 @Entity('attendances')
-export class Attendance extends BaseEntity {
+export class Attendance extends TenantBaseEntity {
   @ManyToOne(() => Student)
   student: Student;
 

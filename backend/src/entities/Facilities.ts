@@ -1,8 +1,8 @@
 import { Entity, Column } from 'typeorm';
-import { BaseEntity } from './BaseEntity';
+import { TenantBaseEntity } from "./TenantBaseEntity";
 
 @Entity('rooms')
-export class Room extends BaseEntity {
+export class Room extends TenantBaseEntity {
   @Column({ unique: true })
   roomNumber: string;
 
@@ -23,7 +23,7 @@ export class Room extends BaseEntity {
 }
 
 @Entity('vehicles')
-export class Vehicle extends BaseEntity {
+export class Vehicle extends TenantBaseEntity {
   @Column()
   vehicleNumber: string;
 
@@ -44,7 +44,7 @@ export class Vehicle extends BaseEntity {
 }
 
 @Entity('assets')
-export class Asset extends BaseEntity {
+export class Asset extends TenantBaseEntity {
   @Column()
   name: string;
 

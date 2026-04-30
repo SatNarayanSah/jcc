@@ -1,5 +1,5 @@
 import { Entity, Column, ManyToOne } from 'typeorm';
-import { BaseEntity } from './BaseEntity';
+import { TenantBaseEntity } from "./TenantBaseEntity";
 import { Program } from './Program';
 import { User } from './User';
 
@@ -13,7 +13,7 @@ export enum InquiryStatus {
 }
 
 @Entity('inquiries')
-export class Inquiry extends BaseEntity {
+export class Inquiry extends TenantBaseEntity {
   @Column()
   name: string;
 

@@ -1,10 +1,10 @@
 import { Entity, Column, ManyToOne } from 'typeorm';
-import { BaseEntity } from './BaseEntity';
+import { TenantBaseEntity } from "./TenantBaseEntity";
 import { Program } from './Program';
 import { Department } from './Department';
 
 @Entity('courses')
-export class Course extends BaseEntity {
+export class Course extends TenantBaseEntity {
   @ManyToOne(() => Program)
   program: Program;
 

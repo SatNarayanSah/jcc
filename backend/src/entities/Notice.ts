@@ -1,5 +1,5 @@
 import { Entity, Column } from 'typeorm';
-import { BaseEntity } from './BaseEntity';
+import { TenantBaseEntity } from "./TenantBaseEntity";
 
 export enum NoticeCategory {
   ACADEMIC = 'academic',
@@ -19,7 +19,7 @@ export enum NoticePriority {
 }
 
 @Entity('notices')
-export class Notice extends BaseEntity {
+export class Notice extends TenantBaseEntity {
   @Column()
   title: string;
 

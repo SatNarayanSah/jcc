@@ -1,5 +1,5 @@
 import { Entity, Column, OneToOne, JoinColumn } from 'typeorm';
-import { BaseEntity } from './BaseEntity';
+import { TenantBaseEntity } from "./TenantBaseEntity";
 import { User } from './User';
 
 export enum EmploymentType {
@@ -23,7 +23,7 @@ export enum Designation {
 }
 
 @Entity('staff')
-export class Staff extends BaseEntity {
+export class Staff extends TenantBaseEntity {
   @OneToOne(() => User)
   @JoinColumn()
   user: User;

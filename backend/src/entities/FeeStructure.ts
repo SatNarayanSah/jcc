@@ -1,5 +1,5 @@
 import { Entity, Column, ManyToOne } from 'typeorm';
-import { BaseEntity } from './BaseEntity';
+import { TenantBaseEntity } from "./TenantBaseEntity";
 import { Program } from './Program';
 
 export enum FeeCategory {
@@ -22,7 +22,7 @@ export enum FeeCategory {
 }
 
 @Entity('fee_structures')
-export class FeeStructure extends BaseEntity {
+export class FeeStructure extends TenantBaseEntity {
   @ManyToOne(() => Program)
   program: Program;
 

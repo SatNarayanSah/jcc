@@ -1,5 +1,5 @@
 import { Entity, Column, ManyToOne, OneToOne, JoinColumn } from "typeorm";
-import { BaseEntity } from "./BaseEntity";
+import { TenantBaseEntity } from "./TenantBaseEntity";
 import { Application } from "./Application";
 import { User } from "./User";
 import { Program } from "./Program";
@@ -8,7 +8,7 @@ import { Section } from "./Section";
 import { Semester } from "./Semester";
 
 @Entity("enrollments")
-export class Enrollment extends BaseEntity {
+export class Enrollment extends TenantBaseEntity {
   @OneToOne(() => Application)
   @JoinColumn()
   application: Application;

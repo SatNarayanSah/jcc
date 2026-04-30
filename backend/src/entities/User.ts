@@ -1,9 +1,12 @@
-import { Entity, Column, BeforeInsert } from "typeorm";
-import { BaseEntity } from "./BaseEntity";
+import { Entity, Column, BeforeInsert, ManyToOne, JoinColumn } from "typeorm";
+import { TenantBaseEntity } from "./TenantBaseEntity";
+import { Account } from "./Account";
+import { College } from "./College";
 import * as bcrypt from "bcryptjs";
 
 export enum UserRole {
   SUPER_ADMIN = "super_admin",
+  TENANT_ADMIN = "tenant_admin",
   ADMIN = "admin",
   FACULTY = "faculty",
   STAFF = "staff",
@@ -18,7 +21,13 @@ export enum UserRole {
 }
 
 @Entity("users")
-export class User extends BaseEntity {
+export class User extends TenantBaseEntity {
+  @ManyToOne(() => Account, { nullable: true })
+  @JoinColumn({ name: "accountId" })
+  account: Account;
+
+  @Column({ nullable: true })
+  accountId: string;
   @Column({ unique: true })
   username: string;
 

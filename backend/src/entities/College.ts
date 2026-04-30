@@ -1,18 +1,26 @@
-import { Entity, Column } from "typeorm";
+import { Entity, Column, ManyToOne, JoinColumn } from "typeorm";
 import { BaseEntity } from "./BaseEntity";
+import { Account } from "./Account";
 
-@Entity("college_settings")
-export class CollegeSettings extends BaseEntity {
+@Entity("colleges")
+export class College extends BaseEntity {
+  @ManyToOne(() => Account, account => account.colleges, { nullable: true })
+  @JoinColumn({ name: "accountId" })
+  account: Account;
+
+  @Column({ nullable: true })
+  accountId: string;
+
   @Column()
   nameEn: string;
 
-  @Column()
+  @Column({ nullable: true })
   nameNp: string;
 
   @Column({ nullable: true })
   logoUrl: string;
 
-  @Column({ type: "enum", enum: ["TU", "PU", "KU", "NEB", "CTEVT", "PBU"] })
+  @Column({ type: "enum", enum: ["TU", "PU", "KU", "NEB", "CTEVT", "PBU"], nullable: true })
   affiliation: string;
 
   @Column({ nullable: true })

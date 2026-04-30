@@ -1,9 +1,9 @@
 import { Entity, Column, ManyToOne } from "typeorm";
-import { BaseEntity } from "./BaseEntity";
+import { TenantBaseEntity } from "./TenantBaseEntity";
 import { AcademicYear } from "./AcademicYear";
 
 @Entity("semesters")
-export class Semester extends BaseEntity {
+export class Semester extends TenantBaseEntity {
   @ManyToOne(() => AcademicYear)
   academicYear: AcademicYear;
 

@@ -1,7 +1,7 @@
 import {
   Entity, Column, OneToOne, JoinColumn, ManyToOne
 } from "typeorm";
-import { BaseEntity } from "./BaseEntity";
+import { TenantBaseEntity } from "./TenantBaseEntity";
 import { User } from "./User";
 import { Program } from "./Program";
 import { Class } from "./Class";
@@ -29,7 +29,7 @@ export enum Gender {
 }
 
 @Entity("students")
-export class Student extends BaseEntity {
+export class Student extends TenantBaseEntity {
   @OneToOne(() => User)
   @JoinColumn()
   user: User;
