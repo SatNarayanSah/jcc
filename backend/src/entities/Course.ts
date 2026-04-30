@@ -1,8 +1,8 @@
-import { Entity, Column, ManyToOne } from "typeorm";
-import { BaseEntity } from "./BaseEntity";
-import { Program } from "./Program";
+import { Entity, Column, ManyToOne } from 'typeorm';
+import { BaseEntity } from './BaseEntity';
+import { Program } from './Program';
 
-@Entity("courses")
+@Entity('courses')
 export class Course extends BaseEntity {
   @ManyToOne(() => Program)
   program: Program;
@@ -10,20 +10,23 @@ export class Course extends BaseEntity {
   @Column()
   name: string;
 
-  @Column()
+  @Column({ unique: true })
   code: string;
 
   @Column()
-  yearOrSemester: number;
+  year: number;
 
-  @Column({ default: 3 })
+  @Column({ nullable: true })
+  semester: number;
+
+  @Column({ type: 'decimal', precision: 4, scale: 1, default: 3 })
   creditHours: number;
 
-  @Column({ nullable: true })
-  theoryHours: number;
+  @Column({ type: 'decimal', precision: 4, scale: 1, nullable: true })
+  theoryCreditHours: number;
 
-  @Column({ nullable: true })
-  practicalHours: number;
+  @Column({ type: 'decimal', precision: 4, scale: 1, nullable: true })
+  practicalCreditHours: number;
 
   @Column({ default: 100 })
   fullMarks: number;
@@ -31,17 +34,20 @@ export class Course extends BaseEntity {
   @Column({ default: 40 })
   passMarks: number;
 
-  @Column({ nullable: true })
-  internalWeightage: number;
+  @Column({ default: 80 })
+  theoryFullMarks: number;
+
+  @Column({ default: 20 })
+  internalFullMarks: number;
 
   @Column({ nullable: true })
-  externalWeightage: number;
+  syllabusPath: string;  // PDF syllabus file path
 
   @Column({ nullable: true })
-  syllabusUrl: string;
+  prerequisiteCourseCode: string;
 
-  @Column({ type: "enum", enum: ["compulsory", "elective"] })
-  courseType: string;
+  @Column({ default: false })
+  isElective: boolean;
 
   @Column({ default: true })
   isActive: boolean;

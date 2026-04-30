@@ -1,87 +1,46 @@
 import { Request, Response } from "express";
-import bcrypt from "bcryptjs";
-import { AppDataSource } from "../config/database";
-import { User } from "../entities/User";
-import { RefreshToken } from "../entities/RefreshToken";
-import { generateAccessToken, generateRefreshToken } from "../utils/auth";
+import { AuthService } from "../services/AuthService";
 import { sendResponse, sendError } from "../utils/response";
+import { sendSMS } from "../utils/sms";
 
-const userRepository = AppDataSource.getRepository(User);
-const refreshTokenRepository = AppDataSource.getRepository(RefreshToken);
+const authService = new AuthService();
 
 export const login = async (req: Request, res: Response) => {
   const { username, password } = req.body;
-
   try {
-    const user = await userRepository.findOne({
-      where: [{ email: username }, { username: username }],
-      select: ["id", "email", "username", "passwordHash", "role", "isActive"],
-    });
-
-    if (!user || !user.isActive) {
-      return sendError(res, 401, "UNAUTHORIZED", "Invalid credentials or inactive account");
+    const result = await authService.login(username, password);
+    
+    if (result.requiresTwoFactor) {
+      return sendResponse(res, 200, true, "OTP required", result);
     }
-
-    const isPasswordValid = await bcrypt.compare(password, user.passwordHash);
-
-    if (!isPasswordValid) {
-      return sendError(res, 401, "UNAUTHORIZED", "Invalid credentials");
-    }
-
-    const accessToken = generateAccessToken({ id: user.id, role: user.role });
-    const refreshTokenValue = generateRefreshToken({ id: user.id });
-
-    // Save refresh token
-    const refreshToken = new RefreshToken();
-    refreshToken.token = refreshTokenValue;
-    refreshToken.user = user;
-    refreshToken.expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 days
-    await refreshTokenRepository.save(refreshToken);
-
-    const userResponse = {
-      id: user.id,
-      email: user.email,
-      username: user.username,
-      role: user.role,
-    };
 
     // Set Cookies
-    res.cookie("accessToken", accessToken, {
+    res.cookie("accessToken", result.accessToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      maxAge: 15 * 60 * 1000, // 15 mins
+      maxAge: 15 * 60 * 1000,
     });
 
-    res.cookie("refreshToken", refreshTokenValue, {
+    res.cookie("refreshToken", result.refreshToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+      maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
-    return sendResponse(res, 200, true, "Login successful", {
-      accessToken,
-      refreshToken: refreshTokenValue,
-      user: userResponse,
-      expiresIn: 900, // 15 mins
-    });
+    return sendResponse(res, 200, true, "Login successful", result);
   } catch (error: any) {
-    return sendError(res, 500, "SERVER_ERROR", error.message);
+    return sendError(res, 401, "UNAUTHORIZED", error.message);
   }
 };
 
 export const logout = async (req: Request, res: Response) => {
-  const refreshToken = req.body.refreshToken || req.cookies.refreshToken;
-
+  const userId = (req as any).user?.id;
   try {
-    const token = await refreshTokenRepository.findOne({ where: { token: refreshToken } });
-    if (token) {
-      token.isRevoked = true;
-      await refreshTokenRepository.save(token);
+    if (userId) {
+      await authService.logout(userId);
     }
-
     res.clearCookie("accessToken");
     res.clearCookie("refreshToken");
-
     return sendResponse(res, 200, true, "Logged out successfully");
   } catch (error: any) {
     return sendError(res, 500, "SERVER_ERROR", error.message);
@@ -90,32 +49,39 @@ export const logout = async (req: Request, res: Response) => {
 
 export const refresh = async (req: Request, res: Response) => {
   const refreshToken = req.body.refreshToken || req.cookies.refreshToken;
-
   if (!refreshToken) {
     return sendError(res, 400, "BAD_REQUEST", "Refresh token is required");
   }
-
   try {
-    const storedToken = await refreshTokenRepository.findOne({
-      where: { token: refreshToken, isRevoked: false },
-      relations: ["user"],
-    });
-
-    if (!storedToken || storedToken.expiresAt < new Date()) {
-      return sendError(res, 401, "UNAUTHORIZED", "Invalid or expired refresh token");
-    }
-
-    const accessToken = generateAccessToken({ id: storedToken.user.id, role: storedToken.user.role });
-
-    res.cookie("accessToken", accessToken, {
+    const result = await authService.refreshToken(refreshToken);
+    res.cookie("accessToken", result.accessToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       maxAge: 15 * 60 * 1000,
     });
+    return sendResponse(res, 200, true, "Token refreshed", result);
+  } catch (error: any) {
+    return sendError(res, 401, "UNAUTHORIZED", error.message);
+  }
+};
 
-    return sendResponse(res, 200, true, "Token refreshed", {
-      accessToken,
-      expiresIn: 900,
+export const verifyOtp = async (req: Request, res: Response) => {
+  const { mobile, otp } = req.body;
+  try {
+    const result = await authService.verifyOTP(mobile, otp);
+    return sendResponse(res, 200, true, "OTP verified successfully", result);
+  } catch (error: any) {
+    return sendError(res, 401, "UNAUTHORIZED", error.message);
+  }
+};
+
+export const sendOtp = async (req: Request, res: Response) => {
+  const { mobile } = req.body;
+  try {
+    const otp = await authService.sendOTP(mobile);
+    await sendSMS(mobile, `Your Nepal CMS OTP is: ${otp}. Valid for 5 minutes.`);
+    return sendResponse(res, 200, true, `OTP sent to ${mobile.slice(0, 3)}****${mobile.slice(-3)}`, {
+      expiresIn: 300
     });
   } catch (error: any) {
     return sendError(res, 500, "SERVER_ERROR", error.message);
@@ -124,12 +90,9 @@ export const refresh = async (req: Request, res: Response) => {
 
 export const getMe = async (req: any, res: Response) => {
   try {
-    const user = await userRepository.findOne({ where: { id: req.user.id } });
-    if (!user) {
-      return sendError(res, 404, "NOT_FOUND", "User not found");
-    }
+    const user = await authService.getUserProfile(req.user.id);
     return sendResponse(res, 200, true, "User profile fetched", user);
   } catch (error: any) {
-    return sendError(res, 500, "SERVER_ERROR", error.message);
+    return sendError(res, 404, "NOT_FOUND", error.message);
   }
 };

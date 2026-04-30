@@ -8,7 +8,6 @@ import { AppDataSource, ensureDatabaseExists } from "./config/database";
 import authRoutes from "./routes/authRoutes";
 import userRoutes from "./routes/userRoutes";
 import academicRoutes from "./routes/academicRoutes";
-import programRoutes from "./routes/programRoutes";
 import admissionRoutes from "./routes/admissionRoutes";
 import studentRoutes from "./routes/studentRoutes";
 import { setupSwagger } from "./config/swagger";
@@ -30,10 +29,18 @@ app.use(morgan("dev"));
 // Routes
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/users", userRoutes);
-app.use("/api/v1", academicRoutes);
-app.use("/api/v1", programRoutes);
-app.use("/api/v1", admissionRoutes);
+app.use("/api/v1/academic", academicRoutes);
+app.use("/api/v1/admission", admissionRoutes);
 app.use("/api/v1/students", studentRoutes);
+app.use("/api/v1/attendance", require("./routes/attendanceRoutes").default);
+app.use("/api/v1/exams", require("./routes/examRoutes").default);
+app.use("/api/v1/finance", require("./routes/financeRoutes").default);
+app.use("/api/v1/library", require("./routes/libraryRoutes").default);
+app.use("/api/v1/notices", require("./routes/noticeRoutes").default);
+app.use("/api/v1/staff", require("./routes/staffRoutes").default);
+app.use("/api/v1/facilities", require("./routes/facilityRoutes").default);
+app.use("/api/v1/reports", require("./routes/reportRoutes").default);
+app.use("/api/v1/settings", require("./routes/settingsRoutes").default);
 
 // Root Route
 app.get("/", (req, res) => {

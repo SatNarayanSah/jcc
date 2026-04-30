@@ -18,6 +18,12 @@ export const generateRefreshToken = (payload: object) => {
   });
 };
 
+export const generateTokens = (payload: object) => {
+  const accessToken = generateAccessToken(payload);
+  const refreshToken = generateRefreshToken(payload);
+  return { accessToken, refreshToken };
+};
+
 export const verifyAccessToken = (token: string) => {
   try {
     return jwt.verify(token, JWT_SECRET);

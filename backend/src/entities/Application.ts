@@ -1,17 +1,25 @@
-import { Entity, Column, ManyToOne } from "typeorm";
-import { BaseEntity } from "./BaseEntity";
-import { Program } from "./Program";
-import { AcademicYear } from "./AcademicYear";
+import { Entity, Column, ManyToOne } from 'typeorm';
+import { BaseEntity } from './BaseEntity';
+import { Program } from './Program';
+import { AcademicYear } from './AcademicYear';
 
-@Entity("applications")
+export enum ApplicationStatus {
+  SUBMITTED = 'submitted',
+  VERIFIED = 'verified',
+  SHORTLISTED = 'shortlisted',
+  ADMITTED = 'admitted',
+  REJECTED = 'rejected',
+}
+
+@Entity('applications')
 export class Application extends BaseEntity {
   @Column({ unique: true })
-  applicationNo: string;
+  applicationId: string;
 
   @ManyToOne(() => Program)
   program: Program;
 
-  @ManyToOne(() => AcademicYear)
+  @ManyToOne(() => AcademicYear, { nullable: true })
   academicYear: AcademicYear;
 
   @Column()
@@ -20,17 +28,17 @@ export class Application extends BaseEntity {
   @Column({ nullable: true })
   fullNameNp: string;
 
-  @Column({ type: "date" })
-  dobAD: string;
+  @Column({ type: 'date' })
+  dobAD: Date;
 
   @Column({ nullable: true })
   dobBS: string;
 
-  @Column({ type: "enum", enum: ["male", "female", "other"] })
+  @Column({ type: 'enum', enum: ['male', 'female', 'other'] })
   gender: string;
 
   @Column()
-  phoneNumber: string;
+  phone: string;
 
   @Column({ nullable: true })
   email: string;
@@ -39,44 +47,56 @@ export class Application extends BaseEntity {
   address: string;
 
   @Column({ nullable: true })
-  citizenshipNo: string;
-
-  @Column({ nullable: true, type: "float" })
-  seeGpa: number;
-
-  @Column({ nullable: true, type: "float" })
-  plusTwoGpa: number;
-
-  @Column({ type: "jsonb", nullable: true })
-  documents: object;
-
-  @Column({
-    type: "enum",
-    enum: [
-      "pending",
-      "under-review",
-      "merit-listed",
-      "entrance-scheduled",
-      "offer-sent",
-      "admitted",
-      "rejected",
-    ],
-    default: "pending",
-  })
-  status: string;
+  citizenshipNumber: string;
 
   @Column({ nullable: true })
-  rejectionReason: string;
+  fatherName: string;
 
-  @Column({ nullable: true, type: "float" })
-  entranceMarks: number;
+  @Column({ nullable: true })
+  motherName: string;
+
+  @Column({ nullable: true })
+  guardianPhone: string;
+
+  @Column({ type: 'jsonb', nullable: true })
+  previousEducation: {
+    level: string;
+    school: string;
+    board: string;
+    gpa: number;
+    passingYear: string;
+  }[];
+
+  @Column({ type: 'jsonb', nullable: true })
+  documents: {
+    type: string;
+    fileName: string;
+    filePath: string;
+    uploadedAt: Date;
+  }[];
+
+  @Column({
+    type: 'enum',
+    enum: ApplicationStatus,
+    default: ApplicationStatus.SUBMITTED,
+  })
+  status: ApplicationStatus;
 
   @Column({ nullable: true })
   meritRank: number;
 
-  @Column({ nullable: true })
-  applicationFeeReceiptNo: string;
+  @Column({ type: 'decimal', precision: 5, scale: 2, nullable: true })
+  meritScore: number;
 
   @Column({ default: false })
-  applicationFeePaid: boolean;
+  paymentRequired: boolean;
+
+  @Column({ type: 'decimal', precision: 10, scale: 2, nullable: true })
+  applicationFee: number;
+
+  @Column({ default: false })
+  isPaid: boolean;
+
+  @Column({ nullable: true })
+  rejectionReason: string;
 }

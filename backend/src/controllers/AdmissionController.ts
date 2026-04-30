@@ -1,25 +1,18 @@
 import { Request, Response } from "express";
-import { AppDataSource } from "../config/database";
-import { Inquiry } from "../entities/Inquiry";
-import { Application } from "../entities/Application";
-import { Enrollment } from "../entities/Enrollment";
-import { User, UserRole } from "../entities/User";
-import { StudentProfile } from "../entities/StudentProfile";
-import { Section } from "../entities/Section";
+import { AdmissionService } from "../services/AdmissionService";
 import { sendResponse, sendError } from "../utils/response";
-import bcrypt from "bcryptjs";
+import { InquiryStatus } from "../entities/Inquiry";
 
-const inquiryRepo = AppDataSource.getRepository(Inquiry);
-const applicationRepo = AppDataSource.getRepository(Application);
-const enrollmentRepo = AppDataSource.getRepository(Enrollment);
-const userRepo = AppDataSource.getRepository(User);
-const studentProfileRepo = AppDataSource.getRepository(StudentProfile);
+const admissionService = new AdmissionService();
 
-// Inquiries
 export const getInquiries = async (req: Request, res: Response) => {
   try {
-    const inquiries = await inquiryRepo.find({ order: { createdAt: "DESC" } });
-    return sendResponse(res, 200, true, "Inquiries fetched", inquiries);
+    const result = await admissionService.getInquiries(req.query);
+    return sendResponse(res, 200, true, "Inquiries fetched", result.inquiries, {
+      total: result.total,
+      page: result.page,
+      limit: result.limit
+    });
   } catch (error: any) {
     return sendError(res, 500, "SERVER_ERROR", error.message);
   }
@@ -27,19 +20,32 @@ export const getInquiries = async (req: Request, res: Response) => {
 
 export const createInquiry = async (req: Request, res: Response) => {
   try {
-    const inquiry = inquiryRepo.create(req.body);
-    await inquiryRepo.save(inquiry);
+    const inquiry = await admissionService.createInquiry(req.body);
     return sendResponse(res, 201, true, "Inquiry submitted successfully", inquiry);
   } catch (error: any) {
     return sendError(res, 500, "SERVER_ERROR", error.message);
   }
 };
 
-// Applications
+export const updateInquiryStatus = async (req: Request, res: Response) => {
+  const { id } = req.params;
+  const { status, remarks, followUpDateBS } = req.body;
+  try {
+    const inquiry = await admissionService.updateInquiryStatus(id as string, status as InquiryStatus, remarks, followUpDateBS);
+    return sendResponse(res, 200, true, "Inquiry status updated", inquiry);
+  } catch (error: any) {
+    return sendError(res, 404, "NOT_FOUND", error.message);
+  }
+};
+
 export const getApplications = async (req: Request, res: Response) => {
   try {
-    const applications = await applicationRepo.find({ relations: ["program", "academicYear"] });
-    return sendResponse(res, 200, true, "Applications fetched", applications);
+    const result = await admissionService.getApplications(req.query);
+    return sendResponse(res, 200, true, "Applications fetched", result.applications, {
+      total: result.total,
+      page: result.page,
+      limit: result.limit
+    });
   } catch (error: any) {
     return sendError(res, 500, "SERVER_ERROR", error.message);
   }
@@ -47,73 +53,32 @@ export const getApplications = async (req: Request, res: Response) => {
 
 export const createApplication = async (req: Request, res: Response) => {
   try {
-    const count = await applicationRepo.count();
-    const applicationNo = `APP-${new Date().getFullYear()}-${(count + 1).toString().padStart(4, "0")}`;
-    
-    const application = applicationRepo.create({ ...req.body, applicationNo });
-    await applicationRepo.save(application);
-    
+    const application = await admissionService.createApplication(req.body);
     return sendResponse(res, 201, true, "Application submitted", application);
   } catch (error: any) {
     return sendError(res, 500, "SERVER_ERROR", error.message);
   }
 };
 
-// Enrollment Logic
-export const enrollStudent = async (req: Request, res: Response) => {
-  const { applicationId, sectionId, rollNumber, collegeRegNo } = req.body;
-
-  const queryRunner = AppDataSource.createQueryRunner();
-  await queryRunner.connect();
-  await queryRunner.startTransaction();
-
+export const generateMeritList = async (req: Request, res: Response) => {
+  const { programId, totalSeats } = req.body;
   try {
-    const application = await queryRunner.manager.findOne(Application, {
-      where: { id: applicationId },
-      relations: ["program", "academicYear"],
+    const meritList = await admissionService.generateMeritList(programId, totalSeats || 60);
+    return sendResponse(res, 200, true, "Merit list generated", {
+      selectedCount: meritList.length,
+      meritList
     });
-
-    if (!application) {
-      throw new Error("Application not found");
-    }
-
-    // 1. Create User
-    const user = new User();
-    user.email = application.email || `${application.phoneNumber}@jcc.edu.np`;
-    user.username = application.phoneNumber;
-    user.passwordHash = await bcrypt.hash(application.phoneNumber, 10); // Default password as phone
-    user.role = UserRole.STUDENT;
-    user.phoneNumber = application.phoneNumber;
-    await queryRunner.manager.save(user);
-
-    // 2. Create Enrollment
-    const enrollment = new Enrollment();
-    enrollment.application = application;
-    enrollment.student = user;
-    enrollment.program = application.program;
-    enrollment.academicYear = application.academicYear;
-    enrollment.rollNumber = rollNumber;
-    enrollment.collegeRegNo = collegeRegNo;
-    enrollment.currentYear = 1;
-    enrollment.section = { id: sectionId } as Section;
-    await queryRunner.manager.save(enrollment);
-
-    // 3. Create Student Profile
-    const profile = new StudentProfile();
-    profile.user = user;
-    profile.enrollment = enrollment;
-    await queryRunner.manager.save(profile);
-
-    // 4. Update Application Status
-    application.status = "admitted";
-    await queryRunner.manager.save(application);
-
-    await queryRunner.commitTransaction();
-    return sendResponse(res, 201, true, "Student enrolled successfully", enrollment);
   } catch (error: any) {
-    await queryRunner.rollbackTransaction();
     return sendError(res, 500, "SERVER_ERROR", error.message);
-  } finally {
-    await queryRunner.release();
+  }
+};
+
+export const admitStudent = async (req: Request, res: Response) => {
+  const { applicationId, classId, scholarshipType, scholarshipAmount } = req.body;
+  try {
+    const student = await admissionService.admitStudent(applicationId, classId, { scholarshipType, scholarshipAmount });
+    return sendResponse(res, 201, true, "Student admitted successfully", student);
+  } catch (error: any) {
+    return sendError(res, 500, "SERVER_ERROR", error.message);
   }
 };
