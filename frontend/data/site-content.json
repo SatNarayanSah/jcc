@@ -1,0 +1,440 @@
+{
+  "site": {
+    "name": "Janakpur Community College",
+    "shortName": "JCC",
+    "tagline": "Career-Focused Higher Education in Janakpur",
+    "description": "Janakpur College provides modern, affordable, and career-oriented education with practical learning, expert mentoring, and student-centered campus support.",
+    "email": "info@janakpurcollege.edu.np",
+    "phone": "+977 9812345678",
+    "address": "Ramanand Chowk, Janakpur, Dhanusha, Nepal",
+    "officeHours": "Sun - Fri: 9:00 AM - 5:00 PM",
+    "founded": "2022",
+    "logoImage": "/images/logo-t.png",
+    "heroImage": "/images/update.jpeg",
+    "aboutImage": "https://images.unsplash.com/photo-1488190211105-8b0e65b80b4e?q=80&w=1400&auto=format&fit=crop",
+    "facultyImage": "https://images.unsplash.com/photo-1509062522246-3755977927d7?q=80&w=1400&auto=format&fit=crop",
+    "videoImage": "https://images.unsplash.com/photo-1523580846011-d3a5bc25702b?q=80&w=1800&auto=format&fit=crop"
+  },
+  "navigation": [
+    { "href": "/", "label": "Home" },
+    { "href": "/about", "label": "About" },
+    { "href": "/courses", "label": "Courses" },
+    { "href": "/admissions", "label": "Admissions" },
+    { "href": "/faq", "label": "FAQ" },
+    { "href": "/contact", "label": "Contact" }
+  ],
+  "home": {
+    "heroBadge": "Admission Open 2026",
+    "heroTitle": "A clean and modern college experience built for practical learning.",
+    "heroDescription": "Janakpur College combines accessible fees, strong academic mentoring, and career-oriented programs in a compact campus experience designed for motivated students.",
+    "heroHighlights": [
+      "Scholarship screening available",
+      "Modern digital library access",
+      "Career guidance from semester one"
+    ],
+    "stats": [
+      { "value": "12K+", "label": "Students Reached", "icon": "users" },
+      { "value": "45+", "label": "Experienced Faculty", "icon": "graduationCap" },
+      { "value": "96%", "label": "Placement Support", "icon": "trendingUp" },
+      { "value": "28+", "label": "Programs And Tracks", "icon": "award" }
+    ],
+    "features": [
+      {
+        "title": "Scholarship Facility",
+        "text": "Merit and need-based support options for deserving students.",
+        "icon": "award"
+      },
+      {
+        "title": "Skilled Lecturers",
+        "text": "Dedicated teachers with academic and real-world expertise.",
+        "icon": "users"
+      },
+      {
+        "title": "Digital Library",
+        "text": "Course books, journals, and digital resources in one place.",
+        "icon": "bookOpen"
+      },
+      {
+        "title": "Career Guidance",
+        "text": "Internship preparation and placement support throughout study.",
+        "icon": "trendingUp"
+      }
+    ],
+    "aboutTitle": "An education structure that stays focused, practical, and student-centered.",
+    "aboutText": "The interface and content strategy follow a premium college template pattern, but with less empty space, cleaner typography, simpler cards, and a more polished visual rhythm.",
+    "aboutChecklist": [
+      "Industry-ready curriculum",
+      "Small-group mentoring",
+      "Updated labs and learning tools",
+      "Affordable semester planning"
+    ],
+    "courses": [
+      {
+        "title": "Bachelor of Information Technology",
+        "category": "Technology",
+        "image": "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=1400&auto=format&fit=crop",
+        "lessons": "24 Modules",
+        "students": "2.4K Students"
+      },
+      {
+        "title": "B.Sc. Agriculture",
+        "category": "Science",
+        "image": "https://images.unsplash.com/photo-1500937386664-56d1dfef3854?q=80&w=1400&auto=format&fit=crop",
+        "lessons": "18 Modules",
+        "students": "1.1K Students"
+      },
+      {
+        "title": "Bachelor of Social Work",
+        "category": "Community",
+        "image": "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=1400&auto=format&fit=crop",
+        "lessons": "16 Modules",
+        "students": "900 Students"
+      }
+    ],
+    "teachers": [
+      {
+        "name": "Dr. Aarya Mishra",
+        "role": "Academic Director",
+        "image": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=900&auto=format&fit=crop"
+      },
+      {
+        "name": "Rohit Sharma",
+        "role": "Senior Lecturer",
+        "image": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=900&auto=format&fit=crop"
+      },
+      {
+        "name": "Sanjana Rai",
+        "role": "Student Mentor",
+        "image": "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?q=80&w=900&auto=format&fit=crop"
+      },
+      {
+        "name": "Abhishek Yadav",
+        "role": "Career Advisor",
+        "image": "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?q=80&w=900&auto=format&fit=crop"
+      }
+    ],
+    "events": [
+      {
+        "date": "18",
+        "month": "May",
+        "title": "Open Campus Orientation Day",
+        "time": "10:00 AM",
+        "location": "Main Auditorium"
+      },
+      {
+        "date": "24",
+        "month": "May",
+        "title": "Technology And Innovation Seminar",
+        "time": "01:30 PM",
+        "location": "Innovation Lab"
+      },
+      {
+        "date": "02",
+        "month": "Jun",
+        "title": "Career Readiness Workshop",
+        "time": "11:00 AM",
+        "location": "Conference Hall"
+      }
+    ],
+    "testimonials": [
+      "The classrooms feel modern, focused, and easy to navigate.",
+      "The new website layout makes the college look cleaner and more professional.",
+      "Programs and admissions information are much easier to scan now.",
+      "The design feels compact without losing the premium college look."
+    ],
+    "news": [
+      {
+        "title": "How practical learning improves classroom outcomes.",
+        "image": "https://images.unsplash.com/photo-1523240795612-9a054b0db644?q=80&w=1400&auto=format&fit=crop",
+        "date": "13 May 2026"
+      },
+      {
+        "title": "Student clubs building stronger campus engagement.",
+        "image": "https://images.unsplash.com/photo-1544717305-2782549b5136?q=80&w=1400&auto=format&fit=crop",
+        "date": "11 May 2026"
+      },
+      {
+        "title": "Why updated labs matter in higher education.",
+        "image": "https://images.unsplash.com/photo-1498243691581-b145c3f54a5a?q=80&w=1400&auto=format&fit=crop",
+        "date": "08 May 2026"
+      }
+    ]
+  },
+  "about": {
+    "title": "About Janakpur College",
+    "subtitle": "A student-first institution built around practical knowledge and local opportunity.",
+    "journeyTitle": "Our Journey",
+    "journeyText": [
+      "Founded in 2022, Janakpur College was created to deliver accessible, quality, and career-oriented education for students in Janakpur and nearby regions.",
+      "We focus on connecting academic learning with employable skills, strong mentoring, and community impact so students graduate with confidence."
+    ],
+    "quickFacts": [
+      { "label": "Location", "value": "Ramanand Chowk, Janakpur" },
+      { "label": "Established", "value": "2022" },
+      { "label": "Faculty", "value": "45+ qualified educators" }
+    ],
+    "foundation": [
+      {
+        "title": "Vision",
+        "description": "To become a trusted higher education institution known for practical learning, integrity, and student growth."
+      },
+      {
+        "title": "Mission",
+        "description": "Provide affordable, high-quality education that balances classroom learning with professional readiness."
+      },
+      {
+        "title": "Values",
+        "description": "Excellence, innovation, inclusion, and responsibility shape our academic culture."
+      }
+    ],
+    "values": [
+      { "title": "Excellence", "description": "We aim for strong academic performance and continuous improvement.", "icon": "award" },
+      { "title": "Innovation", "description": "We support updated tools, methods, and practical thinking.", "icon": "lightbulb" },
+      { "title": "Community", "description": "We build meaningful relationships between students, teachers, and society.", "icon": "users" },
+      { "title": "Integrity", "description": "We value ethical conduct, fairness, and accountability.", "icon": "shield" }
+    ],
+    "timeline": [
+      { "year": "2022", "title": "College Founded", "description": "Janakpur College launched with a clear focus on affordable quality education." },
+      { "year": "2023", "title": "First Student Intake", "description": "Initial academic programs welcomed students across multiple streams." },
+      { "year": "2024", "title": "Academic Expansion", "description": "Facilities, teaching support, and industry links were strengthened further." }
+    ],
+    "stats": [
+      { "value": "500+", "label": "Students Enrolled", "icon": "users" },
+      { "value": "45+", "label": "Faculty Members", "icon": "graduationCap" },
+      { "value": "85%", "label": "Career Readiness", "icon": "trendingUp" },
+      { "value": "3", "label": "Core Programs", "icon": "bookOpen" }
+    ],
+    "leaders": [
+      {
+        "name": "Dr. Ramesh Sharma",
+        "role": "Principal",
+        "bio": "Academic leader with extensive experience in education management and curriculum development."
+      },
+      {
+        "name": "Prof. Anjali Verma",
+        "role": "Dean Of Academics",
+        "bio": "Focused on teaching quality, student outcomes, and faculty development."
+      },
+      {
+        "name": "Mr. Kunal Singh",
+        "role": "Head Of IT Department",
+        "bio": "Industry-informed educator supporting technical learning and digital transformation."
+      }
+    ]
+  },
+  "courses": {
+    "title": "Academic Programs",
+    "subtitle": "Focused degree pathways designed for modern careers and practical learning.",
+    "programs": [
+      {
+        "icon": "bookOpen",
+        "title": "Bachelor of Information Technology",
+        "description": "Build strong technical skills in software, networks, cloud systems, and real-world development workflows.",
+        "duration": "4 Years",
+        "level": "Bachelor",
+        "highlights": [
+          "Full-stack web development",
+          "Cloud and system fundamentals",
+          "Project-based learning",
+          "Career and internship support"
+        ]
+      },
+      {
+        "icon": "leaf",
+        "title": "B.Sc. Agriculture",
+        "description": "Study sustainable agriculture, crop systems, farm innovation, and agribusiness management.",
+        "duration": "4 Years",
+        "level": "Bachelor",
+        "highlights": [
+          "Crop and soil science",
+          "Modern agricultural practice",
+          "Field and lab exposure",
+          "Agribusiness insight"
+        ]
+      },
+      {
+        "icon": "heartHandshake",
+        "title": "Bachelor of Social Work",
+        "description": "Prepare for social impact through community engagement, counseling support, and policy understanding.",
+        "duration": "3 Years",
+        "level": "Bachelor",
+        "highlights": [
+          "Community development",
+          "Fieldwork-based learning",
+          "Human rights awareness",
+          "Social intervention practice"
+        ]
+      }
+    ],
+    "learningOutcomes": [
+      "Build strong theoretical understanding in your discipline.",
+      "Develop practical problem-solving through projects and field exposure.",
+      "Improve communication, teamwork, and professional behavior.",
+      "Prepare for jobs, entrepreneurship, or further study."
+    ],
+    "features": [
+      { "label": "Small Class Sizes", "description": "More focused mentoring and discussion." },
+      { "label": "Industry Exposure", "description": "Seminars, visits, and practical case work." },
+      { "label": "Updated Facilities", "description": "Labs and classrooms designed for active learning." },
+      { "label": "Career Support", "description": "Resume help and placement guidance." }
+    ],
+    "admissionSteps": [
+      { "step": "1", "title": "Apply", "description": "Complete the admission inquiry or application form." },
+      { "step": "2", "title": "Review", "description": "Our team checks documents and eligibility." },
+      { "step": "3", "title": "Meet", "description": "Attend interview or counseling session if required." },
+      { "step": "4", "title": "Enroll", "description": "Confirm admission and begin your academic journey." }
+    ]
+  },
+  "admissions": {
+    "title": "Admissions",
+    "subtitle": "Begin your application with a simple, student-friendly admission process.",
+    "process": [
+      { "title": "Application", "description": "Submit your details and preferred program.", "icon": "clipboardList" },
+      { "title": "Interview", "description": "Attend counseling, interview, or written screening if needed.", "icon": "fileText" },
+      { "title": "Selection", "description": "Admissions are reviewed on merit and readiness.", "icon": "checkCircle" },
+      { "title": "Registration", "description": "Complete fee and document formalities to confirm your seat.", "icon": "calendar" }
+    ],
+    "eligibility": [
+      "NEB +2 or equivalent qualification",
+      "Minimum 40% marks in previous qualification",
+      "Valid citizenship certificate",
+      "Character reference from previous institution",
+      "Basic medical fitness record"
+    ],
+    "documents": [
+      "Completed application form",
+      "Academic transcripts and certificates",
+      "Citizenship certificate copy",
+      "Passport-size photographs",
+      "Character reference letter"
+    ]
+  },
+  "contact": {
+    "title": "Get In Touch",
+    "subtitle": "Reach our academic, admissions, and student support team through the channels below.",
+    "info": [
+      { "title": "Location", "details": "Ramanand Chowk, Janakpur, Dhanusha", "icon": "mapPin" },
+      { "title": "Phone", "details": "+977 9812345678", "icon": "phone" },
+      { "title": "Email", "details": "info@janakpurcollege.edu.np", "icon": "mail" },
+      { "title": "Office Hours", "details": "Sun - Fri: 9:00 AM - 5:00 PM", "icon": "clock" }
+    ],
+    "quickLinks": [
+      { "href": "/courses", "label": "Explore Programs" },
+      { "href": "/admissions", "label": "Apply Now" },
+      { "href": "/about", "label": "Learn About Us" },
+      { "href": "/faq", "label": "Frequently Asked Questions" }
+    ]
+  },
+  "faq": {
+    "title": "Frequently Asked Questions",
+    "subtitle": "Answers about admissions, programs, student life, and support services.",
+    "categories": [
+      {
+        "category": "Admissions",
+        "items": [
+          {
+            "q": "What are the basic admission requirements?",
+            "a": "Students should have NEB +2 or an equivalent qualification with the required minimum marks for their chosen program."
+          },
+          {
+            "q": "When does admission usually open?",
+            "a": "Admissions generally open before the start of the new academic session, with updates published on the website and through the college office."
+          },
+          {
+            "q": "What documents should I prepare?",
+            "a": "Prepare academic certificates, citizenship copy, passport photos, and any required recommendation or character documents."
+          }
+        ]
+      },
+      {
+        "category": "Academic Programs",
+        "items": [
+          {
+            "q": "Which programs are currently available?",
+            "a": "The college currently highlights Information Technology, Agriculture, and Social Work as its major academic pathways."
+          },
+          {
+            "q": "Do programs include practical learning?",
+            "a": "Yes. Each program is designed to include projects, lab work, field exposure, or applied assignments."
+          },
+          {
+            "q": "Are scholarships available?",
+            "a": "Yes. Merit-based and support-focused scholarship screening is available for eligible students."
+          }
+        ]
+      },
+      {
+        "category": "Campus And Facilities",
+        "items": [
+          {
+            "q": "What facilities does the campus provide?",
+            "a": "Students have access to classrooms, labs, a digital library environment, guidance support, and student activity spaces."
+          },
+          {
+            "q": "Is internet access available on campus?",
+            "a": "Yes. Students can access digital resources and internet-supported learning across key academic areas."
+          },
+          {
+            "q": "Is there student support for accommodation guidance?",
+            "a": "The college can help students with local guidance for nearby accommodation options."
+          }
+        ]
+      },
+      {
+        "category": "Career And Fees",
+        "items": [
+          {
+            "q": "Does the college support career readiness?",
+            "a": "Yes. Students receive mentoring for internships, interviews, resumes, and professional preparation."
+          },
+          {
+            "q": "Are there flexible payment options?",
+            "a": "Semester-based payment planning and counseling are available depending on the program and admission cycle."
+          },
+          {
+            "q": "Can graduates continue to higher study?",
+            "a": "Yes. Programs are designed to support further academic progression as well as career entry."
+          }
+        ]
+      }
+    ]
+  },
+  "cta": {
+    "home": {
+      "title": "Ready to begin your admission journey?",
+      "description": "Enroll in a cleaner, student-focused campus experience with practical learning and strong support.",
+      "buttonText": "Apply Now",
+      "buttonHref": "/admissions"
+    },
+    "about": {
+      "title": "Join Our Learning Community",
+      "description": "Become part of a campus environment built around growth, mentoring, and practical opportunity.",
+      "buttonText": "Apply Today",
+      "buttonHref": "/admissions"
+    },
+    "courses": {
+      "title": "Choose The Program That Fits Your Future",
+      "description": "Speak with our team and find the academic path that matches your goals and strengths.",
+      "buttonText": "Talk To Admissions",
+      "buttonHref": "/contact"
+    },
+    "admissions": {
+      "title": "Need Help Before You Apply?",
+      "description": "Our admissions team can guide you on eligibility, documents, fees, and program selection.",
+      "buttonText": "Contact Us",
+      "buttonHref": "/contact"
+    },
+    "contact": {
+      "title": "Still Need More Information?",
+      "description": "Reach out for help with courses, admissions, scholarships, or campus visits.",
+      "buttonText": "Call Admissions",
+      "buttonHref": "/contact"
+    },
+    "faq": {
+      "title": "Didn't Find Your Answer?",
+      "description": "If your question is still open, our team can help with direct and personalized guidance.",
+      "buttonText": "Send A Message",
+      "buttonHref": "/contact"
+    }
+  }
+}
