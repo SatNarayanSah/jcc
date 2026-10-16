@@ -4,37 +4,38 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --primary: #14281e;
-  --primary-dark: #01341a;
-  --primary-light: #0d3e27;
-  --secondary: #db610b;
-  --secondary-light: #f07a27;
-  --background: #f8f9fa;
-  --foreground: #1a1a1a;
+  --primary: #15372a;
+  --primary-dark: #102b20;
+  --primary-light: #24513d;
+  --secondary: #c45a1a;
+  --secondary-light: #df7835;
+  --background: #fafaf7;
+  --foreground: #202720;
   --text-light: #ffffff;
   --card: #ffffff;
   --card-foreground: #1a1a1a;
   --popover: #ffffff;
   --popover-foreground: #1a1a1a;
-  --muted: #eef2ef;
-  --muted-foreground: #5a625d;
-  --border: #db610b20;
+  --muted: #f0f3ee;
+  --muted-foreground: #5e685f;
+  --border: #15372a18;
   --input: #ffffff;
-  --ring: #024d26;
-  --accent: #db610b;
+  --ring: #24513d;
+  --accent: #c45a1a;
   --accent-foreground: #ffffff;
   --destructive: #dc2626;
   --destructive-foreground: #ffffff;
-  --chart-1: #024d26;
-  --chart-2: #db610b;
-  --chart-3: #0b6e3b;
-  --chart-4: #f07a27;
-  --chart-5: #4b8d67;
-  --radius: 0.5rem;
+  --chart-1: #24513d;
+  --chart-2: #c45a1a;
+  --chart-3: #387553;
+  --chart-4: #df7835;
+  --chart-5: #6b987b;
+  --radius: 0.75rem;
 }
 
 @theme inline {
-  --font-sans: 'Segoe UI', 'Trebuchet MS', 'Arial', sans-serif;
+  --font-sans: var(--font-body), 'Segoe UI', sans-serif;
+  --font-display: var(--font-heading), 'Segoe UI', sans-serif;
   --font-mono: 'Consolas', 'Courier New', monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -45,6 +46,7 @@
   --color-primary: var(--primary);
   --color-primary-foreground: var(--text-light);
   --color-secondary: var(--secondary);
+  --color-secondary-light: var(--secondary-light);
   --color-secondary-foreground: var(--text-light);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
@@ -78,6 +80,25 @@
   body {
     @apply bg-background text-foreground;
     font-feature-settings: 'ss01' 1, 'cv02' 1, 'cv03' 1;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading), 'Segoe UI', sans-serif;
+    letter-spacing: -0.035em;
+  }
+
+  ::selection {
+    color: white;
+    background: var(--primary-light);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
   }
 }
 
@@ -87,7 +108,7 @@
   }
 
   .section-title {
-    @apply text-3xl font-black leading-tight text-primary sm:text-4xl;
+    @apply text-3xl font-extrabold leading-tight text-primary sm:text-4xl;
   }
 
   .section-copy {
@@ -95,7 +116,7 @@
   }
 
   .clean-card {
-    @apply rounded-[28px] border border-border bg-white shadow-[0_12px_40px_rgba(2,77,38,0.06)];
+    @apply rounded-[28px] border border-border bg-white shadow-[0_14px_42px_rgba(21,55,42,0.07)];
   }
 }
 

@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Menu, Search, X } from 'lucide-react'
+import { Menu, X } from 'lucide-react'
 import { siteData } from '@/lib/site-data'
 
 export default function Navigation() {
@@ -31,20 +31,20 @@ export default function Navigation() {
       </div>
 
       <nav
-        className={`border-b border-[#db610b20] transition-all duration-300 ${
-          scrolled ? 'bg-primary shadow-[0_12px_36px_rgba(2,77,38,0.18)]' : 'bg-primary/96 backdrop-blur-xl'
+        className={`border-b border-white/10 transition-all duration-300 ${
+          scrolled ? 'bg-primary shadow-[0_12px_36px_rgba(16,43,32,0.2)]' : 'bg-primary/96 backdrop-blur-xl'
         }`}
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
-          <Link href="/" className="flex items-center gap-3">
+          <Link href="/" className="flex shrink-0 items-center gap-3">
             <img
               src={siteData.site.logoImage}
               alt={`${siteData.site.name} logo`}
-              className="h-11 w-11 rounded-2xl object-cover "
+              className="block h-11 w-11 shrink-0 object-contain"
             />
-            <div>
-              <p className="text-lg font-black leading-none text-white sm:text-xl">{siteData.site.name}</p>
-              <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.24em] text-secondary">
+            <div className="flex min-h-11 flex-col justify-center">
+              <p className="text-lg font-extrabold leading-tight tracking-tight text-white sm:text-xl">{siteData.site.name}</p>
+              <p className="mt-0.5 text-[10px] font-semibold uppercase leading-tight tracking-[0.22em] text-secondary-light">
                 {siteData.site.shortName}
               </p>
             </div>
@@ -55,7 +55,7 @@ export default function Navigation() {
               <Link
                 key={link.href}
                 href={link.href}
-                className="rounded-lg px-4 py-2 text-sm font-bold text-white transition hover:bg-white/8 hover:text-secondary"
+                className="rounded-lg px-4 py-2 text-sm font-semibold text-white/85 transition hover:bg-white/10 hover:text-white"
               >
                 {link.label}
               </Link>
@@ -65,7 +65,7 @@ export default function Navigation() {
           <div className="hidden items-center gap-3 lg:flex">
             <Link
               href="/admissions"
-              className="rounded-xl bg-secondary px-5 py-3 text-sm font-bold text-white transition hover:bg-white hover:text-primary"
+              className="rounded-xl bg-secondary px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-white hover:text-primary"
             >
               Apply Now
             </Link>
@@ -74,8 +74,10 @@ export default function Navigation() {
           <button
             type="button"
             aria-label="Toggle navigation"
+            aria-expanded={isOpen}
+            aria-controls="mobile-navigation"
             onClick={() => setIsOpen((value) => !value)}
-            className="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/15 text-white lg:hidden"
+            className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/20 text-white transition hover:bg-white/10 lg:hidden"
           >
             {isOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
@@ -87,6 +89,7 @@ export default function Navigation() {
               initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
+              id="mobile-navigation"
               className="border-t border-white/10 bg-primary lg:hidden"
             >
               <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6">

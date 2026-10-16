@@ -1,13 +1,13 @@
 'use client'
 
 import Link from 'next/link'
-import { motion } from 'framer-motion'
+import { motion, type Variants } from 'framer-motion'
 import { ArrowRight, CalendarDays, CheckCircle2, Clock3, MapPin, Play, Star, ChevronRight } from 'lucide-react'
 import CTASection from '@/components/cta-section'
 import { getIcon, type IconName } from '@/lib/icon-map'
 import { siteData } from '@/lib/site-data'
 
-const fadeUp = {
+const fadeUp: Variants = {
   hidden: { opacity: 0, y: 15 },
   visible: {
     opacity: 1,
@@ -21,45 +21,44 @@ export default function Home() {
 
   return (
     <main className="bg-background text-slate-900">
-      {/* Hero Section - Compact & Clean */}
-      <section className="relative overflow-hidden bg-slate-50 border-b border-border/50">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(219,97,11,0.05),_transparent_40%)]" />
-        <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-2 lg:gap-12 lg:px-8 lg:py-12 items-center">
+      {/* Hero Section */}
+      <section className="relative isolate overflow-hidden border-b border-border/70 bg-[#f4f6f1]">
+        <div className="pointer-events-none absolute -right-32 -top-40 h-[32rem] w-[32rem] rounded-full bg-secondary/6 blur-3xl" />
+        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-10 sm:px-6 sm:py-12 lg:grid-cols-2 lg:gap-16 lg:px-8 lg:py-12">
           <motion.div
             initial="hidden"
             animate="visible"
             variants={{ visible: { transition: { staggerChildren: 0.05 } } }}
             className="relative z-10"
           >
-            <motion.span variants={fadeUp} className="section-chip mb-3">
+            <motion.span variants={fadeUp} className="section-chip mb-5">
               {home.heroBadge}
             </motion.span>
-            <motion.h1 variants={fadeUp} className="text-3xl font-black leading-tight text-primary sm:text-4xl lg:text-5xl tracking-tight">
+            <motion.h1 variants={fadeUp} className="max-w-2xl text-4xl font-extrabold leading-[1.08] tracking-[-0.045em] text-primary sm:text-5xl lg:text-[3.65rem]">
               {home.heroTitle}
             </motion.h1>
-            <motion.p variants={fadeUp} className="mt-3 max-w-lg text-sm leading-relaxed text-slate-600">
+            <motion.p variants={fadeUp} className="mt-6 max-w-xl text-base leading-7 text-slate-600 sm:text-lg sm:leading-8">
               {home.heroDescription}
             </motion.p>
-            <motion.div variants={fadeUp} className="mt-5 flex flex-wrap gap-2">
+            <motion.div variants={fadeUp} className="mt-8 flex flex-wrap gap-3">
               <Link
                 href="/admissions"
-                className="inline-flex items-center gap-2 rounded-lg bg-secondary px-5 py-2.5 text-sm font-bold text-white transition hover:bg-primary shadow-sm"
+                className="inline-flex items-center gap-2 rounded-xl bg-secondary px-6 py-3.5 text-sm font-bold text-white shadow-[0_10px_22px_rgba(196,90,26,0.2)] transition hover:-translate-y-0.5 hover:bg-primary"
               >
-                Apply Now <ArrowRight size={14} />
+                Apply Now <ArrowRight size={16} />
               </Link>
               <Link
                 href="/about"
-                className="inline-flex items-center gap-2 rounded-lg border border-primary/20 bg-white px-5 py-2.5 text-sm font-bold text-primary transition hover:bg-slate-50"
+                className="inline-flex items-center gap-2 rounded-xl border border-primary/15 bg-white/80 px-6 py-3.5 text-sm font-bold text-primary transition hover:border-primary/30 hover:bg-white"
               >
                 Learn More
               </Link>
             </motion.div>
             
-            {/* Quick Highlights - Tighter */}
-            <motion.div variants={fadeUp} className="mt-6 flex flex-wrap gap-2">
+            <motion.div variants={fadeUp} className="mt-8 flex flex-wrap gap-x-5 gap-y-3">
               {home.heroHighlights.slice(0, 3).map((item) => (
-                <div key={item} className="flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-slate-700 shadow-sm ring-1 ring-border/50">
-                  <CheckCircle2 size={12} className="text-secondary" />
+                <div key={item} className="flex items-center gap-2 text-xs font-semibold text-slate-600">
+                  <CheckCircle2 size={15} className="shrink-0 text-secondary" />
                   {item}
                 </div>
               ))}
@@ -70,17 +69,17 @@ export default function Home() {
             initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.5 }}
-            className="relative hidden lg:block"
+            className="relative hidden lg:block lg:pl-2"
           >
-            <div className="clean-card overflow-hidden p-2 bg-white">
+            <div className="clean-card overflow-hidden rounded-[2rem] bg-white p-2.5 shadow-[0_30px_80px_rgba(21,55,42,0.16)]">
               <img 
                 src="/images/update.jpeg" 
                 alt="Students studying" 
-                className="h-[450px] w-full rounded-[22px] object-cover" 
+                className="h-[480px] w-full rounded-[1.5rem] object-cover xl:h-[520px]"
               />
-              <div className="absolute -bottom-4 -left-4 rounded-2xl bg-primary p-4 shadow-xl text-white max-w-[200px]">
-                <p className="text-2xl font-black">1200+</p>
-                <p className="text-[10px] font-bold uppercase tracking-widest opacity-80">Enrolled Students</p>
+              <div className="absolute -bottom-5 -left-5 max-w-[210px] rounded-2xl border border-white/15 bg-primary px-5 py-4 text-white shadow-xl">
+                <p className="text-3xl font-extrabold tracking-tight">1200+</p>
+                <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/70">Enrolled Students</p>
               </div>
             </div>
           </motion.div>
