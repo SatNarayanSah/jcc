@@ -10,9 +10,21 @@ interface StatCardProps {
   icon: any;
   trend?: string;
   color?: string;
+  loading?: boolean;
 }
 
-export default function StatCard({ label, value, icon: Icon, trend, color = "primary" }: StatCardProps) {
+export default function StatCard({ label, value, icon: Icon, trend, color = "primary", loading }: StatCardProps) {
+  if (loading) {
+    return (
+      <div className="bg-[var(--card)] p-3 rounded-lg shadow-sm border border-gray-100 flex items-center gap-3 animate-pulse">
+        <div className="w-8 h-8 rounded-lg bg-gray-100 shrink-0"></div>
+        <div className="flex-1 space-y-2">
+          <div className="h-2 bg-gray-100 rounded w-1/2"></div>
+          <div className="h-4 bg-gray-100 rounded w-3/4"></div>
+        </div>
+      </div>
+    );
+  }
   return (
     <motion.div 
       whileHover={{ scale: 1.02 }}

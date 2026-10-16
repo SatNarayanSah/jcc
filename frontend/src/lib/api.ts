@@ -621,6 +621,20 @@ class ApiClient {
     return response.data;
   }
 
+  async getDepartments(): Promise<Department[]> {
+    const response = await this.request<ApiResponse<Department[]>>("/academic/departments", { method: "GET" });
+    return response.data || [];
+  }
+
+  async createDepartment(data: Partial<Department>): Promise<Department> {
+    const response = await this.request<ApiResponse<Department>>("/academic/departments", {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+    if (!response.data) throw new Error("Failed to create department");
+    return response.data;
+  }
+
   // Admission
   async submitAdmissionApplication(data: any): Promise<any> {
     const response = await this.request<ApiResponse<any>>("/admission/apply", { method: "POST", body: JSON.stringify(data) });

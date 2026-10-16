@@ -8,18 +8,69 @@ import {
   Video, UserX, FileEdit, Calendar, CheckCircle, TrendingDown, 
   MessageSquare, GraduationCap, CreditCard, Star, Bell, Home, Wrench, 
   Coffee, Truck, AlertTriangle, Droplets, Menu, X, LogOut, ChevronRight,
-  Search, Settings, LayoutDashboard, UserPlus, ClipboardList, PenTool
+  Search, Settings, LayoutDashboard, UserPlus, ClipboardList, PenTool,
+  CreditCard as CreditIcon
 } from "lucide-react";
 import dashboardsData from "@/data/dashboards.json";
+import Link from "next/link";
+import { useAuth } from "@/context/AuthContext";
+
+const sidebarIconMap: Record<string, any> = {
+  "Dashboard": LayoutDashboard,
+  "Admission": UserPlus,
+  "Students": Users,
+  "Academics": GraduationCap,
+  "Examinations": ClipboardList,
+  "Fee & Accounts": Banknote,
+  "Library": Book,
+  "Staff / HR": UserCheck,
+  "Hostel": Home,
+  "Transport": Truck,
+  "Notice & Communication": MessageSquare,
+  "Inventory": ClipboardList,
+  "Reports": FileText,
+  "Settings": Settings,
+  "Fee Collection": Coins,
+  "Ledger": FileText,
+  "Payroll": Wallet,
+  "Invoices": FileText,
+  "Catalog": BookOpen,
+  "Issue/Return": Clock,
+  "Members": Users,
+  "Fines": AlertCircle,
+  "My Classes": Video,
+  "Attendance": CalendarCheck,
+  "Marks Entry": FileEdit,
+  "Assignments": PenTool,
+  "Leave": Calendar,
+  "My Class Records": ClipboardList,
+  "Student Progress": TrendingUp,
+  "Remarks": MessageSquare,
+  "Notices": Bell,
+  "My Schedule": Clock,
+  "Results": GraduationCap,
+  "Fees": CreditIcon,
+  "Child Progress": TrendingUp,
+  "Contact Teacher": MessageSquare,
+  "Rooms": Home,
+  "Complaints": AlertTriangle,
+  "Mess": Coffee,
+  "Routes": Truck,
+  "Vehicles": Truck,
+  "Drivers": UserCheck,
+  "Student List": Users,
+  "Maintenance": Wrench
+};
 
 export default function PortalLayout({ children }: { children: React.ReactNode }) {
   const [isSidebarOpen, setSidebarOpen] = useState(true);
   const pathname = usePathname();
+  const { user, logout } = useAuth();
   
-  // Try to determine role from path or default to admin for preview
+  // Try to determine role from path or default to user's role
   const roleMatch = pathname.match(/\/dashboard\/([^/]+)/);
-  const role = roleMatch ? roleMatch[1] : "super-admin";
-  const dashboard = (dashboardsData.roles as any)[role] || dashboardsData.roles["super-admin"];
+  const role = roleMatch ? roleMatch[1] : (user?.role || "admin").replace("_", "-");
+  const dashboard = (dashboardsData.roles as any)[role] || (user?.role ? (dashboardsData.roles as any)[user.role.replace("_", "-")] : null) || dashboardsData.roles["admin"];
 
   return (
     <div className="flex h-screen bg-gray-50 text-gray-900 font-sans">
@@ -41,28 +92,40 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
 
         <nav className="flex-1 mt-6 overflow-y-auto overflow-x-hidden hide-scrollbar px-3 space-y-1">
           {dashboard.sidebar.map((item: string, idx: number) => {
-            const isActive = pathname.includes(item.toLowerCase().replace(/ & /g, "-").replace(/ /g, "-"));
+            const moduleSlug = item.toLowerCase()
+              .replace(/ & /g, "-")
+              .replace(/\//g, "-")
+              .replace(/ /g, "-");
+            
+            const href = idx === 0 ? `/dashboard/${role}` : `/dashboard/${role}/${moduleSlug}`;
+            const isActive = idx === 0 ? pathname === `/dashboard/${role}` : pathname.includes(moduleSlug);
+            const Icon = sidebarIconMap[item] || LayoutDashboard;
+
             return (
-              <div 
+              <Link 
                 key={idx}
-                className={`flex items-center p-3 cursor-pointer rounded-lg hover:bg-white/10 transition ${
-                  idx === 0 && pathname.endsWith(role) ? "bg-[var(--secondary)] text-white shadow-lg" : "text-gray-300 hover:text-white"
+                href={href}
+                className={`flex items-center p-3 cursor-pointer rounded-lg transition ${
+                  isActive ? "bg-[var(--secondary)] text-white shadow-lg" : "text-gray-300 hover:text-white hover:bg-white/10"
                 }`}
               >
                 <div className="min-w-[24px] flex justify-center">
-                   <LayoutDashboard size={18} className="opacity-70" />
+                   <Icon size={18} className={isActive ? "opacity-100" : "opacity-70"} />
                 </div>
                 {isSidebarOpen && <span className="ml-4 whitespace-nowrap font-medium">{item}</span>}
-              </div>
+              </Link>
             );
           })}
         </nav>
 
         <div className="p-4 border-t border-white/10">
-          <div className="flex items-center p-2 cursor-pointer hover:bg-white/10 rounded-lg transition text-gray-300 hover:text-white">
+          <button 
+            onClick={() => logout()}
+            className="w-full flex items-center p-2 cursor-pointer hover:bg-white/10 rounded-lg transition text-gray-300 hover:text-white"
+          >
             <LogOut size={20} />
             {isSidebarOpen && <span className="ml-4">Logout</span>}
-          </div>
+          </button>
         </div>
       </aside>
 
@@ -89,11 +152,11 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
             
             <div className="flex items-center space-x-3 border-l pl-6">
               <div className="flex flex-col items-end">
-                <span className="text-sm font-semibold text-gray-700">John Doe</span>
-                <span className="text-xs text-[var(--muted)] font-medium capitalize">{role.replace("-", " ")}</span>
+                <span className="text-sm font-semibold text-gray-700">{user?.username || "Admin User"}</span>
+                <span className="text-xs text-[var(--muted)] font-medium capitalize">{(user?.role || role).replace("_", " ")}</span>
               </div>
-              <div className="w-10 h-10 bg-[var(--primary)] text-white rounded-full flex items-center justify-center font-bold shadow-md">
-                JD
+              <div className="w-10 h-10 bg-[var(--primary)] text-white rounded-full flex items-center justify-center font-bold shadow-md uppercase">
+                {(user?.username || "JD").substring(0, 2)}
               </div>
             </div>
           </div>

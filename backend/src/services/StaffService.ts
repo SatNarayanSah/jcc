@@ -13,7 +13,19 @@ export class StaffService {
   }
 
   async getAllStaff(filters: any) {
-    return await this.staffRepo.find({ where: filters, relations: ["user"] });
+    const limit = filters?.limit ? parseInt(filters.limit as string) : undefined;
+    const skip = filters?.skip ? parseInt(filters.skip as string) : undefined;
+
+    const where = { ...filters };
+    delete where.limit;
+    delete where.skip;
+
+    return await this.staffRepo.find({ 
+      where: Object.keys(where).length > 0 ? where : undefined, 
+      relations: ["user"],
+      take: limit,
+      skip: skip
+    });
   }
 
   async getStaffById(id: string) {

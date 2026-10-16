@@ -1,5 +1,5 @@
 import { AppDataSource } from "../config/database";
-import { Student } from "../entities/Student";
+import { Student, StudentStatus } from "../entities/Student";
 import { Staff } from "../entities/Staff";
 import { Attendance } from "../entities/Attendance";
 import { Payment } from "../entities/Payment";
@@ -27,12 +27,37 @@ export class ReportService {
       .getMany();
     
     const totalRevenue = payments.reduce((sum, p) => sum + Number(p.paidAmount), 0);
+    const todayRevenue = payments
+      .filter(p => p.paymentDateAD.toString().startsWith(today))
+      .reduce((sum, p) => sum + Number(p.paidAmount), 0);
+
+    // Status based student counts
+    const activeStudents = await studentRepo.count({ where: { status: StudentStatus.ACTIVE } });
+    const inactiveStudents = await studentRepo.count({ where: { status: StudentStatus.INACTIVE } });
+
+    // Last 7 days revenue trend
+    const weeklyRevenue = [];
+    for (let i = 6; i >= 0; i--) {
+      const date = new Date();
+      date.setDate(date.getDate() - i);
+      const dateStr = date.toISOString().split('T')[0];
+      
+      const dayTotal = payments
+        .filter(p => p.paymentDateAD.toString().startsWith(dateStr))
+        .reduce((sum, p) => sum + Number(p.paidAmount), 0);
+      
+      weeklyRevenue.push(dayTotal);
+    }
 
     return {
       totalStudents,
+      activeStudents,
+      inactiveStudents,
       totalStaff,
       presentToday,
-      totalRevenue
+      totalRevenue,
+      todayRevenue,
+      weeklyRevenue
     };
   }
 }

@@ -9,6 +9,8 @@ import {
   createCourse,
   getClasses,
   createClass,
+  getDepartments,
+  createDepartment,
 } from "../controllers/AcademicController";
 import { authenticate, requirePasswordChangeCompleted } from "../middlewares/authMiddleware";
 import { authorize } from "../middlewares/roleMiddleware";
@@ -194,5 +196,9 @@ router.post("/courses", authorize(["super_admin", "admin"]), createCourse);
  */
 router.get("/classes", getClasses);
 router.post("/classes", authorize(["super_admin", "admin"]), createClass);
+
+// Departments
+router.get("/departments", getDepartments);
+router.post("/departments", authorize(["super_admin", "admin"]), createDepartment);
 
 export default router;

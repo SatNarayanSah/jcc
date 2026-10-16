@@ -7,6 +7,7 @@ import CTA from '@/components/CTA';
 import { motion } from 'framer-motion';
 import { BookOpen, GraduationCap, Users, Shield, Award, Lightbulb, ChevronRight, ArrowRight, CheckCircle2, Wallet, Book, Home as HomeIcon, Truck } from 'lucide-react';
 import Link from 'next/link';
+import { Button, Card } from '@/components/ui';
 
 export default function Home() {
   const popularCourses = [
@@ -104,8 +105,8 @@ export default function Home() {
                     </div>
                   </div>
                 </div>
-                <Link href="/about" className="bg-primary text-white px-8 py-3 rounded-xl text-base font-bold hover:bg-secondary transition-all shadow-lg shadow-primary/20 inline-block">
-                  Discover More
+                <Link href="/about">
+                  <Button className="text-base px-8 py-3">Discover More</Button>
                 </Link>
               </motion.div>
             </div>
@@ -169,12 +170,14 @@ export default function Home() {
               <Link 
                 key={i} 
                 href={`/dashboard/${item.id}`}
-                className="bg-white/5 backdrop-blur-xl border border-white/10 p-6 rounded-2xl flex flex-col items-center justify-center text-center hover:bg-secondary transition-all group hover:-translate-y-2 shadow-lg"
+                className="group block"
               >
-                <div className="w-12 h-12 bg-white/10 rounded-xl flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
-                  <item.icon size={24} className="text-white" />
-                </div>
-                <span className="text-white font-black uppercase tracking-widest text-[10px]">{item.role}</span>
+                <Card className="bg-white/5 backdrop-blur-xl border border-white/10 p-6 rounded-2xl flex flex-col items-center justify-center text-center hover:bg-secondary transition-all group-hover:-translate-y-2 shadow-lg h-full">
+                  <div className="w-12 h-12 bg-white/10 rounded-xl flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                    <item.icon size={24} className="text-white" />
+                  </div>
+                  <span className="text-white font-black uppercase tracking-widest text-[10px]">{item.role}</span>
+                </Card>
               </Link>
             ))}
           </div>
@@ -190,18 +193,18 @@ export default function Home() {
                <h4 className="text-secondary font-bold uppercase tracking-[0.2em] text-xs mb-3">Build Your Career</h4>
                <h2 className="text-2xl md:text-3xl font-black text-white uppercase tracking-tighter mb-4">Become an <br /> Instructor</h2>
                <p className="text-white/60 mb-6 text-sm leading-relaxed">Learn at your own pace, move between multiple courses.</p>
-               <Link href="/register" className="bg-secondary text-white px-6 py-2 rounded-xl text-sm font-bold hover:bg-white hover:text-primary transition-all inline-block">
-                 Apply Now
-               </Link>
+                <Link href="/register">
+                  <Button variant="secondary" className="text-sm px-6 py-2 bg-secondary hover:bg-white hover:text-primary">Apply Now</Button>
+                </Link>
             </div>
             <div className="bg-white rounded-[2rem] p-8 relative overflow-hidden border border-gray-100 group">
                <div className="absolute top-0 right-0 w-64 h-64 bg-secondary/5 rounded-full -mr-32 -mt-32 blur-3xl transition-all group-hover:bg-secondary/10"></div>
                <h4 className="text-secondary font-bold uppercase tracking-[0.2em] text-xs mb-3">Build Your Career</h4>
                <h2 className="text-2xl md:text-3xl font-black text-primary uppercase tracking-tighter mb-4">Get Free <br /> Courses</h2>
                <p className="text-muted-foreground mb-6 text-sm leading-relaxed">Learn at your own pace, move between multiple courses.</p>
-               <Link href="/contact" className="bg-primary text-white px-6 py-2 rounded-xl text-sm font-bold hover:bg-secondary transition-all inline-block">
-                 Contact Us
-               </Link>
+                <Link href="/contact">
+                  <Button className="text-sm px-6 py-2">Contact Us</Button>
+                </Link>
             </div>
           </div>
         </div>

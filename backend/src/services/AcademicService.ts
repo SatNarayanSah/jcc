@@ -3,6 +3,7 @@ import { AcademicYear } from "../entities/AcademicYear";
 import { Program } from "../entities/Program";
 import { Course } from "../entities/Course";
 import { Class } from "../entities/Class";
+import { Department } from "../entities/Department";
 import { Repository } from "typeorm";
 
 export class AcademicService {
@@ -10,17 +11,41 @@ export class AcademicService {
   private programRepo: Repository<Program>;
   private courseRepo: Repository<Course>;
   private classRepo: Repository<Class>;
+  private departmentRepo: Repository<Department>;
 
   constructor() {
     this.academicYearRepo = AppDataSource.getRepository(AcademicYear);
     this.programRepo = AppDataSource.getRepository(Program);
     this.courseRepo = AppDataSource.getRepository(Course);
     this.classRepo = AppDataSource.getRepository(Class);
+    this.departmentRepo = AppDataSource.getRepository(Department);
+  }
+
+  // Departments
+  async getDepartments() {
+    return await this.departmentRepo.find({ order: { name: "ASC" } });
+  }
+
+  async createDepartment(data: Partial<Department>) {
+    const dept = this.departmentRepo.create(data);
+    return await this.departmentRepo.save(dept);
   }
 
   // Academic Years
-  async getAcademicYears() {
-    return await this.academicYearRepo.find({ order: { yearBS: "DESC" } });
+  async getAcademicYears(filters: any = {}) {
+    const limit = filters?.limit ? parseInt(filters.limit as string) : undefined;
+    const skip = filters?.skip ? parseInt(filters.skip as string) : undefined;
+
+    const where = { ...filters };
+    delete where.limit;
+    delete where.skip;
+
+    return await this.academicYearRepo.find({ 
+      where: Object.keys(where).length > 0 ? where : undefined,
+      order: { yearBS: "DESC" },
+      take: limit,
+      skip: skip
+    });
   }
 
   async createAcademicYear(data: Partial<AcademicYear>) {
@@ -35,7 +60,19 @@ export class AcademicService {
 
   // Programs
   async getPrograms(filters: any = {}) {
-    return await this.programRepo.find({ where: filters, relations: ["department"] });
+    const limit = filters?.limit ? parseInt(filters.limit as string) : undefined;
+    const skip = filters?.skip ? parseInt(filters.skip as string) : undefined;
+
+    const where = { ...filters };
+    delete where.limit;
+    delete where.skip;
+
+    return await this.programRepo.find({ 
+      where: Object.keys(where).length > 0 ? where : undefined, 
+      relations: ["department"],
+      take: limit,
+      skip: skip
+    });
   }
 
   async createProgram(data: Partial<Program>) {

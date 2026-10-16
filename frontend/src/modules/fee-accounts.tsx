@@ -3,8 +3,8 @@
 import React, { useEffect, useState } from "react";
 import DataTable from "@/components/DataTable";
 import StatCard from "@/components/StatCard";
-import { Wallet, CreditCard, Banknote, History, Filter, Plus } from "lucide-react";
 import { apiClient, Payment as ApiPayment, FeeStructure as ApiFeeStructure } from "@/lib/api";
+import { Button, Card } from "@/components/ui";
 
 export default function FeeAccountsPage() {
   const [payments, setPayments] = useState<ApiPayment[]>([]);
@@ -51,10 +51,16 @@ export default function FeeAccountsPage() {
       header: "Action",
       accessor: "id",
       render: (row: any) => (
-        <button className="text-secondary font-black uppercase tracking-widest text-[9px] hover:underline">Print</button>
+        <Button variant="ghost" size="sm" className="text-secondary uppercase tracking-widest text-[9px] hover:underline p-0 h-auto">Print</Button>
       )
     }
   ];
+
+  const todayCollection = payments
+    .filter(p => new Date(p.createdAt).toISOString().split('T')[0] === new Date().toISOString().split('T')[0])
+    .reduce((sum, p) => sum + Number(p.amount || 0), 0);
+  
+  const monthlyRevenue = payments.reduce((sum, p) => sum + Number(p.amount || 0), 0);
 
   return (
     <div className="space-y-4">
@@ -63,15 +69,15 @@ export default function FeeAccountsPage() {
           <h2 className="text-xl font-black text-primary tracking-tight uppercase leading-none">Finance Center</h2>
           <p className="text-gray-400 font-bold uppercase tracking-widest text-[9px] mt-1">Manage fee collection, structure, and college accounts</p>
         </div>
-        <button className="flex items-center gap-2 bg-secondary text-white px-4 py-2 rounded-lg font-black uppercase tracking-widest text-[10px] shadow-lg shadow-secondary/20 hover:scale-105 transition-all">
-          <CreditCard size={14} />
+        <Button className="uppercase tracking-widest text-[10px]" variant="secondary">
+          <CreditCard size={14} className="mr-2" />
           Collect Fee
-        </button>
+        </Button>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <StatCard label="Today's Collection" value="NPR 125,400" icon={Banknote} />
-        <StatCard label="Monthly Revenue" value="NPR 4.5M" icon={Wallet} trend="+5%" />
+        <StatCard label="Today's Collection" value={`NPR ${todayCollection.toLocaleString()}`} icon={Banknote} />
+        <StatCard label="Total Revenue (Recent)" value={`NPR ${(monthlyRevenue / 1000).toFixed(1)}K`} icon={Wallet} trend="Live" />
         <StatCard label="Total Outstanding" value="NPR 2.1M" icon={History} />
       </div>
 
@@ -83,12 +89,12 @@ export default function FeeAccountsPage() {
              data={payments}
            />
         </div>
-        <div className="lg:col-span-1 bg-[var(--card)] p-4 rounded-xl border border-gray-100 shadow-sm">
+        <Card className="lg:col-span-1">
            <div className="flex items-center justify-between mb-4">
               <h3 className="text-[11px] font-black text-gray-900 uppercase tracking-widest">Fee Structure</h3>
-              <button className="p-1.5 bg-[var(--background)] text-primary rounded-lg hover:bg-primary hover:text-white transition-all">
+              <Button size="sm" className="p-1.5 bg-[var(--background)] text-primary rounded-lg hover:bg-primary hover:text-white transition-all shadow-none">
                 <Plus size={14} />
-              </button>
+              </Button>
            </div>
            <div className="space-y-2">
               {fees.map((cat: any, i) => (
@@ -101,7 +107,7 @@ export default function FeeAccountsPage() {
                 </div>
               ))}
            </div>
-        </div>
+        </Card>
       </div>
 
       {error && <p className="text-[10px] font-bold text-red-600 uppercase tracking-widest">{error}</p>}

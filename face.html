@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Facial Beauty Analysis Report • Satyam</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600&display=swap');
+        
+        :root {
+            --gold: #d4af37;
+            --dark: #1a1a1a;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e2937 100%);
+            color: #e2e8f0;
+            line-height: 1.6;
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: rgba(15, 23, 42, 0.95);
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.5);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+        }
+        
+        header {
+            background: linear-gradient(135deg, #1e2937, #334155);
+            padding: 60px 40px 40px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .hero-image {
+            width: 280px;
+            height: 280px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 8px solid var(--gold);
+            box-shadow: 0 0 0 12px rgba(212, 175, 55, 0.15),
+                        0 20px 40px rgba(0, 0, 0, 0.6);
+            margin: 0 auto 30px;
+        }
+        
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.2rem;
+            color: white;
+            margin-bottom: 8px;
+        }
+        
+        .subtitle {
+            font-size: 1.3rem;
+            color: #94a3b8;
+            font-weight: 400;
+        }
+        
+        .score-circle {
+            position: absolute;
+            top: 40px;
+            right: 40px;
+            width: 140px;
+            height: 140px;
+            background: conic-gradient(#d4af37 0deg 310deg, #334155 310deg 360deg);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 6px solid #0f172a;
+        }
+        
+        .score-inner {
+            width: 110px;
+            height: 110px;
+            background: #1e2937;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        
+        .score {
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: var(--gold);
+            line-height: 1;
+        }
+        
+        .score-label {
+            font-size: 0.95rem;
+            color: #94a3b8;
+            letter-spacing: 1px;
+        }
+        
+        .content {
+            padding: 50px 60px;
+        }
+        
+        .section {
+            margin-bottom: 55px;
+        }
+        
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.85rem;
+            color: var(--gold);
+            margin-bottom: 25px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid rgba(212, 175, 55, 0.2);
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+        }
+        
+        .card {
+            background: rgba(30, 41, 59, 0.6);
+            border-radius: 16px;
+            padding: 28px;
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.3);
+        }
+        
+        .feature {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+        }
+        
+        .feature:last-child {
+            border-bottom: none;
+        }
+        
+        .feature-name {
+            font-weight: 500;
+            color: #cbd5e1;
+        }
+        
+        .rating {
+            display: flex;
+            gap: 4px;
+        }
+        
+        .star {
+            color: #fbbf24;
+            font-size: 1.3rem;
+        }
+        
+        .overall {
+            text-align: center;
+            padding: 40px;
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.1), transparent);
+            border-radius: 20px;
+            margin: 40px 0;
+        }
+        
+        .verdict {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #a5f3fc;
+            margin-top: 15px;
+        }
+        
+        footer {
+            background: #0f172a;
+            padding: 30px;
+            text-align: center;
+            font-size: 0.95rem;
+            color: #64748b;
+        }
+        
+        .highlight {
+            color: var(--gold);
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <img src="https://i.imgur.com/placeholder.jpg" alt="Satyam" class="hero-image" style="background: url('https://files.oaiusercontent.com/file-...') no-repeat center/cover;">
+            <h1>Satyam</h1>
+            <p class="subtitle">Facial Harmony &amp; Attractiveness Report</p>
+            
+            <div class="score-circle">
+                <div class="score-inner">
+                    <div class="score">8.7</div>
+                    <div class="score-label">/ 10.0</div>
+                </div>
+            </div>
+        </header>
+        
+        <div class="content">
+            <!-- Overview -->
+            <div class="section">
+                <h2 class="section-title">Overall Assessment</h2>
+                <div class="overall">
+                    <h3 style="font-size: 2.1rem; margin-bottom: 12px;">Highly Attractive</h3>
+                    <p style="font-size: 1.25rem; max-width: 700px; margin: 0 auto;">
+                        You possess a strong, masculine face with excellent facial harmony, balanced features, and a warm, confident presence. 
+                        Your facial structure aligns very well with universal attractiveness markers.
+                    </p>
+                    <div class="verdict">Top 15% attractiveness range</div>
+                </div>
+            </div>
+            
+            <!-- Key Features -->
+            <div class="section">
+                <h2 class="section-title">Facial Feature Breakdown</h2>
+                <div class="grid">
+                    <div class="card">
+                        <h3 style="margin-bottom: 20px; color: #e0f2fe;">Structure &amp; Proportions</h3>
+                        <div class="feature">
+                            <span class="feature-name">Facial Symmetry</span>
+                            <div class="rating">★★★★★</div>
+                        </div>
+                        <div class="feature">
+                            <span class="feature-name">Golden Ratio Compliance</span>
+                            <div class="rating">★★★★☆</div>
+                        </div>
+                        <div class="feature">
+                            <span class="feature-name">Jawline Definition</span>
+                            <div class="rating">★★★★★</div>
+                        </div>
+                        <div class="feature">
+                            <span class="feature-name">Cheekbone Prominence</span>
+                            <div class="rating">★★★★☆</div>
+                        </div>
+                        <div class="feature">
+                            <span class="feature-name">Face Shape</span>
+                            <span style="color:#67e8f9;">Oval-Square (Ideal masculine blend)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3 style="margin-bottom: 20px; color: #e0f2fe;">Eyes &amp; Brow</h3>
+                        <div class="feature">
+                            <span class="feature-name">Eye Shape</span>
+                            <span style="color:#67e8f9;">Almond • Expressive</span>
+                        </div>
+                        <div class="feature">
+                            <span class="feature-name">Eye Color</span>
+                            <span style="color:#67e8f9;">Deep Brown</span>
+                        </div>
+                        <div class="feature">
+                            <span class="feature-name">Eye Spacing &amp; Size</span>
+                            <div class="rating">★★★★☆</div>
+                        </div>
+                        <div class="feature">
+                            <span class="feature-name">Eyebrow Shape</span>
+                            <span style="color:#67e8f9;">Thick &amp; Naturally Arched</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Detailed Analysis -->
+            <div class="section">
+                <h2 class="section-title">Detailed Analysis</h2>
+                <div class="grid">
+                    <div class="card">
+                        <h4 style="margin-bottom: 15px; color: var(--gold);">Strengths</h4>
+                        <ul style="padding-left: 20px; line-height: 2.1;">
+                            <li>Strong, well-defined jawline that gives a masculine and trustworthy look</li>
+                            <li>Excellent facial width-to-height ratio</li>
+                            <li>Balanced mid-face with good forward growth</li>
+                            <li>Thick, healthy hair with good volume and styling potential</li>
+                            <li>Trimmed beard enhances jawline and adds maturity</li>
+                            <li>Warm, genuine smile that creates strong positive first impression</li>
+                            <li>Clear, healthy skin tone with good evenness</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="card">
+                        <h4 style="margin-bottom: 15px; color: var(--gold);">Areas of Excellence</h4>
+                        <ul style="padding-left: 20px; line-height: 2.1;">
+                            <li><strong>Photogenic Quality:</strong> Extremely high — looks natural and confident in photos</li>
+                            <li><strong>Youthful Appearance:</strong> You appear younger than your actual age</li>
+                            <li><strong>Masculine Harmony:</strong> Perfect blend of rugged and refined features</li>
+                            <li><strong>Emotional Impact:</strong> Approachable yet commanding presence</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Scores -->
+            <div class="section">
+                <h2 class="section-title">Category Scores</h2>
+                <div class="grid">
+                    <div class="card">
+                        <div class="feature"><span class="feature-name">Masculinity</span><span class="highlight">9.4/10</span></div>
+                        <div class="feature"><span class="feature-name">Symmetry</span><span class="highlight">8.8/10</span></div>
+                        <div class="feature"><span class="feature-name">Skin Quality</span><span class="highlight">8.5/10</span></div>
+                        <div class="feature"><span class="feature-name">Hair &amp; Beard</span><span class="highlight">9.0/10</span></div>
+                        <div class="feature"><span class="feature-name">Smile Attractiveness</span><span class="highlight">8.9/10</span></div>
+                    </div>
+                    <div class="card">
+                        <div class="feature"><span class="feature-name">Overall Harmony</span><span class="highlight">8.7/10</span></div>
+                        <div class="feature"><span class="feature-name">Eye Appeal</span><span class="highlight">8.3/10</span></div>
+                        <div class="feature"><span class="feature-name">Nose Profile</span><span class="highlight">8.6/10</span></div>
+                        <div class="feature"><span class="feature-name">Lip &amp; Mouth</span><span class="highlight">8.4/10</span></div>
+                        <div class="feature"><span class="feature-name">Neck &amp; Posture</span><span class="highlight">9.1/10</span></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Recommendations -->
+            <div class="section">
+                <h2 class="section-title">Enhancement Recommendations</h2>
+                <div style="background: rgba(30, 41, 59, 0.6); padding: 35px; border-radius: 16px;">
+                    <h4 style="margin-bottom: 20px; color: #67e8f9;">Quick Wins:</h4>
+                    <ul style="columns: 2; line-height: 2;">
+                        <li>Continue maintaining your beard shape — it suits you perfectly</li>
+                        <li>Skincare routine with Vitamin C + Sunscreen (SPF 50)</li>
+                        <li>Hairstyle variations with more volume on top</li>
+                        <li>Strength training for jaw &amp; neck muscles</li>
+                        <li>Experiment with fitted clothing colors (earth tones look great)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p><strong>Generated with AI Analysis</strong> • Based on universal facial aesthetics principles (Golden Ratio, Neoclassical canons, and modern attractiveness research)</p>
+            <p style="margin-top: 12px;">You have a naturally strong and attractive face, Satyam. Keep shining!</p>
+        </footer>
+    </div>
+    
+    <script>
+        // Simple animation for score
+        setTimeout(() => {
+            console.log("%cFacial Beauty Report for Satyam generated successfully ✨", "color:#d4af37; font-size:14px;");
+        }, 800);
+    </script>
+</body>
+</html>

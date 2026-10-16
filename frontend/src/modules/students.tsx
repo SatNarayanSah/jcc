@@ -4,13 +4,14 @@ import React, { useEffect, useState } from "react";
 import DataTable from "@/components/DataTable";
 import Modal from "@/components/Modal";
 import StatCard from "@/components/StatCard";
-import { UserPlus, Filter, MoreVertical, Eye, Edit, Trash2, Users, UserCheck, UserX } from "lucide-react";
 import { apiClient, Program, Student as ApiStudent } from "@/lib/api";
+import { Button, SelectionList, Card } from "@/components/ui";
 
 export default function StudentsPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [students, setStudents] = useState<ApiStudent[]>([]);
   const [programs, setPrograms] = useState<Program[]>([]);
+  const [departments, setDepartments] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -19,10 +20,14 @@ export default function StudentsPage() {
       setIsLoading(true);
       setError(null);
       try {
-        const result = await apiClient.getStudents({ limit: "100" });
-        const programList = await apiClient.getAcademicPrograms();
+        const [result, programList, departmentList] = await Promise.all([
+          apiClient.getStudents({ limit: "100" }),
+          apiClient.getAcademicPrograms(),
+          apiClient.getDepartments()
+        ]);
         setStudents(result.students);
         setPrograms(programList);
+        setDepartments(departmentList);
       } catch (e: unknown) {
         setError(e instanceof Error ? e.message : "Failed to load students");
       } finally {
@@ -75,13 +80,14 @@ export default function StudentsPage() {
           <h2 className="text-xl font-black text-primary tracking-tight uppercase leading-none">Student Records</h2>
           <p className="text-gray-400 font-bold uppercase tracking-widest text-[9px] mt-1">Manage all students enrolled in the college</p>
         </div>
-        <button 
+        <Button 
           onClick={() => setIsModalOpen(true)}
-          className="flex items-center gap-2 bg-secondary text-white px-4 py-2 rounded-lg font-black uppercase tracking-widest text-[10px] shadow-lg shadow-secondary/20 hover:scale-105 transition-all"
+          className="uppercase tracking-widest text-[10px]"
+          variant="secondary"
         >
-          <UserPlus size={14} />
+          <UserPlus size={14} className="mr-2" />
           Add Student
-        </button>
+        </Button>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -96,10 +102,14 @@ export default function StudentsPage() {
         columns={columns}
         data={students}
         actions={
-          <button className="flex items-center gap-1.5 px-3 py-1.5 bg-[var(--background)] text-gray-600 rounded-lg font-bold text-[11px] hover:bg-gray-200 transition">
-            <Filter size={14} />
+          <Button 
+            variant="ghost" 
+            size="sm"
+            className="text-[11px] bg-[var(--background)] hover:bg-gray-200"
+          >
+            <Filter size={14} className="mr-1.5" />
             Filter
-          </button>
+          </Button>
         }
       />
 
@@ -112,24 +122,34 @@ export default function StudentsPage() {
         title="Enroll New Student"
         footer={
           <div className="flex gap-2">
-            <button onClick={() => setIsModalOpen(false)} className="px-4 py-1.5 text-gray-400 font-black uppercase tracking-widest text-[9px]">Cancel</button>
-            <button className="px-6 py-2 bg-primary text-white rounded-lg font-black uppercase tracking-widest text-[9px] shadow-md">Save</button>
+            <Button onClick={() => setIsModalOpen(false)} variant="ghost" className="text-[9px] uppercase tracking-widest">Cancel</Button>
+            <Button className="text-[9px] uppercase tracking-widest px-8">Save</Button>
           </div>
         }
       >
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
           <div className="space-y-1">
-            <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest ml-1">Full Name</label>
-            <input type="text" className="w-full px-3 py-2 bg-[var(--background)] border-none rounded-lg font-bold text-gray-900 text-sm" placeholder="e.g. Aayush Sharma" />
+            <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest ml-1">First Name</label>
+            <input type="text" className="w-full px-3 py-2 bg-[var(--background)] border-none rounded-lg font-bold text-gray-900 text-sm" placeholder="e.g. Aayush" />
           </div>
           <div className="space-y-1">
-            <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest ml-1">Program</label>
-            <select className="w-full px-3 py-2 bg-[var(--background)] border-none rounded-lg font-bold text-gray-900 text-sm">
-              <option value="">Select Program</option>
-              {programs.map((p) => (
-                <option key={p.id} value={p.id}>{p.name}</option>
-              ))}
-            </select>
+            <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest ml-1">Last Name</label>
+            <input type="text" className="w-full px-3 py-2 bg-[var(--background)] border-none rounded-lg font-bold text-gray-900 text-sm" placeholder="e.g. Sharma" />
+          </div>
+          <SelectionList
+            label="Gender"
+            value=""
+            placeholder="Select Gender"
+            options={[
+              { label: "Male", value: "male" },
+              { label: "Female", value: "female" },
+              { label: "Other", value: "other" },
+            ]}
+            onChange={() => {}}
+          />
+          <div className="space-y-1">
+            <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest ml-1">Date of Birth</label>
+            <input type="date" className="w-full px-3 py-2 bg-[var(--background)] border-none rounded-lg font-bold text-gray-900 text-sm" />
           </div>
           <div className="space-y-1">
             <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest ml-1">Phone Number</label>
@@ -138,6 +158,32 @@ export default function StudentsPage() {
           <div className="space-y-1">
             <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest ml-1">Email Address</label>
             <input type="email" className="w-full px-3 py-2 bg-[var(--background)] border-none rounded-lg font-bold text-gray-900 text-sm" placeholder="student@example.com" />
+          </div>
+          <div className="space-y-1 md:col-span-3">
+            <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest ml-1">Address</label>
+            <input type="text" className="w-full px-3 py-2 bg-[var(--background)] border-none rounded-lg font-bold text-gray-900 text-sm" placeholder="Full Address" />
+          </div>
+          <SelectionList
+            label="Program"
+            value=""
+            placeholder="Select Program"
+            options={programs.map(p => ({ label: p.name, value: p.id }))}
+            onChange={() => {}}
+          />
+          <SelectionList
+            label="Department"
+            value=""
+            placeholder="Select Department"
+            options={departments.map(d => ({ label: d.name, value: d.id }))}
+            onChange={() => {}}
+          />
+          <div className="space-y-1">
+            <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest ml-1">Current Semester</label>
+            <input type="number" className="w-full px-3 py-2 bg-[var(--background)] border-none rounded-lg font-bold text-gray-900 text-sm" placeholder="1" min="1" max="8" />
+          </div>
+          <div className="space-y-1">
+            <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest ml-1">Enrollment Year</label>
+            <input type="number" className="w-full px-3 py-2 bg-[var(--background)] border-none rounded-lg font-bold text-gray-900 text-sm" placeholder="2026" />
           </div>
         </div>
       </Modal>

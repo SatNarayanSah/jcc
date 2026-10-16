@@ -13,7 +13,19 @@ export class FinanceService {
   }
 
   async getFeeStructures(filters: any) {
-    return await this.feeStructureRepo.find({ where: filters, relations: ["program"] });
+    const limit = filters?.limit ? parseInt(filters.limit as string) : undefined;
+    const skip = filters?.skip ? parseInt(filters.skip as string) : undefined;
+
+    const where = { ...filters };
+    delete where.limit;
+    delete where.skip;
+
+    return await this.feeStructureRepo.find({ 
+      where: Object.keys(where).length > 0 ? where : undefined, 
+      relations: ["program"],
+      take: limit,
+      skip: skip
+    });
   }
 
   async createFeeStructure(data: Partial<FeeStructure>) {
@@ -27,10 +39,19 @@ export class FinanceService {
   }
 
   async getPayments(filters: any) {
+    const limit = filters?.limit ? parseInt(filters.limit as string) : undefined;
+    const skip = filters?.skip ? parseInt(filters.skip as string) : undefined;
+
+    const where = { ...filters };
+    delete where.limit;
+    delete where.skip;
+
     return await this.paymentRepo.find({
-      where: filters,
+      where: Object.keys(where).length > 0 ? where : undefined,
       relations: ["student"],
-      order: { paymentDateAD: "DESC" }
+      order: { paymentDateAD: "DESC" },
+      take: limit,
+      skip: skip
     });
   }
 

@@ -9,24 +9,33 @@ import { apiClient } from "@/lib/api";
 export default function AttendancePage() {
   const [logs, setLogs] = useState<any[]>([]);
   const [classes, setClasses] = useState<any[]>([]);
+  const [totalStudents, setTotalStudents] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const load = async () => {
       setError(null);
       try {
-        const data = await apiClient.getAttendance();
-        const classData = await apiClient.getAcademicClasses();
-        // backend returns flexible shapes; handle array or {records:[]}
-        const arr = Array.isArray(data) ? data : data?.records || data?.attendance || [];
+        const [attData, classData, studentStats] = await Promise.all([
+          apiClient.getAttendance(),
+          apiClient.getAcademicClasses(),
+          apiClient.getStudents({ limit: '1' })
+        ]);
+        
+        const arr = Array.isArray(attData) ? attData : attData?.records || attData?.attendance || [];
         setLogs(arr);
         setClasses(classData);
+        setTotalStudents(studentStats.total || 0);
       } catch (e: unknown) {
         setError(e instanceof Error ? e.message : "Failed to load attendance");
       }
     };
     load();
   }, []);
+
+  const today = new Date().toISOString().split('T')[0];
+  const presentToday = logs.filter(l => l.dateAD?.startsWith(today) && l.status === 'P').length;
+  const absentToday = logs.filter(l => l.dateAD?.startsWith(today) && l.status === 'A').length;
 
   const columns = [
     { header: "Date (BS)", accessor: "dateBS" },
@@ -76,10 +85,10 @@ export default function AttendancePage() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard label="Total Students" value="1,240" icon={Users} />
-        <StatCard label="Present Today" value="1,150" icon={CheckCircle} trend="+12" />
-        <StatCard label="Absent" value="90" icon={UserX} trend="-5" />
-        <StatCard label="Avg Rate" value="92.4%" icon={TrendingUp} />
+        <StatCard label="Total Students" value={String(totalStudents)} icon={Users} />
+        <StatCard label="Present Today" value={String(presentToday)} icon={CheckCircle} trend="Live" />
+        <StatCard label="Absent" value={String(absentToday)} icon={UserX} color="text-red-500" />
+        <StatCard label="Avg Rate" value={totalStudents > 0 ? `${((presentToday / totalStudents) * 100).toFixed(1)}%` : "0%"} icon={TrendingUp} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">

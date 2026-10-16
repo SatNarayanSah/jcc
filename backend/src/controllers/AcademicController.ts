@@ -84,3 +84,21 @@ export const createClass = async (req: Request, res: Response) => {
     return sendError(res, 500, "SERVER_ERROR", error.message);
   }
 };
+
+export const getDepartments = async (req: Request, res: Response) => {
+  try {
+    const departments = await academicService.getDepartments();
+    return sendResponse(res, 200, true, "Departments fetched", departments);
+  } catch (error: any) {
+    return sendError(res, 500, "SERVER_ERROR", error.message);
+  }
+};
+
+export const createDepartment = async (req: Request, res: Response) => {
+  try {
+    const department = await academicService.createDepartment(req.body);
+    return sendResponse(res, 201, true, "Department created", department);
+  } catch (error: any) {
+    return sendError(res, 500, "SERVER_ERROR", error.message);
+  }
+};

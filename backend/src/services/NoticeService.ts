@@ -10,9 +10,19 @@ export class NoticeService {
   }
 
   async getNotices(filters: any) {
+    const limit = filters?.limit ? parseInt(filters.limit as string) : undefined;
+    const skip = filters?.skip ? parseInt(filters.skip as string) : undefined;
+
+    // Create a clean where object by removing pagination params
+    const where = { ...filters };
+    delete where.limit;
+    delete where.skip;
+
     return await this.noticeRepo.find({
-      where: filters,
-      order: { createdAt: "DESC" }
+      where: Object.keys(where).length > 0 ? where : undefined,
+      order: { createdAt: "DESC" },
+      take: limit,
+      skip: skip
     });
   }
 

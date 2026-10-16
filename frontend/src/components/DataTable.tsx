@@ -8,9 +8,10 @@ interface DataTableProps {
   columns: { header: string; accessor: string; render?: (row: any) => React.ReactNode }[];
   data: any[];
   actions?: React.ReactNode;
+  loading?: boolean;
 }
 
-export default function DataTable({ title, columns, data, actions }: DataTableProps) {
+export default function DataTable({ title, columns, data, actions, loading }: DataTableProps) {
   return (
     <div className="bg-[var(--card)] rounded-xl shadow-md border border-gray-100 overflow-hidden">
       {(title || actions) && (
@@ -45,21 +46,41 @@ export default function DataTable({ title, columns, data, actions }: DataTablePr
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
-            {data.map((row, rowIdx) => (
-              <tr key={rowIdx} className="hover:bg-gray-50/50 transition-colors">
-                {columns.map((col, colIdx) => (
-                  <td key={colIdx} className="px-4 py-2 text-[11px] text-gray-600 font-bold whitespace-nowrap">
-                    {col.render ? col.render(row) : row[col.accessor]}
-                  </td>
-                ))}
+            {loading ? (
+              [1, 2, 3].map((i) => (
+                <tr key={i} className="animate-pulse">
+                  {columns.map((_, idx) => (
+                    <td key={idx} className="px-4 py-4">
+                      <div className="h-2 bg-gray-100 rounded-full w-20"></div>
+                    </td>
+                  ))}
+                </tr>
+              ))
+            ) : data.length > 0 ? (
+              data.map((row, rowIdx) => (
+                <tr key={rowIdx} className="hover:bg-gray-50/50 transition-colors">
+                  {columns.map((col, colIdx) => (
+                    <td key={colIdx} className="px-4 py-2 text-[11px] text-gray-600 font-bold whitespace-nowrap">
+                      {col.render ? col.render(row) : row[col.accessor]}
+                    </td>
+                  ))}
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan={columns.length} className="px-4 py-8 text-center text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                  No data available
+                </td>
               </tr>
-            ))}
+            )}
           </tbody>
         </table>
       </div>
 
       <div className="px-4 py-2 border-t border-gray-100 flex items-center justify-between bg-gray-50/20">
-        <p className="text-[9px] font-black text-gray-400 uppercase tracking-tighter">Showing <span className="text-gray-900">1</span> to <span className="text-gray-900">{data.length}</span> of <span className="text-gray-900">{data.length}</span></p>
+        <p className="text-[9px] font-black text-gray-400 uppercase tracking-tighter">
+          Showing <span className="text-gray-900">{data.length > 0 ? 1 : 0}</span> to <span className="text-gray-900">{data.length}</span> of <span className="text-gray-900">{data.length}</span>
+        </p>
         <div className="flex items-center gap-1">
           <button className="p-1 border border-gray-100 rounded-md hover:bg-white disabled:opacity-30" disabled>
             <ChevronLeft size={12} />
