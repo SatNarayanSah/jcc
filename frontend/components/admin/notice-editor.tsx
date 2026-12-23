@@ -239,7 +239,7 @@ export function NoticeEditor({ initial, justCreated = '' }: { initial: AdminNoti
             </div>
           )}
           <Field name="pdf" label={pdf ?? pdfFile ? 'Replace the PDF' : 'Choose a PDF'} error={errors.pdf}
-            hint="Up to 5 MB, without a password. Visitors see its first page on the notice board.">
+            hint="Up to 5 MB, without a password. Visitors see its first page with the notice.">
             {(control) => <input {...control} type="file" accept={PDF_TYPE} onChange={choosePdf} className="input" />}
           </Field>
         </fieldset>

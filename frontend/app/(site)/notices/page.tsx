@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SearchIcon } from '@/components/icons';
-import { NoticeRows } from '@/components/notices';
+import { NoticeCards } from '@/components/notices';
 import { Pagination } from '@/components/pagination';
 import { PageHead } from '@/components/site-shell';
 import { firstParam, getNotices, pageParam } from '@/lib/api';
@@ -55,7 +55,7 @@ export default async function Notices({ searchParams }: PageProps<'/notices'>) {
           {result.total} {result.total === 1 ? 'notice' : 'notices'}{filtered && ' found'}
           {filtered && <Link href="/notices" className="link inline-flex min-h-11 items-center">Clear search</Link>}
         </p>
-        {result.items.length ? <div className="max-w-4xl"><NoticeRows notices={result.items} summaries heading="h2" /></div> : (
+        {result.items.length ? <NoticeCards notices={result.items} pictures heading="h2" /> : (
           <p className="mt-2 rounded-md bg-leaf p-5 text-lg lg:p-7">
             {result.total ? <>This page is empty. <Link href={hrefFor(1)} className="link">Go to the first page</Link>.</>
               : filtered ? 'Nothing matches. Try a shorter word or another category.' : 'No notices right now. New notices will appear here.'}

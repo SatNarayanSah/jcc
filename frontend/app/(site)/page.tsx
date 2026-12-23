@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { AdmissionSteps } from '@/components/admission-steps';
 import { CoursePanels } from '@/components/course-art';
 import { GalleryGrid } from '@/components/gallery-grid';
-import { NoticeRows } from '@/components/notices';
+import { NoticeCards } from '@/components/notices';
 import { RetryNotice } from '@/components/retry';
 import { getGallery, getNotices, orNull } from '@/lib/api';
 import { college } from '@/lib/college';
@@ -14,7 +14,7 @@ export const dynamic = 'force-dynamic';
 const MORE = 'link inline-flex min-h-11 items-center text-lg';
 
 export default async function Home() {
-  const [notices, gallery] = await Promise.all([orNull(getNotices({ pageSize: 5 })), orNull(getGallery(1, 5))]);
+  const [notices, gallery] = await Promise.all([orNull(getNotices({ pageSize: 6 })), orNull(getGallery(1, 5))]);
   return (
     <>
       <div className="on-dark overflow-hidden bg-forest text-white">
@@ -41,7 +41,7 @@ export default async function Home() {
           <Link href="/notices" className={MORE}>All notices</Link>
         </div>
         {!notices ? <div className="rounded-md bg-leaf"><RetryNotice what="Notices" /></div>
-          : notices.items.length ? <NoticeRows notices={notices.items} lead />
+          : notices.items.length ? <NoticeCards notices={notices.items} />
             : (
               <div className="flex items-center gap-5 rounded-md bg-mint p-5 lg:gap-8 lg:p-7">
                 <span className="shrink-0 rounded-md bg-forest p-3"><img src="/art/bird.svg" alt="" width={240} height={180} className="h-auto w-20 lg:w-28" /></span>

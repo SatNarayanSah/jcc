@@ -30,40 +30,60 @@ function DateTile({ iso }: { iso: string }) {
   );
 }
 
-/** The notice's picture, or the first page of its PDF. The title beside it says what it is, so it needs no text of its own. */
-function Picture({ notice, className }: { notice: NoticeSummary; className: string }) {
-  const picture = notice.image ?? notice.document;
-  if (!picture) return null;
+/** The whole picture, or the whole first page of the PDF, never cropped. The title above says what it is. */
+function Picture({ notice, sizes }: { notice: NoticeSummary; sizes: string }) {
+  const { image, document } = notice;
+  const className = 'mx-auto h-auto max-h-[36rem] w-auto max-w-full rounded-sm bg-white';
+  if (image) return <Photo image={image} alt="" sizes={sizes} className={className} />;
+  if (!document) return null;
+  const small = Math.round(document.width * (640 / Math.max(document.width, document.height)));
   return (
-    <img src={picture.thumbnailUrl} alt="" width={picture.width} height={picture.height} loading="lazy" decoding="async"
-      className={`rounded-md border border-line bg-white object-cover ${notice.image ? '' : 'object-top'} ${className}`} />
+    <img src={document.previewUrl} srcSet={`${document.thumbnailUrl} ${small}w, ${document.previewUrl} ${document.width}w`} sizes={sizes}
+      alt="" width={document.width} height={document.height} loading="lazy" decoding="async" className={`${className} border border-line`} />
   );
 }
 
-export function NoticeRows({ notices, summaries = false, lead = false, pictures = true, heading: Heading = 'h3' }: {
-  notices: NoticeSummary[]; summaries?: boolean; lead?: boolean; pictures?: boolean; heading?: 'h2' | 'h3';
+/** Notices in two columns on wide screens, with or without their full pictures under the text. */
+export function NoticeCards({ notices, pictures = false, heading: Heading = 'h3' }: {
+  notices: NoticeSummary[]; pictures?: boolean; heading?: 'h2' | 'h3';
 }) {
+  const single = notices.length === 1;
   return (
-    <ul className={lead && notices.length > 1 ? 'grid gap-x-10 lg:grid-cols-2 lg:grid-rows-[repeat(4,auto)]' : ''}>
-      {notices.map((notice, index) => {
-        const first = lead && index === 0;
-        const illustrated = pictures && Boolean(notice.image ?? notice.document);
-        return (
-          <li key={notice.id} className={`group relative flex gap-4 border-line py-4 ${first
-            ? `flex-wrap lg:row-span-4 lg:content-start lg:gap-5 lg:rounded-md lg:bg-leaf lg:p-7 lg:[&_time]:bg-white ${illustrated ? '' : 'lg:flex-col'}`
-            : `border-t ${lead ? 'lg:nth-2:border-t-0' : 'first:border-t-0'}`}`}>
+    <ul className={`grid gap-4 lg:gap-6 ${single ? '' : 'md:grid-cols-2'}`}>
+      {notices.map((notice) => (
+        <li key={notice.id} className={`group relative flex min-w-0 flex-col gap-5 rounded-md bg-leaf p-4 lg:p-6 ${single && pictures ? 'md:grid md:grid-cols-2 md:items-start' : ''}`}>
+          <div className="flex gap-4 [&_time]:bg-white">
             {notice.publishedAt && <DateTile iso={notice.publishedAt} />}
-            <div className={`min-w-0 flex-1 ${first && !illustrated ? 'lg:mt-auto lg:flex-none' : ''}`}>
-              <Heading className={`font-bold leading-tight text-forest ${first ? 'text-xl lg:text-[2rem]' : 'text-xl'}`}>
+            <div className="min-w-0 flex-1">
+              <Heading className="text-xl font-bold leading-tight text-forest lg:text-2xl">
                 <Link href={`/notices/${notice.slug}`} className="decoration-ember decoration-2 underline-offset-4 after:absolute after:inset-0 group-hover:underline">{notice.title}</Link>
               </Heading>
-              {(summaries || first) && <p className={`mt-1.5 max-w-[65ch] [overflow-wrap:anywhere] ${summaries ? '' : 'max-lg:hidden'} ${first ? 'text-lg' : ''}`}>{notice.summary}</p>}
-              <div className="mt-2"><Labels notice={notice} /></div>
+              <p className="mt-1.5 [overflow-wrap:anywhere]">{notice.summary}</p>
+              <div className="mt-2.5"><Labels notice={notice} /></div>
             </div>
-            {illustrated && <Picture notice={notice} className={first ? 'h-52 w-full lg:order-first lg:h-60' : 'h-20 w-20 shrink-0 sm:h-24 sm:w-32'} />}
-          </li>
-        );
-      })}
+          </div>
+          {pictures && <Picture notice={notice} sizes="(min-width: 768px) 560px, 100vw" />}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** A short list without pictures, for the side of a page. */
+export function NoticeRows({ notices }: { notices: NoticeSummary[] }) {
+  return (
+    <ul className="divide-y divide-line">
+      {notices.map((notice) => (
+        <li key={notice.id} className="group relative flex gap-4 py-4">
+          {notice.publishedAt && <DateTile iso={notice.publishedAt} />}
+          <div className="min-w-0">
+            <h3 className="text-xl font-bold leading-tight text-forest">
+              <Link href={`/notices/${notice.slug}`} className="decoration-ember decoration-2 underline-offset-4 after:absolute after:inset-0 group-hover:underline">{notice.title}</Link>
+            </h3>
+            <div className="mt-2"><Labels notice={notice} /></div>
+          </div>
+        </li>
+      ))}
     </ul>
   );
 }

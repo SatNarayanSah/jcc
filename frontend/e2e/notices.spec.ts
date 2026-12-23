@@ -92,7 +92,7 @@ test('an ended session does not lose a half-written notice', async ({ browser })
   await expect(page.getByLabel('Notice text')).toHaveValue('Long careful text');
 });
 
-test('a PDF and a picture show on the notice board and the notice', async ({ page, browser }) => {
+test('a PDF shows in the notice list and on the notice', async ({ page, browser }) => {
   const reader = await visitor(browser);
   const title = `Sample routine with PDF ${Date.now()}`;
   await page.goto('/admin/notices/new');
@@ -117,8 +117,12 @@ test('a PDF and a picture show on the notice board and the notice', async ({ pag
     await reader.goto(path);
     const row = reader.getByRole('listitem').filter({ hasText: title });
     await expect(row.getByText('PDF', { exact: true })).toBeVisible();
-    await row.scrollIntoViewIfNeeded();
-    await loaded(row.locator('img'));
+    if (path === '/') {
+      await expect(row.locator('img'), 'the homepage stays text only').toHaveCount(0);
+    } else {
+      await row.scrollIntoViewIfNeeded();
+      await loaded(row.locator('img'));
+    }
   }
   await reader.getByRole('link', { name: title }).click();
   await loaded(reader.getByRole('img', { name: 'First page of Routine.pdf' }));
