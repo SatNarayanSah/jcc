@@ -13,7 +13,8 @@ test('every original address and every link still works', async ({ browser }) =>
   expect([...seen].filter((href) => href === '#' || href === '')).toEqual([]);
   const external = [...seen].filter((href) => /^https?:/.test(href));
   expect(external).toEqual(['https://www.facebook.com/janakpurcollege']);
-  await Promise.all([...seen].filter((href) => href.startsWith('/')).map(async (href) => {
+  // Single notices are left to notices.spec.ts, which publishes and archives them while this runs.
+  await Promise.all([...seen].filter((href) => href.startsWith('/') && !href.startsWith('/notices/')).map(async (href) => {
     expect((await page.request.get(href)).status(), href).toBeLessThan(400);
   }));
 });

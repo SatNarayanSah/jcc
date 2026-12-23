@@ -27,7 +27,7 @@ Reviewed 23 December 2026. Published facts live in `lib/college.ts`.
 | Item | Why |
 | --- | --- |
 | Phone | The old site's `+977 9812345678` looks like a placeholder. The directory lists +977-41-591195, +977-9708035535, +977-9803508780 and +977-9745942243 |
-| Email | Old site: `info@janakpurcollege.edu.np`, whose domain did not resolve when checked. Directory: `janakpurcollege@gmail.com` |
+| Email | Old site: `info@janakpurcollege.edu.np`, but that domain does not exist (DNS lookup, 24 December 2026). Directory: `janakpurcollege@gmail.com` |
 | Address | "Ramanand Chowk" and "Agni Kund, Janakpurdham-8" both appear |
 | Bachelor of Social Work duration | 3 years on the old site, 4 in the directory |
 | Affiliations | Directory only: Purbanchal University (IT, Agriculture), Kathmandu University (Social Work) |
