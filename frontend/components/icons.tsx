@@ -20,3 +20,4 @@ export const PhotoIcon = () => <Icon><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4
 export const InboxIcon = () => <Icon><path d="M4 13l3-8h10l3 8v6H4zM4 13h5l1 3h4l1-3h5" /></Icon>;
 export const ExternalIcon = () => <Icon><path d="M10 5H5v14h14v-5M14 4h6v6M20 4l-9 9" /></Icon>;
 export const SignOutIcon = () => <Icon><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9" /></Icon>;
+export const CheckIcon = () => <Icon><path d="M5 12.5l4.5 4.5L19 7.5" /></Icon>;

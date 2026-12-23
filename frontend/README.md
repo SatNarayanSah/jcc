@@ -28,6 +28,18 @@ Browser tests need `npx playwright install chromium` once, a fresh `npm run buil
 - Staff pages check the session on the server before rendering, and the API checks it again on every request.
 - Uploaded pictures bypass the Next.js image cache on purpose. That cache could keep showing a photo after staff hide it.
 
+## Dropdowns
+
+Use `components/dropdown.tsx` instead of `<select>`, so every dropdown looks and behaves the same:
+
+```tsx
+<Field name="category" label="Category">
+  {(control) => <Dropdown {...control} label="Category" options={toOptions(CATEGORY_LABELS)} defaultValue="general" />}
+</Field>
+```
+
+Pass `value` and `onChange` instead of `defaultValue` to control it yourself.
+
 ## Changing college facts
 
 Contact details and courses are in `lib/college.ts`. Anything set to `null` is hidden or shown as "Ask the college". Record where a fact came from in `docs/content.md`, then rebuild.

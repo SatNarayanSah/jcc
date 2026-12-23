@@ -7,6 +7,7 @@ import { RequestError, staffSend } from '@/lib/client-api';
 import { fromNepalInput, toNepalInput } from '@/lib/dates';
 import { type AdminNoticeDetail, CATEGORY_LABELS, type NoticeStatus } from '@/lib/types';
 import { fileProblem, IMAGE_TYPES, uploadImage } from '@/lib/upload';
+import { Dropdown, toOptions } from '../dropdown';
 import { Field, focusFirstError } from '../field';
 import { describeError } from './hooks';
 import { NoticeStatusLabel } from './notices';
@@ -155,9 +156,8 @@ export function NoticeEditor({ initial, justCreated = '' }: { initial: AdminNoti
         <div className="grid gap-4 sm:grid-cols-2">
           <Field name="category" label="Category" error={errors.category}>
             {(control) => (
-              <select {...control} defaultValue={notice?.category ?? 'general'} className="input">
-                {Object.entries(CATEGORY_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-              </select>
+              <Dropdown {...control} label="Category" options={toOptions(CATEGORY_LABELS)}
+                defaultValue={notice?.category ?? 'general'} onChange={() => setDirty(true)} />
             )}
           </Field>
           <Field name="publishedAt" label="Publication date" optional hint="Nepal time. Leave empty to use the moment you publish." error={errors.publishedAt}>

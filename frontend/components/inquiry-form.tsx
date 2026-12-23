@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { publicPost, RequestError } from '@/lib/client-api';
 import { uuid } from '@/lib/uuid';
+import { Dropdown } from './dropdown';
 import { Field, focusFirstError, FormMessage } from './field';
 
 type Errors = Record<string, string>;
@@ -103,10 +104,8 @@ export function InquiryForm({ programs, selected }: { programs: string[]; select
       </Field>
       <Field name="programInterest" label="Course you are interested in" optional error={errors.programInterest}>
         {(control) => (programs.length ? (
-          <select {...control} defaultValue={selected || 'Undecided'} className="input">
-            <option>Undecided</option>
-            {programs.map((program) => <option key={program}>{program}</option>)}
-          </select>
+          <Dropdown {...control} label="Course you are interested in" defaultValue={selected || 'Undecided'}
+            options={['Undecided', ...programs].map((program) => ({ value: program, label: program }))} />
         ) : (
           <input {...control} type="text" maxLength={120} defaultValue={selected} className="input" />
         ))}

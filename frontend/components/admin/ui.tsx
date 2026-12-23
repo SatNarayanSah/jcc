@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { Dropdown, toOptions } from '../dropdown';
 import { describeError } from './hooks';
 
 export function AdminHead({ title, children }: { title: string; children?: ReactNode }) {
@@ -137,10 +138,8 @@ export function FilterSelect({ id, label, value, options, all, onChange }: {
   return (
     <div>
       <label htmlFor={id} className="font-semibold">{label}</label>
-      <select id={id} value={value in options ? value : ''} onChange={(event) => onChange(event.target.value)} className="input mt-1">
-        <option value="">{all}</option>
-        {Object.entries(options).map(([key, text]) => <option key={key} value={key}>{text}</option>)}
-      </select>
+      <Dropdown id={id} label={label} value={value in options ? value : ''} onChange={onChange} className="mt-1 min-w-40"
+        options={[{ value: '', label: all }, ...toOptions(options)]} />
     </div>
   );
 }

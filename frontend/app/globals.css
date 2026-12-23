@@ -44,7 +44,7 @@
   html { scroll-padding-top: 5rem; }
   body { background: var(--color-paper); color: var(--color-ink); }
   h1, h2, h3 { text-wrap: balance; overflow-wrap: anywhere; }
-  button, summary, select, [type='checkbox'], [type='file'] { cursor: pointer; }
+  button, summary, [type='checkbox'], [type='file'] { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
   :focus-visible { outline: 3px solid var(--color-ember); outline-offset: 2px; }
   .on-dark :focus-visible { outline-color: var(--color-sun); }

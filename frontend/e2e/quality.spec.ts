@@ -71,7 +71,7 @@ test('controls are large enough to tap', async ({ page }) => {
   for (const path of ['/', '/courses', '/admissions', '/admin/inquiries', '/admin/gallery']) {
     await page.goto(path);
     await settle(page);
-    const small = await page.locator('button:visible, .btn:visible, input:not([type=checkbox]):visible, select:visible').evaluateAll((controls) =>
+    const small = await page.locator('button:visible, .btn:visible, input:not([type=checkbox]):visible').evaluateAll((controls) =>
       controls.filter((control) => control.getAttribute('tabindex') !== '-1' && control.getBoundingClientRect().height < 43.5).map((control) => control.outerHTML.slice(0, 90)));
     expect(small, path).toEqual([]);
   }
@@ -142,4 +142,49 @@ test('course links open that course, and notice categories take one tap', async 
   await expect(page.getByText('Nothing matches.')).toBeVisible();
   await page.getByRole('navigation', { name: 'Notice categories' }).getByRole('link', { name: 'Event' }).click();
   await expect(page.getByText('1 notice found')).toBeVisible();
+});
+
+test('the dropdown works by keyboard, by mouse and near the bottom of the screen', async ({ page, browser }) => {
+  const guest = await visitor(browser);
+  await guest.goto('/admissions');
+  const course = guest.getByRole('combobox', { name: 'Course you are interested in' });
+  const chosen = () => guest.locator('input[type=hidden][name=programInterest]').inputValue();
+  const list = guest.getByRole('listbox', { name: 'Course you are interested in' });
+  await course.focus();
+  await guest.keyboard.press('Space');
+  await expect(list).toBeVisible();
+  await expect(list.getByRole('option', { selected: true })).toHaveText('Undecided');
+  await audit(guest, 'open dropdown');
+  await guest.keyboard.press('ArrowDown');
+  await guest.keyboard.press('Escape');
+  await expect(list).toHaveCount(0);
+  expect(await chosen(), 'Escape changes nothing').toBe('Undecided');
+  await guest.keyboard.press('ArrowDown');
+  await guest.keyboard.press('End');
+  await guest.keyboard.press('Enter');
+  await expect(course).toHaveText('Bachelor of Social Work');
+  await expect(course).toBeFocused();
+  await guest.keyboard.type('b.sc');
+  await guest.keyboard.press('Tab');
+  expect(await chosen()).toBe('B.Sc. Agriculture');
+  await expect(guest.getByLabel('Your question')).toBeFocused();
+  await course.click();
+  await guest.getByRole('heading', { level: 1 }).click();
+  await expect(list, 'a click elsewhere closes it').toHaveCount(0);
+
+  // Opens upward when there is no room below, and stays on the screen.
+  await guest.emulateMedia({ reducedMotion: 'reduce' });
+  await guest.setViewportSize({ width: 390, height: 640 });
+  await course.evaluate((element) => window.scrollBy(0, element.getBoundingClientRect().bottom - window.innerHeight + 10));
+  await course.click();
+  const [box, button] = [(await list.boundingBox())!, (await course.boundingBox())!];
+  expect(box.y).toBeGreaterThanOrEqual(0);
+  expect(box.y + box.height).toBeLessThanOrEqual(button.y);
+
+  await page.goto('/admin/notices');
+  await page.getByRole('combobox', { name: 'Category' }).click();
+  await page.getByRole('option', { name: 'Event' }).click();
+  await expect(page).toHaveURL(/category=event/);
+  await page.reload();
+  await expect(page.getByRole('combobox', { name: 'Category' })).toHaveText('Event');
 });

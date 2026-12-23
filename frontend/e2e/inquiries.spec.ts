@@ -6,8 +6,8 @@ test('a course question reaches the inbox once, survives failures, and can be wo
   const name = `Test Student ${Date.now()}`;
   await student.goto('/courses');
   await student.getByRole('link', { name: /Ask about this course.*Agriculture/ }).click();
-  const course = student.getByLabel('Course you are interested in');
-  await expect(course).toHaveValue('B.Sc. Agriculture');
+  const course = student.getByRole('combobox', { name: 'Course you are interested in' });
+  await expect(course).toHaveText('B.Sc. Agriculture');
 
   await student.getByRole('button', { name: 'Send inquiry' }).click();
   await expect(student.getByLabel('Full name')).toBeFocused();
@@ -52,6 +52,7 @@ test('a course question reaches the inbox once, survives failures, and can be wo
   expect(page.url()).not.toContain('Test');
   await page.getByRole('link', { name }).click();
   await expect(page.getByText('Second line')).toBeVisible();
+  await expect(page.getByText('B.Sc. Agriculture', { exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Call +977 980-555-0101' })).toHaveAttribute('href', 'tel:+9779805550101');
   await page.getByLabel('Private notes').fill('Asked about lab fees');
   await page.getByRole('button', { name: 'Save notes' }).click();

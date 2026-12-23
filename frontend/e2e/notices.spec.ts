@@ -15,7 +15,8 @@ test('a notice goes from private draft to published, pinned and archived', async
   await page.getByLabel('Title').fill(title);
   await page.getByLabel('Summary').fill('A sample summary');
   await page.getByLabel('Notice text').fill('First paragraph.\n\nSecond paragraph.');
-  await page.getByLabel('Category').selectOption('exam');
+  await page.getByRole('combobox', { name: 'Category' }).click();
+  await page.getByRole('option', { name: 'Exam' }).click();
   await page.getByLabel('Publication date').fill('2026-02-01T10:00');
   await page.getByLabel('Choose an image').setInputFiles({ name: 'routine.png', mimeType: 'image/png', buffer: png(800, 500, [21, 55, 42]) });
   await page.getByRole('button', { name: 'Save draft' }).click();
