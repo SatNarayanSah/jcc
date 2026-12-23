@@ -10,7 +10,6 @@
       "node"
     ],
     "strict": true,
-    "noUnusedLocals": true,
     "noEmit": true,
     "module": "esnext",
     "moduleResolution": "bundler",
