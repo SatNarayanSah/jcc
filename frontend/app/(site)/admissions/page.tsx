@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { AdmissionSteps } from '@/components/admission-steps';
 import { InquiryForm } from '@/components/inquiry-form';
 import { PageHead } from '@/components/site-shell';
 import { firstParam } from '@/lib/api';
@@ -15,18 +16,14 @@ export default async function Admissions({ searchParams }: PageProps<'/admission
   const selected = courses.find((course) => course.slug === slug)?.name ?? '';
   return (
     <>
-      <PageHead title="Ask about admission">Leave your details and the college can follow up with you.</PageHead>
-      <div className="shell grid gap-5 lg:grid-cols-[minmax(0,40rem)_minmax(0,1fr)] lg:gap-6">
+      <PageHead title="Ask about admission" art="bird">Leave your details and the college can follow up with you.</PageHead>
+      <div className="shell grid items-start gap-8 pb-12 lg:grid-cols-[minmax(0,44rem)_minmax(0,1fr)] lg:gap-10 lg:pb-16">
         <InquiryForm key={selected} programs={courses.map((course) => course.name)} selected={selected} />
-        <section aria-labelledby="next" className="lg:pt-1">
-          <h2 id="next" className="text-section font-bold text-forest">What happens next</h2>
-          <ol className="mt-2 max-w-[65ch] list-decimal space-y-2 pl-5">
-            <li>College staff receive your inquiry.</li>
-            <li>They use your details only to contact you about admission.</li>
-            <li>You can ask them about eligibility, documents, fees and dates.</li>
-          </ol>
-          <p className="mt-3 max-w-[65ch]">This form is a request for follow-up. It does not enroll you or hold a place.</p>
-          <p className="mt-3 max-w-[65ch]">
+        <section aria-labelledby="next" className="rounded-md bg-mint p-5 lg:p-7">
+          <h2 id="next" className="mb-5 text-section font-bold text-forest">How it works</h2>
+          <AdmissionSteps stacked />
+          <p className="mt-6 border-t border-forest/25 pt-4">This form is a request for follow-up. It does not enroll you or hold a place.</p>
+          <p className="mt-3">
             Prefer another way?{' '}
             {college.phone && <>Call <a className="link" href={`tel:${college.phone.replace(/[^+\d]/g, '')}`}>{college.phone}</a> or </>}
             {college.phone ? 'message' : 'Message'} the college on <a className="link" href={college.facebook}>its Facebook page</a>.

@@ -36,7 +36,7 @@ export function LoginForm({ notice }: { notice: string }) {
   }
 
   return (
-    <form noValidate onSubmit={submit} className="space-y-4 rounded-lg border border-line bg-white p-4 sm:p-5">
+    <form noValidate onSubmit={submit} className="space-y-5">
       {notice && !message && <p role="status" className="rounded-lg bg-leaf p-3">{notice}</p>}
       <FormMessage>{message}</FormMessage>
       <Field name="email" label="Email" error={errors.email}>
@@ -45,7 +45,7 @@ export function LoginForm({ notice }: { notice: string }) {
       <Field name="password" label="Password" error={errors.password}>
         {(control) => <input {...control} type="password" autoComplete="current-password" required maxLength={200} className="input" />}
       </Field>
-      <button type="submit" disabled={pending} className="btn btn-primary w-full">{pending ? 'Signing in…' : 'Sign in'}</button>
+      <button type="submit" disabled={pending} className="btn btn-primary w-full text-lg">{pending ? 'Signing in…' : 'Sign in'}</button>
     </form>
   );
 }

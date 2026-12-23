@@ -51,8 +51,8 @@ export function NoticeList() {
           {data.items.map((notice) => {
             const named = <span className="sr-only"> “{notice.title}”</span>;
             return (
-              <li key={notice.id} className="grid items-center gap-x-4 px-4 py-2 lg:grid-cols-[1fr_auto]">
-                <div className="min-w-0">
+              <li key={notice.id} className="grid items-center gap-x-4 gap-y-3 px-4 py-3 lg:grid-cols-[1fr_auto]">
+                <div className="min-w-0 space-y-1">
                   <Link href={`/admin/notices/${notice.id}`} className="link inline-flex min-h-11 items-center [overflow-wrap:anywhere]">{notice.title}</Link>
                   <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
                     <NoticeStatusLabel status={notice.status} />

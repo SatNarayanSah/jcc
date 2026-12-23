@@ -32,18 +32,18 @@ export function GalleryGrid({ photos, compact = false }: { photos: PhotoItem[]; 
   const control = 'btn min-w-11 border-white/50 bg-black/40 px-3 text-white hover:bg-white hover:text-ink';
   return (
     <>
-      <ul className={`grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-3 ${compact ? 'lg:grid-cols-6' : 'lg:grid-cols-4'}`}>
+      <ul className="grid grid-cols-2 gap-2 md:gap-3 lg:grid-cols-4">
         {photos.map((photo, position) => (
-          <li key={photo.id}>
+          <li key={photo.id} className={position === 0 && photos.length > 4 ? 'col-span-2 row-span-2' : ''}>
             <button type="button" onClick={() => setIndex(position)} className="group block w-full text-left" aria-haspopup="dialog">
-              <span className="block aspect-4/3 overflow-hidden rounded-lg bg-leaf">
+              <span className="block aspect-4/3 overflow-hidden rounded-md bg-leaf">
                 <Photo
                   image={photo.image} eager={!compact && position < 4}
-                  sizes={compact ? '(min-width: 1024px) 190px, (min-width: 768px) 33vw, 50vw' : '(min-width: 1024px) 280px, (min-width: 768px) 33vw, 50vw'}
+                  sizes={position === 0 && photos.length > 4 ? '(min-width: 1024px) 590px, 100vw' : '(min-width: 1024px) 290px, 50vw'}
                   className="size-full object-cover transition-transform duration-150 motion-safe:pointer-fine:group-hover:scale-[1.03]"
                 />
               </span>
-              {photo.caption && <span className="mt-1 block text-sm [overflow-wrap:anywhere]">{photo.caption}</span>}
+              {photo.caption && !compact && <span className="mt-1 block [overflow-wrap:anywhere]">{photo.caption}</span>}
             </button>
           </li>
         ))}

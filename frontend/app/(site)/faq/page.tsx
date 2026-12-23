@@ -23,19 +23,24 @@ const QUESTIONS: [string, ReactNode][] = [
 export default function Faq() {
   return (
     <>
-      <PageHead title="Questions and answers" />
-      <div className="shell">
-        <div className="max-w-3xl divide-y divide-line border-y border-line">
-          {QUESTIONS.map(([question, answer]) => (
-            <details key={question} className="group">
-              <summary className="flex min-h-12 list-none items-center justify-between gap-3 py-2 font-semibold text-forest [&::-webkit-details-marker]:hidden">
-                <h2 className="text-base">{question}</h2>
+      <PageHead title="Questions and answers" art="bird" />
+      <div className="shell grid items-start gap-8 pb-12 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-14 lg:pb-16">
+        <div className="divide-y divide-line border-b border-line">
+          {QUESTIONS.map(([question, answer], index) => (
+            <details key={question} open={index === 0} className="group">
+              <summary className="flex min-h-16 list-none items-center justify-between gap-3 py-3 text-forest hover:text-ember-dark [&::-webkit-details-marker]:hidden">
+                <h2 className="text-xl font-bold leading-tight lg:text-2xl">{question}</h2>
                 <span className="group-open:rotate-180"><ChevronDown /></span>
               </summary>
-              <p className="max-w-[65ch] pb-3">{answer}</p>
+              <p className="max-w-[65ch] pb-5 text-lg">{answer}</p>
             </details>
           ))}
         </div>
+        <aside aria-labelledby="more" className="rounded-md bg-sun p-6 text-forest-deep">
+          <h2 id="more" className="text-section font-bold">Your question is not here?</h2>
+          <p className="mb-5 mt-2 text-lg">Send it to the college with your phone number.</p>
+          <Link href="/admissions" className="btn btn-primary">Ask about admission</Link>
+        </aside>
       </div>
     </>
   );

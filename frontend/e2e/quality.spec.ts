@@ -126,3 +126,20 @@ test('reduced motion removes movement', async ({ browser }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   expect(await animation()).toBe('none');
 });
+
+test('course links open that course, and notice categories take one tap', async ({ browser }) => {
+  const page = await visitor(browser);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.getByRole('main').getByRole('link', { name: 'Bachelor of Social Work' }).click();
+  await expect(page.locator('details#social-work')).toHaveAttribute('open', '');
+  await expect(page.locator('details[open]')).toHaveCount(1);
+  await expect(page.locator('details#social-work')).toBeInViewport();
+
+  await page.goto('/notices?q=Averyvery');
+  await page.getByRole('navigation', { name: 'Notice categories' }).getByRole('link', { name: 'Exam' }).click();
+  await expect(page).toHaveURL('/notices?q=Averyvery&category=exam');
+  await expect(page.getByText('Nothing matches.')).toBeVisible();
+  await page.getByRole('navigation', { name: 'Notice categories' }).getByRole('link', { name: 'Event' }).click();
+  await expect(page.getByText('1 notice found')).toBeVisible();
+});

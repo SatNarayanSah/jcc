@@ -73,7 +73,7 @@ export function InquiryForm({ programs, selected }: { programs: string[]; select
 
   if (received) {
     return (
-      <div className="rounded-lg border-2 border-forest bg-leaf p-4 sm:p-5">
+      <div className="rounded-md border-t-4 border-ember bg-mint p-5 sm:p-7">
         <h2 ref={confirmation} tabIndex={-1} className="text-section font-bold text-forest outline-none">
           Thank you. The college has received your inquiry.
         </h2>
@@ -87,15 +87,17 @@ export function InquiryForm({ programs, selected }: { programs: string[]; select
   }
 
   return (
-    <form noValidate onSubmit={submit} className="space-y-4 rounded-lg border border-line bg-white p-4 sm:p-5">
+    <form noValidate onSubmit={submit} className="space-y-5 rounded-md border-t-4 border-ember bg-white p-4 shadow-[0_0_0_1px_var(--color-line)] sm:p-7">
       <noscript><p>This form needs JavaScript. You can reach the college from the Contact page instead.</p></noscript>
       <FormMessage>{message}</FormMessage>
+      <div className="grid items-start gap-5 sm:grid-cols-2">
       <Field name="fullName" label="Full name" error={errors.fullName}>
         {(control) => <input {...control} type="text" autoComplete="name" required maxLength={100} className="input" />}
       </Field>
-      <Field name="phone" label="Phone number" hint="A local or international number." error={errors.phone}>
+      <Field name="phone" label="Phone number" error={errors.phone}>
         {(control) => <input {...control} type="tel" inputMode="tel" autoComplete="tel" required maxLength={40} className="input" />}
       </Field>
+      </div>
       <Field name="email" label="Email" optional error={errors.email}>
         {(control) => <input {...control} type="email" inputMode="email" autoComplete="email" maxLength={254} className="input" />}
       </Field>
@@ -124,7 +126,7 @@ export function InquiryForm({ programs, selected }: { programs: string[]; select
         </label>
         {errors.consent && <p id="consent-error" className="font-medium text-danger">{errors.consent}</p>}
       </div>
-      <button type="submit" disabled={pending} className="btn btn-primary w-full sm:w-auto">
+      <button type="submit" disabled={pending} className="btn btn-primary w-full px-6 text-lg sm:w-auto">
         {pending ? 'Sending…' : 'Send inquiry'}
       </button>
     </form>
