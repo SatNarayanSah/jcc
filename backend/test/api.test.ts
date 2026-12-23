@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { readdir } from 'node:fs/promises';
 import { after, before, describe, it } from 'node:test';
 import sharp from 'sharp';
+import { samplePdf } from '../src/cli/sample-pdf.js';
 import { Client, PASSWORD, start } from './harness.js';
 
 let server: Awaited<ReturnType<typeof start>>;
@@ -10,6 +11,7 @@ let admin: Client;
 let visitor: Client;
 let png: Buffer;
 
+const pdf = samplePdf(['First page', 'Second page']);
 const makePng = (color: string) =>
   sharp({ create: { width: 900, height: 600, channels: 3, background: color } }).png().toBuffer();
 const notice = (over: object = {}) => ({ title: 'Exam routine', summary: 'Routine is out', body: 'One\n\nTwo', category: 'exam', ...over });
@@ -38,7 +40,7 @@ describe('authentication', () => {
   const PRIVATE: [string, string][] = [
     ['GET', '/auth/me'], ['POST', '/auth/logout'], ['GET', '/admin/dashboard'], ['GET', '/admin/notices'],
     ['POST', '/admin/notices'], ['GET', '/admin/notices/1'], ['PATCH', '/admin/notices/1'], ['DELETE', '/admin/notices/1'],
-    ['POST', '/admin/media'], ['DELETE', '/admin/media/x'], ['GET', '/admin/gallery'], ['POST', '/admin/gallery'],
+    ['POST', '/admin/media'], ['DELETE', '/admin/media/x'], ['POST', '/admin/documents'], ['DELETE', '/admin/documents/x'], ['GET', '/admin/gallery'], ['POST', '/admin/gallery'],
     ['PATCH', '/admin/gallery/1'], ['DELETE', '/admin/gallery/1'], ['PUT', '/admin/gallery/order'],
     ['GET', '/admin/inquiries'], ['POST', '/admin/inquiries/search'], ['GET', '/admin/inquiries/1'],
     ['PATCH', '/admin/inquiries/1'], ['DELETE', '/admin/inquiries/1'],
@@ -251,12 +253,62 @@ describe('media and gallery', () => {
   it('cleans up abandoned uploads but not used ones', async () => {
     const { MediaService } = await import('../src/media/media.service.js');
     const before = (await readdir(server.storageDir)).length;
+    const { body: kept } = await admin.post('/admin/notices', notice({ documentId: (await admin.uploadPdf(pdf)).body.id }));
     await admin.upload(png);
-    assert.equal((await readdir(server.storageDir)).length, before + 2);
+    await admin.uploadPdf(pdf);
+    assert.equal((await readdir(server.storageDir)).length, before + 8);
     const service = server.app.get(MediaService);
-    assert.deepEqual(await service.cleanUp(), { images: 0, files: 0 }, 'recent uploads are left alone');
-    assert.deepEqual(await service.cleanUp(new Date(Date.now() + 1000)), { images: 1, files: 0 });
+    assert.deepEqual(await service.cleanUp(), { images: 0, documents: 0, files: 0 }, 'recent uploads are left alone');
+    assert.deepEqual(await service.cleanUp(new Date(Date.now() + 1000)), { images: 1, documents: 1, files: 0 });
+    assert.equal((await readdir(server.storageDir)).length, before + 3, 'the attached PDF stays');
+    await admin.delete(`/admin/notices/${kept.id}`);
     assert.equal((await readdir(server.storageDir)).length, before);
+  });
+});
+
+describe('notice PDFs', () => {
+  it('rejects anything that is not a readable PDF', async () => {
+    const before = await readdir(server.storageDir);
+    for (const [file, why] of [[png, 'image'], [Buffer.from('%PDF-1.4 nothing else'), 'damaged'], [Buffer.from('<script>'), 'HTML']] as const) {
+      const reply = await admin.uploadPdf(file, 'x.pdf');
+      assert.deepEqual([reply.status, typeof reply.body.fieldErrors.file], [400, 'string'], why);
+    }
+    assert.equal((await admin.uploadPdf(Buffer.concat([pdf, Buffer.alloc(5 * 1024 * 1024)]))).status, 413);
+    assert.ok((await admin.post('/admin/documents', new FormData())).body.fieldErrors.file);
+    assert.ok((await admin.post('/admin/notices', notice({ documentId: randomUUID() }))).body.fieldErrors.documentId);
+    assert.deepEqual(await readdir(server.storageDir), before, 'nothing was kept');
+  });
+
+  it('shows a PDF with its first page only while the notice is published', async () => {
+    const files = (await readdir(server.storageDir)).length;
+    const { status, body: document } = await admin.uploadPdf(pdf, 'परीक्षा <b> routine.PDF');
+    assert.deepEqual([status, document.name, document.pages, document.size], [201, 'परीक्षा b routine.pdf', 2, pdf.length]);
+    assert.ok(document.height === 1600 && document.width > 1100 && document.width < 1150);
+    const [file, preview, thumbnail] = [document.url, document.previewUrl, document.thumbnailUrl].map((url: string) => url.replace('/api/v1', ''));
+    const { body: post } = await admin.post('/admin/notices', notice({ documentId: document.id }));
+    for (const path of [file, preview, thumbnail]) assert.equal((await visitor.get(path)).status, 404, 'a draft is private');
+    assert.equal((await admin.get(file)).status, 200, 'staff can check it');
+
+    await admin.patch(`/admin/notices/${post.id}`, { status: 'published' });
+    const served = await visitor.get(file);
+    assert.deepEqual(['content-type', 'cache-control', 'x-content-type-options'].map((name) => served.headers.get(name)), ['application/pdf', 'private, no-cache', 'nosniff']);
+    assert.match(served.headers.get('content-disposition')!, /^inline; .*filename\*=UTF-8''%E0/);
+    assert.ok(pdf.equals(served.body), 'the PDF is unchanged');
+    const picture = await sharp((await visitor.get(preview)).body).stats();
+    assert.ok(picture.channels[0].min < 40 && picture.channels[0].max > 250, 'the page was really drawn');
+    assert.equal((await sharp((await visitor.get(thumbnail)).body).metadata()).height, 640);
+    const listed = (await visitor.get('/notices')).body.items.find((item: { id: string }) => item.id === post.id);
+    assert.deepEqual(listed.document, document);
+    assert.equal((await visitor.get(`/documents/${document.id}/constructor`)).status, 404);
+    assert.equal((await admin.delete(`/admin/documents/${document.id}`)).status, 409, 'in use');
+
+    await admin.patch(`/admin/notices/${post.id}`, { status: 'archived' });
+    assert.equal((await visitor.get(file, { 'If-None-Match': served.headers.get('etag')! })).status, 404);
+    const { body: next } = await admin.uploadPdf(pdf);
+    await admin.patch(`/admin/notices/${post.id}`, { documentId: next.id });
+    assert.equal((await admin.get(file)).status, 404, 'a replaced PDF is deleted');
+    await admin.delete(`/admin/notices/${post.id}`);
+    assert.equal((await readdir(server.storageDir)).length, files);
   });
 });
 

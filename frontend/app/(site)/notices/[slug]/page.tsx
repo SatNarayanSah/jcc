@@ -38,7 +38,7 @@ export default async function Notice({ params }: PageProps<'/notices/[slug]'>) {
           {others.length > 0 && (
             <aside aria-labelledby="others" className="border-t-4 border-ember pt-4">
               <h2 id="others" className="text-2xl font-bold text-forest">More notices</h2>
-              <NoticeRows notices={others} />
+              <NoticeRows notices={others} pictures={false} />
             </aside>
           )}
         </div>

@@ -35,6 +35,20 @@ export function png(width: number, height: number, [r, g, b]: [number, number, n
   ]);
 }
 
+/** A valid one-page PDF showing one line of text. */
+export function pdf(text: string): Buffer {
+  const content = `BT /F1 30 Tf 60 740 Td (${text}) Tj ET`;
+  return Buffer.from(`%PDF-1.4
+1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
+2 0 obj << /Type /Pages /Count 1 /Kids [3 0 R] >> endobj
+3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 4 0 R >> endobj
+4 0 obj << /Length ${content.length} >> stream
+${content}
+endstream endobj
+trailer << /Root 1 0 R >>
+%%EOF`);
+}
+
 /** A visitor with no staff session. */
 export async function visitor(browser: Browser): Promise<Page> {
   return (await browser.newContext({ baseURL: WEB, storageState: { cookies: [], origins: [] } })).newPage();

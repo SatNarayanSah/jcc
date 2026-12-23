@@ -13,6 +13,8 @@ import { RateLimiter } from './common/rate-limit.js';
 import { config } from './config.js';
 import { DashboardController } from './dashboard/dashboard.controller.js';
 import { dataSourceOptions } from './data-source.js';
+import { AdminDocumentsController, DocumentsController } from './documents/documents.controller.js';
+import { DocumentsService } from './documents/documents.service.js';
 import { AdminGalleryController, GalleryController } from './gallery/gallery.controller.js';
 import { GalleryService } from './gallery/gallery.service.js';
 import { AdminInquiriesController, InquiriesController } from './inquiries/inquiries.controller.js';
@@ -38,11 +40,11 @@ class HealthController {
   imports: [TypeOrmModule.forRoot(dataSourceOptions)],
   controllers: [
     HealthController, AuthController, DashboardController, NoticesController, AdminNoticesController,
-    MediaController, AdminMediaController, GalleryController, AdminGalleryController,
+    MediaController, AdminMediaController, DocumentsController, AdminDocumentsController, GalleryController, AdminGalleryController,
     InquiriesController, AdminInquiriesController,
   ],
   providers: [
-    RateLimiter, AuthService, MediaService, NoticesService, GalleryService, InquiriesService,
+    RateLimiter, AuthService, MediaService, DocumentsService, NoticesService, GalleryService, InquiriesService,
     { provide: MediaStorage, useClass: LocalStorage },
   ],
 })

@@ -9,7 +9,7 @@ export function AdminHead({ title, children }: { title: string; children?: React
   return (
     <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
       <h1 className="text-section font-bold text-forest">{title}</h1>
-      {children && <div className="flex flex-wrap gap-2">{children}</div>}
+      {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
     </div>
   );
 }

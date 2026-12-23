@@ -25,7 +25,7 @@ export async function start() {
   const setup = await createDataSource().initialize();
   await setup.dropDatabase();
   await setup.runMigrations({ transaction: 'each' });
-  await setup.undoLastMigration({ transaction: 'each' });
+  for (let left = setup.migrations.length; left > 0; left -= 1) await setup.undoLastMigration({ transaction: 'each' });
   const tablesAfterRevert = (await setup.query('SHOW TABLES')).map((row: object) => Object.values(row)[0]);
   await setup.runMigrations({ transaction: 'each' });
   await setup.destroy();
@@ -93,6 +93,12 @@ export class Client {
     const reply = await this.post('/auth/login', { email, password });
     if (reply.status === 200) this.csrf = reply.body.csrfToken;
     return reply;
+  }
+
+  uploadPdf(file: Buffer, name = 'routine.pdf') {
+    const form = new FormData();
+    form.append('file', new Blob([new Uint8Array(file)]), name);
+    return this.post('/admin/documents', form);
   }
 
   upload(file: Buffer, altText: string | null = 'A test image', name = 'photo.png') {

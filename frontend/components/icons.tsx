@@ -22,3 +22,5 @@ export const ExternalIcon = () => <Icon><path d="M10 5H5v14h14v-5M14 4h6v6M20 4l
 export const SignOutIcon = () => <Icon><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9" /></Icon>;
 export const CheckIcon = () => <Icon><path d="M5 12.5l4.5 4.5L19 7.5" /></Icon>;
 export const FacebookIcon = () => <Icon><path d="M15 4h-1.5A3.5 3.5 0 0 0 10 7.5V21M6.5 12.5h7.5" /></Icon>;
+export const PdfIcon = () => <Icon><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h4" /></Icon>;
+export const DownloadIcon = () => <Icon><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" /></Icon>;

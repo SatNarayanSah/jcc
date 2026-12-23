@@ -2,11 +2,13 @@ import 'reflect-metadata';
 import sharp from 'sharp';
 import { config } from '../config.js';
 import { createDataSource } from '../data-source.js';
+import { DocumentsService } from '../documents/documents.service.js';
 import { GalleryPhoto, Notice } from '../entities.js';
 import { GalleryService } from '../gallery/gallery.service.js';
 import { MediaService } from '../media/media.service.js';
 import { LocalStorage } from '../media/storage.js';
 import { NoticesService } from '../notices/notices.service.js';
+import { samplePdf } from './sample-pdf.js';
 
 // Obvious sample content for local development. Never real college news.
 const NOTICES = [
@@ -24,12 +26,18 @@ try {
   if (await db.getRepository(Notice).count() || await db.getRepository(GalleryPhoto).count()) {
     throw new Error('This database already has notices or photos, so no demo content was added.');
   }
-  const media = new MediaService(db, new LocalStorage());
-  const notices = new NoticesService(db, media);
+  const storage = new LocalStorage();
+  const documents = new DocumentsService(db, storage);
+  const media = new MediaService(db, storage, documents);
+  const notices = new NoticesService(db, media, documents);
+  const poster = await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800"><rect width="100%" height="100%" fill="#f2b632"/><circle cx="600" cy="400" r="260" fill="#a3460f"/><text x="50%" y="53%" font-family="sans-serif" font-size="90" fill="#fff" text-anchor="middle">Demo poster</text></svg>`)).png().toBuffer();
   const gallery = new GalleryService(db, media);
   for (const [index, [title, category, pinned, summary]] of NOTICES.entries()) {
     await notices.create({
       title, category, pinned, summary, status: 'published',
+      // One notice shows a picture and one a PDF.
+      ...(index === 0 && { imageId: (await media.create(poster, 'Demo poster, not a real college poster')).id }),
+      ...(category === 'exam' && { documentId: (await documents.create(samplePdf(['Demo exam routine', 'Demo page 2']), 'Demo exam routine.pdf')).id }),
       publishedAt: new Date(Date.now() - (NOTICES.length - index) * 86_400_000).toISOString(),
       body: `${summary}\n\nThis is sample text for development. It is not college news.\n\nParagraph breaks are kept as typed.`,
     });

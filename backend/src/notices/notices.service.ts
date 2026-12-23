@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { DataSource, type SelectQueryBuilder } from 'typeorm';
 import { contains, paginate } from '../common/dto.js';
 import { invalid, isDbError, notFound } from '../common/errors.js';
+import { DocumentsService } from '../documents/documents.service.js';
 import { Media, Notice } from '../entities.js';
 import { MediaService } from '../media/media.service.js';
 import {
@@ -19,14 +20,14 @@ export function slugify(title: string): string {
 
 @Injectable()
 export class NoticesService {
-  constructor(private readonly db: DataSource, private readonly media: MediaService) {}
+  constructor(private readonly db: DataSource, private readonly media: MediaService, private readonly documents: DocumentsService) {}
 
   private get repo() {
     return this.db.getRepository(Notice);
   }
 
   private filtered(query: PublicNoticeQuery): SelectQueryBuilder<Notice> {
-    const builder = this.repo.createQueryBuilder('n').leftJoinAndSelect('n.image', 'image').where('1 = 1');
+    const builder = this.repo.createQueryBuilder('n').leftJoinAndSelect('n.image', 'image').leftJoinAndSelect('n.document', 'document').where('1 = 1');
     if (query.category) builder.andWhere('n.category = :category', { category: query.category });
     if (query.q) builder.andWhere('(n.title LIKE :q OR n.summary LIKE :q)', { q: contains(query.q) });
     return builder;
@@ -45,13 +46,13 @@ export class NoticesService {
   }
 
   async findPublic(slug: string): Promise<Notice> {
-    const notice = await this.repo.findOne({ where: { slug, status: 'published' }, relations: { image: true } });
+    const notice = await this.repo.findOne({ where: { slug, status: 'published' }, relations: { image: true, document: true } });
     if (!notice) throw notFound('This notice');
     return notice;
   }
 
   async find(id: string): Promise<Notice> {
-    const notice = await this.repo.findOne({ where: { id }, relations: { image: true } });
+    const notice = await this.repo.findOne({ where: { id }, relations: { image: true, document: true } });
     if (!notice) throw notFound('This notice');
     return notice;
   }
@@ -61,7 +62,7 @@ export class NoticesService {
       .filter(([field]) => input[field as keyof typeof REQUIRED_NOTICE_FIELDS] === undefined);
     if (missing.length) throw invalid(Object.fromEntries(missing));
     const dto = input as CreateNoticeInput;
-    const notice = this.repo.create({ status: 'draft', pinned: false, publishedAt: null, imageId: null });
+    const notice = this.repo.create({ status: 'draft', pinned: false, publishedAt: null, imageId: null, documentId: null });
     await this.apply(notice, dto);
     const base = slugify(dto.title);
     for (let attempt = 0; ; attempt += 1) {
@@ -78,10 +79,11 @@ export class NoticesService {
   /** The slug never changes, so shared links keep working after a title edit. */
   async update(id: string, dto: UpdateNoticeDto): Promise<Notice> {
     const notice = await this.find(id);
-    const previousImage = notice.imageId;
+    const { imageId: previousImage, documentId: previousDocument } = notice;
     await this.apply(notice, dto);
     await this.repo.save(notice);
     if (previousImage && previousImage !== notice.imageId) await this.media.removeIfUnused(previousImage);
+    if (previousDocument && previousDocument !== notice.documentId) await this.documents.removeIfUnused(previousDocument);
     return this.find(id);
   }
 
@@ -89,10 +91,11 @@ export class NoticesService {
     const notice = await this.find(id);
     await this.repo.delete({ id });
     if (notice.imageId) await this.media.removeIfUnused(notice.imageId);
+    if (notice.documentId) await this.documents.removeIfUnused(notice.documentId);
   }
 
   private async apply(notice: Notice, dto: UpdateNoticeDto): Promise<void> {
-    const { imageId, imageAltText, publishedAt, ...fields } = dto;
+    const { imageId, imageAltText, documentId, publishedAt, ...fields } = dto;
     if (publishedAt) {
       const date = new Date(publishedAt);
       if (date.getTime() > Date.now() + 60_000) {
@@ -105,6 +108,10 @@ export class NoticesService {
     if (imageId !== undefined) {
       notice.image = imageId ? await this.media.require(imageId, 'imageId') : null;
       notice.imageId = imageId;
+    }
+    if (documentId !== undefined) {
+      notice.document = documentId ? await this.documents.require(documentId) : null;
+      notice.documentId = documentId;
     }
     if (imageAltText !== undefined && notice.image) {
       notice.image.altText = imageAltText;

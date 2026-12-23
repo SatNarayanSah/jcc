@@ -1,5 +1,6 @@
 import { IsBoolean, IsIn, IsISO8601, IsNotEmpty, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
 import { Omittable, SearchQuery, Trim } from '../common/dto.js';
+import { documentView } from '../documents/documents.service.js';
 import {
   type Notice, NOTICE_CATEGORIES, NOTICE_STATUSES, type NoticeCategory, type NoticeStatus,
 } from '../entities.js';
@@ -57,6 +58,10 @@ export class UpdateNoticeDto {
   @IsUUID('4', { message: 'Choose an uploaded image.' })
   imageId?: string | null;
 
+  @IsOptional()
+  @IsUUID('4', { message: 'Choose an uploaded PDF.' })
+  documentId?: string | null;
+
   @Omittable() @Trim()
   @IsString({ message: 'Describe the image.' })
   @IsNotEmpty({ message: 'Describe the image for people who cannot see it.' })
@@ -79,6 +84,7 @@ export const noticeSummary = (notice: Notice) => ({
   pinned: notice.pinned,
   publishedAt: notice.publishedAt?.toISOString() ?? null,
   image: notice.image ? imageView(notice.image) : null,
+  document: notice.document ? documentView(notice.document) : null,
 });
 
 export const noticeDetail = (notice: Notice) => ({ ...noticeSummary(notice), body: notice.body });

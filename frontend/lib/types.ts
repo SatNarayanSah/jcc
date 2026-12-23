@@ -10,9 +10,14 @@ export interface Page<T> { items: T[]; page: number; pageSize: number; total: nu
 export interface ImageInfo {
   id: string; url: string; thumbnailUrl: string; altText: string; width: number; height: number;
 }
+/** A PDF, with a picture of its first page. */
+export interface DocumentInfo {
+  id: string; name: string; url: string; previewUrl: string; thumbnailUrl: string;
+  pages: number; size: number; width: number; height: number;
+}
 export interface NoticeSummary {
   id: string; slug: string; title: string; summary: string; category: Category; pinned: boolean;
-  publishedAt: string | null; image: ImageInfo | null;
+  publishedAt: string | null; image: ImageInfo | null; document: DocumentInfo | null;
 }
 export interface NoticeDetail extends NoticeSummary { body: string }
 export interface AdminNotice extends NoticeSummary { status: NoticeStatus; createdAt: string; updatedAt: string }

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { png, staffPost, visitor } from './support';
+import { pdf, png, staffPost, visitor } from './support';
 
 test('a notice goes from private draft to published, pinned and archived', async ({ page, browser }) => {
   const reader = await visitor(browser);
@@ -90,4 +90,46 @@ test('an ended session does not lose a half-written notice', async ({ browser })
   await page.getByRole('button', { name: 'Publish' }).click();
   await expect(page.getByText(/Your session has ended/)).toBeVisible();
   await expect(page.getByLabel('Notice text')).toHaveValue('Long careful text');
+});
+
+test('a PDF and a picture show on the notice board and the notice', async ({ page, browser }) => {
+  const reader = await visitor(browser);
+  const title = `Sample routine with PDF ${Date.now()}`;
+  await page.goto('/admin/notices/new');
+  await page.getByLabel('Title').fill(title);
+  await page.getByLabel('Summary').fill('Summary');
+  await page.getByLabel('Notice text').fill('See the PDF.');
+  const choose = page.getByLabel('Choose a PDF');
+  await choose.setInputFiles({ name: 'photo.png', mimeType: 'image/png', buffer: png(10, 10, [0, 0, 0]) });
+  await expect(page.getByText('Choose a PDF file.')).toBeVisible();
+  await choose.setInputFiles({ name: 'broken.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 broken') });
+  await page.getByRole('button', { name: 'Publish' }).click();
+  await expect(page.getByText(/Choose a valid PDF/)).toBeVisible();
+  await expect(page.getByLabel('Title'), 'a rejected PDF loses nothing').toHaveValue(title);
+  await page.getByLabel('Replace the PDF').setInputFiles({ name: 'Routine.pdf', mimeType: 'application/pdf', buffer: pdf('Exam routine') });
+  await page.getByRole('button', { name: 'Publish' }).click();
+  await expect(page.getByText('Published. It is live on the website.')).toBeVisible();
+  await expect(page.getByText('1 page, 1 KB')).toBeVisible();
+
+  const loaded = (image: ReturnType<typeof reader.locator>) =>
+    expect.poll(() => image.evaluate((element) => (element as HTMLImageElement).naturalWidth)).toBeGreaterThan(100);
+  for (const path of ['/', `/notices?q=${encodeURIComponent(title)}`]) {
+    await reader.goto(path);
+    const row = reader.getByRole('listitem').filter({ hasText: title });
+    await expect(row.getByText('PDF', { exact: true })).toBeVisible();
+    await row.scrollIntoViewIfNeeded();
+    await loaded(row.locator('img'));
+  }
+  await reader.getByRole('link', { name: title }).click();
+  await loaded(reader.getByRole('img', { name: 'First page of Routine.pdf' }));
+  const href = (await reader.getByRole('link', { name: 'Open PDF' }).getAttribute('href'))!;
+  const file = await reader.request.get(href);
+  expect([file.status(), file.headers()['content-type']]).toEqual([200, 'application/pdf']);
+  const [download] = await Promise.all([reader.waitForEvent('download'), reader.getByRole('link', { name: 'Download' }).click()]);
+  expect(download.suggestedFilename()).toBe('Routine.pdf');
+
+  await page.getByRole('button', { name: 'Remove PDF' }).click();
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page.getByText('Changes saved.')).toBeVisible();
+  expect((await reader.request.get(href)).status(), 'a removed PDF is gone').toBe(404);
 });

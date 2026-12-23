@@ -74,13 +74,14 @@ All paths start with `/api/v1`. JSON uses camelCase keys, string IDs, UTC ISO ti
 
 | Route | Notes |
 | --- | --- |
-| `GET /notices` | `q` (title and summary, up to 100 characters), `category` = `general`, `admission`, `exam`, `event`. Pinned first, then newest. Returns `id, slug, title, summary, category, pinned, publishedAt, image` |
+| `GET /notices` | `q` (title and summary, up to 100 characters), `category` = `general`, `admission`, `exam`, `event`. Pinned first, then newest. Returns `id, slug, title, summary, category, pinned, publishedAt, image, document` |
 | `GET /notices/:slug` | Adds `body`. 404 unless published |
 | `GET /gallery` | `{ id, image, caption }` for visible photos |
 | `POST /inquiries` | `{ submissionId, fullName, phone, email?, programInterest?, message?, consent: true }` returns `201 { "received": true }`. Sending the same `submissionId` again is safe |
 | `GET /media/:id/image`, `GET /media/:id/thumbnail` | WebP, up to 1920px and 640px on the long side. Public only while a visible photo or published notice uses the image; otherwise staff only, and 404 for everyone else. Browsers must revalidate each use |
+| `GET /documents/:id/file`, `/preview`, `/thumbnail` | The PDF, and its first page as WebP (1600px and 640px). Public only while a published notice uses it |
 
-`image` is `{ id, url, thumbnailUrl, altText, width, height }` or `null`.
+`document` is `{ id, name, url, previewUrl, thumbnailUrl, pages, size, width, height }` or `null`. `image` is `{ id, url, thumbnailUrl, altText, width, height }` or `null`.
 
 Inquiry limits: name 2 to 100 characters, phone 7 to 15 digits with `+ ( ) - .` and spaces, email 254, program 120, message 1000.
 
@@ -92,10 +93,12 @@ Inquiry limits: name 2 to 100 characters, phone 7 to 15 digits with `+ ( ) - .` 
 | --- | --- |
 | `GET /admin/dashboard` | `{ counts: { newInquiries, publishedNotices, visiblePhotos }, recentInquiries }` |
 | `GET /admin/notices` | Also filters by `status` = `draft`, `published`, `archived`. Newest created first |
-| `POST /admin/notices` | Requires `title` (200), `summary` (400), `body` (20,000), `category`. Optional `status` (default `draft`), `pinned`, `publishedAt`, `imageId`, `imageAltText` (300) |
+| `POST /admin/notices` | Requires `title` (200), `summary` (400), `body` (20,000), `category`. Optional `status` (default `draft`), `pinned`, `publishedAt`, `imageId`, `imageAltText` (300), `documentId` |
 | `GET`, `PATCH`, `DELETE /admin/notices/:id` | PATCH takes any of the fields above. The slug never changes |
 | `POST /admin/media` | Multipart: one `file` (JPEG, PNG or WebP, 5 MB, 40 megapixels) and `altText`. Returns `image` |
 | `DELETE /admin/media/:id` | 409 while something uses the image |
+| `POST /admin/documents` | Multipart: one `file` (PDF, 5 MB, no password). Returns `document` |
+| `DELETE /admin/documents/:id` | 409 while a notice uses it |
 | `GET /admin/gallery` | Optional `visible` = `true` or `false`. Adds `visible`, `sortOrder` |
 | `POST /admin/gallery` | `{ mediaId, caption?, visible? }`. New photos go first |
 | `PATCH`, `DELETE /admin/gallery/:id` | PATCH takes `caption`, `visible`, `altText` |

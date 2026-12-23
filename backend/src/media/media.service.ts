@@ -3,7 +3,8 @@ import { Injectable, Logger, type OnApplicationShutdown } from '@nestjs/common';
 import sharp, { type OutputInfo } from 'sharp';
 import { DataSource, In, LessThan } from 'typeorm';
 import { invalid, isDbError, notFound } from '../common/errors.js';
-import { GalleryPhoto, Media, Notice, Session } from '../entities.js';
+import { DocumentsService } from '../documents/documents.service.js';
+import { Document, GalleryPhoto, Media, Notice, Session } from '../entities.js';
 import { MediaStorage } from './storage.js';
 
 export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
@@ -33,7 +34,9 @@ export class MediaService implements OnApplicationShutdown {
   private readonly logger = new Logger('Media');
   private timer?: NodeJS.Timeout;
 
-  constructor(private readonly db: DataSource, private readonly storage: MediaStorage) {}
+  constructor(
+    private readonly db: DataSource, private readonly storage: MediaStorage, private readonly documents: DocumentsService,
+  ) {}
 
   /** Re-encodes to WebP, which drops metadata and anything hidden in the original file. */
   async create(data: Buffer, altText: string): Promise<Media> {
@@ -102,7 +105,7 @@ export class MediaService implements OnApplicationShutdown {
   }
 
   /** Removes uploads nobody attached within a day, files without a record, and dead sessions. */
-  async cleanUp(olderThan = new Date(Date.now() - DAY_MS)): Promise<{ images: number; files: number }> {
+  async cleanUp(olderThan = new Date(Date.now() - DAY_MS)): Promise<{ images: number; documents: number; files: number }> {
     const candidates = await this.db.getRepository(Media).createQueryBuilder('m')
       .where('m.createdAt < :olderThan', { olderThan })
       .andWhere('NOT EXISTS (SELECT 1 FROM notices n WHERE n.image_id = m.id)')
@@ -110,6 +113,7 @@ export class MediaService implements OnApplicationShutdown {
       .getMany();
     let images = 0;
     for (const { id } of candidates) if (await this.removeIfUnused(id)) images += 1;
+    const documents = await this.documents.removeUnused(olderThan);
 
     const old = (await this.storage.list()).filter((file) => file.modifiedAt < olderThan).map((file) => file.key);
     let files = 0;
@@ -117,15 +121,17 @@ export class MediaService implements OnApplicationShutdown {
       const keys = old.slice(at, at + 500);
       const known = await this.db.getRepository(Media).findBy([{ storageKey: In(keys) }, { thumbnailKey: In(keys) }]);
       const kept = new Set(known.flatMap((media) => [media.storageKey, media.thumbnailKey]));
+      const documentIds = new Set((await this.db.getRepository(Document).findBy({ id: In(keys.map((key) => key.slice(0, 36))) })).map(({ id }) => id));
       for (const key of keys) {
-        if (!kept.has(key)) {
+        // A document's files all start with its 36-character id.
+        if (!kept.has(key) && !documentIds.has(key.slice(0, 36))) {
           await this.storage.remove(key);
           files += 1;
         }
       }
     }
     await this.db.getRepository(Session).delete({ expiresAt: LessThan(new Date()) });
-    return { images, files };
+    return { images, documents, files };
   }
 
   scheduleCleanup() {

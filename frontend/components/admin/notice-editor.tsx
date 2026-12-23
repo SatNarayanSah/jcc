@@ -6,10 +6,11 @@ import { type ChangeEvent, type FormEvent, useEffect, useRef, useState } from 'r
 import { RequestError, staffSend } from '@/lib/client-api';
 import { fromNepalInput, toNepalInput } from '@/lib/dates';
 import { type AdminNoticeDetail, CATEGORY_LABELS, type NoticeStatus } from '@/lib/types';
-import { fileProblem, IMAGE_TYPES, uploadImage } from '@/lib/upload';
+import { fileProblem, IMAGE_TYPES, PDF_TYPE, uploadImage, uploadPdf } from '@/lib/upload';
 import { Dropdown, toOptions } from '../dropdown';
 import { Field, focusFirstError } from '../field';
 import { describeError } from './hooks';
+import { fileSize } from '../notices';
 import { NoticeStatusLabel } from './notices';
 import { AdminHead, BackLink, ConfirmDelete, Feedback, panel } from './ui';
 
@@ -28,7 +29,9 @@ export function NoticeEditor({ initial, justCreated = '' }: { initial: AdminNoti
   const [confirming, setConfirming] = useState(false);
   const [image, setImage] = useState(initial?.image ?? null);
   const [file, setFile] = useState<{ file: File; preview: string } | null>(null);
-  const [progress, setProgress] = useState<number | null>(null);
+  const [pdf, setPdf] = useState(initial?.document ?? null);
+  const [pdfFile, setPdfFile] = useState<File | null>(null);
+  const [progress, setProgress] = useState<{ what: string; percent: number } | null>(null);
 
   useEffect(() => {
     if (!dirty) return;
@@ -41,13 +44,27 @@ export function NoticeEditor({ initial, justCreated = '' }: { initial: AdminNoti
     if (preview) URL.revokeObjectURL(preview);
   }, [preview]);
 
-  function choose(event: ChangeEvent<HTMLInputElement>) {
+  /** Takes the chosen file if it is usable, and says what is wrong if not. */
+  function pick(event: ChangeEvent<HTMLInputElement>, kind: 'image' | 'pdf'): File | null {
     const chosen = event.target.files?.[0];
+    const field = event.target.name;
     event.target.value = '';
-    if (!chosen) return;
-    const problem = fileProblem(chosen);
-    setErrors((previous) => ({ ...Object.fromEntries(Object.entries(previous).filter(([name]) => name !== 'file')), ...(problem && { file: problem }) }));
-    if (!problem) {
+    if (!chosen) return null;
+    const problem = fileProblem(chosen, kind);
+    setErrors((previous) => ({ ...Object.fromEntries(Object.entries(previous).filter(([name]) => name !== field)), ...(problem && { [field]: problem }) }));
+    return problem ? null : chosen;
+  }
+  function choosePdf(event: ChangeEvent<HTMLInputElement>) {
+    const chosen = pick(event, 'pdf');
+    if (chosen) {
+      setPdfFile(chosen);
+      setPdf(null);
+      setDirty(true);
+    }
+  }
+  function choose(event: ChangeEvent<HTMLInputElement>) {
+    const chosen = pick(event, 'image');
+    if (chosen) {
       setFile({ file: chosen, preview: URL.createObjectURL(chosen) });
       setImage(null);
       setDirty(true);
@@ -74,17 +91,32 @@ export function NoticeEditor({ initial, justCreated = '' }: { initial: AdminNoti
     try {
       let current = image;
       if (file) {
-        setProgress(0);
-        current = await uploadImage(file.file, altText, setProgress);
+        const report = (percent: number) => setProgress({ what: 'image', percent });
+        report(0);
+        current = await uploadImage(file.file, altText, report);
         // Remembered, so retrying a failed save does not upload the picture again.
         setImage(current);
         setFile(null);
+      }
+      let attached = pdf;
+      if (pdfFile) {
+        const report = (percent: number) => setProgress({ what: 'PDF', percent });
+        report(0);
+        try {
+          attached = await uploadPdf(pdfFile, report);
+        } catch (error) {
+          // The server calls every upload "file"; this form has two.
+          const { status: code, code: name, message: text, fieldErrors } = error as RequestError;
+          throw new RequestError(code, name, text, fieldErrors?.file ? { pdf: fieldErrors.file } : fieldErrors);
+        }
+        setPdf(attached);
+        setPdfFile(null);
       }
       const date = read('publishedAt');
       const shown = notice?.publishedAt ? toNepalInput(notice.publishedAt) : '';
       const body = {
         title: read('title'), summary: read('summary'), body: read('body'), category: read('category'),
-        pinned: data.has('pinned'), status, imageId: current?.id ?? null,
+        pinned: data.has('pinned'), status, imageId: current?.id ?? null, documentId: attached?.id ?? null,
         ...(current && { imageAltText: altText }),
         ...(date !== shown && { publishedAt: date ? fromNepalInput(date) : null }),
       };
@@ -99,6 +131,7 @@ export function NoticeEditor({ initial, justCreated = '' }: { initial: AdminNoti
       }
       setNotice(saved);
       setImage(saved.image);
+      setPdf(saved.document);
       setMessage(notice.status === status && status !== 'draft' ? 'Changes saved.' : DONE[status]);
     } catch (error) {
       const fields = (error as RequestError).fieldErrors ?? {};
@@ -174,7 +207,6 @@ export function NoticeEditor({ initial, justCreated = '' }: { initial: AdminNoti
           <Field name="file" label={picture ? 'Replace the image' : 'Choose an image'} hint="JPEG, PNG or WebP, up to 5 MB." error={errors.file}>
             {(control) => <input {...control} type="file" accept={IMAGE_TYPES} onChange={choose} className="input" />}
           </Field>
-          {progress !== null && <p role="status" className="mt-2">Uploading image: {progress}%</p>}
           {picture && (
             <div className="mt-3 space-y-3">
               <Field name="imageAltText" label="Image description" error={errors.imageAltText}
@@ -189,6 +221,29 @@ export function NoticeEditor({ initial, justCreated = '' }: { initial: AdminNoti
             </div>
           )}
         </fieldset>
+
+        <fieldset className="rounded-lg border border-line p-3">
+          <legend className="px-1 font-semibold">PDF <span className="font-normal text-muted">(optional)</span></legend>
+          {(pdf ?? pdfFile) && (
+            <div className="mb-3 flex items-center gap-4">
+              {pdf && <img src={pdf.thumbnailUrl} alt="" width={pdf.width} height={pdf.height} className="h-28 w-auto rounded-sm border border-line" />}
+              <div className="min-w-0">
+                <p className="font-semibold [overflow-wrap:anywhere]">{pdf?.name ?? pdfFile?.name}</p>
+                <p className="text-muted">{pdf ? `${pdf.pages} ${pdf.pages === 1 ? 'page' : 'pages'}, ${fileSize(pdf.size)}` : `${fileSize(pdfFile!.size)}, uploads when you save`}</p>
+                <button type="button" className="btn btn-secondary mt-2" onClick={() => {
+                  setPdf(null);
+                  setPdfFile(null);
+                  setDirty(true);
+                }}>Remove PDF</button>
+              </div>
+            </div>
+          )}
+          <Field name="pdf" label={pdf ?? pdfFile ? 'Replace the PDF' : 'Choose a PDF'} error={errors.pdf}
+            hint="Up to 5 MB, without a password. Visitors see its first page on the notice board.">
+            {(control) => <input {...control} type="file" accept={PDF_TYPE} onChange={choosePdf} className="input" />}
+          </Field>
+        </fieldset>
+        {progress && <p role="status">Uploading {progress.what}: {progress.percent}%</p>}
 
         <div className="flex flex-wrap gap-2 border-t border-line pt-4">
           {status === 'published' ? (

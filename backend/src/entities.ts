@@ -100,6 +100,28 @@ export class Media extends Timestamped {
   altText: string;
 }
 
+/** A PDF attached to a notice. Its files are named after the id; width and height describe the first-page picture. */
+@Entity('documents')
+export class Document extends Timestamped {
+  @PrimaryColumn({ type: 'char', length: 36 })
+  id: string;
+
+  @Column({ type: 'varchar', length: 255 })
+  name: string;
+
+  @Column({ type: 'int', unsigned: true })
+  size: number;
+
+  @Column({ type: 'int', unsigned: true })
+  pages: number;
+
+  @Column({ type: 'int', unsigned: true })
+  width: number;
+
+  @Column({ type: 'int', unsigned: true })
+  height: number;
+}
+
 @Entity('notices')
 @Index('ix_notices_listing', ['status', 'pinned', 'publishedAt', 'id'])
 export class Notice extends Timestamped {
@@ -138,6 +160,14 @@ export class Notice extends Timestamped {
   @ManyToOne(() => Media, { onDelete: 'RESTRICT', nullable: true })
   @JoinColumn({ name: 'image_id', foreignKeyConstraintName: 'fk_notices_image' })
   image: Media | null;
+
+  @Index('ix_notices_document')
+  @Column({ name: 'document_id', type: 'char', length: 36, nullable: true })
+  documentId: string | null;
+
+  @ManyToOne(() => Document, { onDelete: 'RESTRICT', nullable: true })
+  @JoinColumn({ name: 'document_id', foreignKeyConstraintName: 'fk_notices_document' })
+  document: Document | null;
 }
 
 @Entity('gallery_photos')
@@ -201,4 +231,4 @@ export class Inquiry extends Timestamped {
   privateNotes: string;
 }
 
-export const entities = [Admin, Session, Media, Notice, GalleryPhoto, Inquiry];
+export const entities = [Admin, Session, Media, Document, Notice, GalleryPhoto, Inquiry];
