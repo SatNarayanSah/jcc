@@ -1,6 +1,6 @@
 # Migration from the previous website
 
-The old frontend and Express backend remain in git history at `ebbc34e`. The old code was read in full for this record and its production build was run to take the "before" screenshots.
+The old frontend and Express backend remain in git history at `ebbc34e`. The old code was inspected for this record, and its production build was run to take the "before" screenshots.
 
 ## Routes
 
