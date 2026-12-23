@@ -1,0 +1,125 @@
+# JCC backend
+
+NestJS API for notices, photos and admission inquiries. Needs **Node.js 24** and **MySQL 8.0.13 or newer**.
+
+## First-time setup
+
+```sh
+cd backend
+npm ci
+```
+
+1. Copy `.env.example` to `.env` if there is no `.env` yet, and set `DB_PASSWORD`.
+2. Put the same password in `local-databases.sql` in place of `CHANGE_ME` (do not commit it), then run the file as a MySQL administrator. On Windows, in Command Prompt:
+   `"C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p < local-databases.sql`
+   It creates `jcc` (development), `jcc_test` (integration tests), `jcc_e2e` (browser tests) and one account limited to them.
+3. Create the tables and the first staff account:
+
+```sh
+npm run migrate
+npm run admin -- create
+npm run dev
+```
+
+The API is then at http://127.0.0.1:4000/api/v1. `GET /health` confirms the database is reachable. Start the site from `../frontend`.
+
+## Commands
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Rebuild and restart on change |
+| `npm run build`, `npm start` | Production build and start |
+| `npm run migrate`, `npm run migrate:revert` | Apply all pending migrations, or undo the latest one (**undoing the first deletes all data**) |
+| `npm run admin -- create` | Add an admin. The password prompt is hidden |
+| `npm run admin -- reset-password` | Change a password and sign out that admin everywhere |
+| `npm run seed:demo` | Add clearly labelled sample content to an empty development database |
+| `npm run media:cleanup` | Remove unused uploads older than 24 hours. The running API also does this hourly |
+| `npm test`, `npm run lint`, `npm run typecheck` | Checks. Tests erase and rebuild `jcc_test` only; names not ending in `_test` or `_e2e` are refused |
+
+## Settings
+
+See `.env.example`. Values already set in the environment win over the file.
+
+- A database on another machine is always contacted over TLS with a verified certificate.
+- `ALLOWED_ORIGINS` must list the exact public address of the site, otherwise forms are refused.
+- `TRUST_PROXY_HOPS` is the number of proxies that add `X-Forwarded-For`. If it is wrong, all visitors share one rate limit, or can dodge it.
+- Rate limits are kept in memory, so run one API process.
+- `NODE_ENV=production` marks the session cookie `Secure`, so the site must use HTTPS.
+
+## API
+
+All paths start with `/api/v1`. JSON uses camelCase keys, string IDs, UTC ISO timestamps and lowercase enum values.
+
+**Lists** take `page` (from 1) and `pageSize` (default 12, maximum 50) and return `{ items, page, pageSize, total }`.
+
+**Errors** are `{ code, message, fieldErrors? }`, for example:
+
+```json
+{ "code": "validation_failed", "message": "Please check the highlighted fields.",
+  "fieldErrors": { "phone": "Enter a valid phone number, for example 98XXXXXXXX or +977 98XXXXXXXX." } }
+```
+
+| Status | `code` |
+| --- | --- |
+| 400 | `validation_failed` (unsupported fields included), `bad_request`, `not_accepted` (honeypot) |
+| 401 | `unauthenticated`, `invalid_credentials` |
+| 403 | `csrf_failed`, `origin_rejected` |
+| 404 | `not_found` |
+| 409 | `media_unavailable` |
+| 413 | `file_too_large` |
+| 429 | `rate_limited`, with a `Retry-After` header in seconds |
+| 500 | `server_error` |
+
+### Public
+
+| Route | Notes |
+| --- | --- |
+| `GET /notices` | `q` (title and summary, up to 100 characters), `category` = `general`, `admission`, `exam`, `event`. Pinned first, then newest. Returns `id, slug, title, summary, category, pinned, publishedAt, image` |
+| `GET /notices/:slug` | Adds `body`. 404 unless published |
+| `GET /gallery` | `{ id, image, caption }` for visible photos |
+| `POST /inquiries` | `{ submissionId, fullName, phone, email?, programInterest?, message?, consent: true }` returns `201 { "received": true }`. Sending the same `submissionId` again is safe |
+| `GET /media/:id/image`, `GET /media/:id/thumbnail` | WebP, up to 1920px and 640px on the long side. Public only while a visible photo or published notice uses the image; otherwise staff only, and 404 for everyone else. Browsers must revalidate each use |
+
+`image` is `{ id, url, thumbnailUrl, altText, width, height }` or `null`.
+
+Inquiry limits: name 2 to 100 characters, phone 7 to 15 digits with `+ ( ) - .` and spaces, email 254, program 120, message 1000.
+
+### Staff
+
+`POST /auth/login` takes `{ email, password }`. Login and `GET /auth/me` return `{ admin: { id, email }, csrfToken }`. The session is an HttpOnly cookie. Every staff request that changes data, and `POST /auth/logout`, needs the `X-CSRF-Token` header.
+
+| Route | Notes |
+| --- | --- |
+| `GET /admin/dashboard` | `{ counts: { newInquiries, publishedNotices, visiblePhotos }, recentInquiries }` |
+| `GET /admin/notices` | Also filters by `status` = `draft`, `published`, `archived`. Newest created first |
+| `POST /admin/notices` | Requires `title` (200), `summary` (400), `body` (20,000), `category`. Optional `status` (default `draft`), `pinned`, `publishedAt`, `imageId`, `imageAltText` (300) |
+| `GET`, `PATCH`, `DELETE /admin/notices/:id` | PATCH takes any of the fields above. The slug never changes |
+| `POST /admin/media` | Multipart: one `file` (JPEG, PNG or WebP, 5 MB, 40 megapixels) and `altText`. Returns `image` |
+| `DELETE /admin/media/:id` | 409 while something uses the image |
+| `GET /admin/gallery` | Optional `visible` = `true` or `false`. Adds `visible`, `sortOrder` |
+| `POST /admin/gallery` | `{ mediaId, caption?, visible? }`. New photos go first |
+| `PATCH`, `DELETE /admin/gallery/:id` | PATCH takes `caption`, `visible`, `altText` |
+| `PUT /admin/gallery/order` | `{ ids }`: those photos trade places among themselves; others stay put |
+| `GET /admin/inquiries` | Optional `status` = `new`, `contacted`, `closed`. Newest first |
+| `POST /admin/inquiries/search` | `{ q?, status?, page?, pageSize? }`. Name or phone; kept out of the address on purpose |
+| `GET`, `PATCH`, `DELETE /admin/inquiries/:id` | PATCH takes `status`, `privateNotes` (5000) |
+
+`publishedAt` is set when a notice is first published and kept through archiving and republishing. Staff may set an earlier date, not a future one.
+
+## Backups
+
+Back up the database and the uploads together, and keep copies on another machine:
+
+```sh
+mysqldump --single-transaction -u jcc -p jcc > jcc-backup.sql
+```
+
+Also copy the whole `STORAGE_DIR` folder (`backend/storage/` by default). To restore, load the SQL into an empty `jcc` database and put the folder back. Inquiry backups contain personal data, so restrict who can open them.
+
+## Old inquiries
+
+Staff delete an inquiry from its page in the admin area. **The college must decide how long to keep inquiries**; nothing is deleted automatically. Deleted records stay in older backups until those are removed too.
+
+## Production notes
+
+Run `npm ci`, `npm run build`, `npm run migrate`, then keep `npm start` running with a process manager. Keep the API and MySQL on a private address and send `/api/v1` to the API through the website or the web server. Store uploads on a persistent disk outside any public web folder.

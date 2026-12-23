@@ -1,0 +1,315 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { readdir } from 'node:fs/promises';
+import { after, before, describe, it } from 'node:test';
+import sharp from 'sharp';
+import { Client, PASSWORD, start } from './harness.js';
+
+let server: Awaited<ReturnType<typeof start>>;
+let admin: Client;
+let visitor: Client;
+let png: Buffer;
+
+const makePng = (color: string) =>
+  sharp({ create: { width: 900, height: 600, channels: 3, background: color } }).png().toBuffer();
+const notice = (over: object = {}) => ({ title: 'Exam routine', summary: 'Routine is out', body: 'One\n\nTwo', category: 'exam', ...over });
+const inquiry = (over: object = {}) => ({
+  submissionId: randomUUID(), fullName: 'Test Student', phone: '+977 980-000-0001', consent: true, ...over,
+});
+
+before(async () => {
+  server = await start();
+  admin = new Client(server.base);
+  visitor = new Client(server.base, '203.0.113.2');
+  assert.equal((await admin.login()).status, 200);
+  png = await makePng('#15372a');
+});
+after(() => server.stop());
+
+describe('schema', () => {
+  it('matches the entities and reverts cleanly', async () => {
+    const pending = await server.db.driver.createSchemaBuilder().log();
+    assert.deepEqual(pending.upQueries.map((entry) => entry.query), []);
+    assert.deepEqual(server.tablesAfterRevert, ['migrations'], 'reverting leaves only the migration log');
+  });
+});
+
+describe('authentication', () => {
+  const PRIVATE: [string, string][] = [
+    ['GET', '/auth/me'], ['POST', '/auth/logout'], ['GET', '/admin/dashboard'], ['GET', '/admin/notices'],
+    ['POST', '/admin/notices'], ['GET', '/admin/notices/1'], ['PATCH', '/admin/notices/1'], ['DELETE', '/admin/notices/1'],
+    ['POST', '/admin/media'], ['DELETE', '/admin/media/x'], ['GET', '/admin/gallery'], ['POST', '/admin/gallery'],
+    ['PATCH', '/admin/gallery/1'], ['DELETE', '/admin/gallery/1'], ['PUT', '/admin/gallery/order'],
+    ['GET', '/admin/inquiries'], ['POST', '/admin/inquiries/search'], ['GET', '/admin/inquiries/1'],
+    ['PATCH', '/admin/inquiries/1'], ['DELETE', '/admin/inquiries/1'],
+  ];
+
+  it('refuses every private route without a session', async () => {
+    for (const [method, path] of PRIVATE) {
+      const reply = await new Client(server.base).send(method, path, method === 'GET' ? undefined : {});
+      assert.equal(reply.status, 401, `${method} ${path}`);
+      assert.equal(reply.body.code, 'unauthenticated');
+    }
+  });
+
+  it('sets a private cookie and never caches', async () => {
+    const reply = await new Client(server.base, '203.0.113.10').login();
+    const cookie = reply.headers.get('set-cookie') ?? '';
+    assert.match(cookie, /HttpOnly/);
+    assert.match(cookie, /SameSite=Lax/);
+    assert.equal(reply.headers.get('cache-control'), 'no-store');
+    assert.deepEqual(Object.keys(reply.body.admin), ['id', 'email']);
+    assert.equal(typeof reply.body.admin.id, 'string');
+  });
+
+  it('gives the same answer for a wrong password and an unknown account', async () => {
+    const client = new Client(server.base, '203.0.113.11');
+    const wrong = await client.login('not the password');
+    const unknown = await client.login(PASSWORD, 'nobody@example.test');
+    assert.equal(wrong.status, 401);
+    assert.deepEqual(wrong.body, unknown.body);
+  });
+
+  it('limits repeated failures and says when to retry', async () => {
+    const client = new Client(server.base, '203.0.113.12');
+    for (let i = 0; i < 4; i += 1) assert.equal((await client.login('wrong')).status, 401);
+    const blocked = await client.login();
+    assert.equal(blocked.status, 429);
+    assert.ok(Number(blocked.headers.get('retry-after')) > 0);
+  });
+
+  it('requires the CSRF token and a known origin', async () => {
+    const client = new Client(server.base, '203.0.113.13');
+    await client.login();
+    const token = client.csrf;
+    client.csrf = '';
+    assert.equal((await client.post('/admin/notices', notice())).body.code, 'csrf_failed');
+    client.csrf = 'x'.repeat(64);
+    assert.equal((await client.post('/admin/notices', notice())).status, 403);
+    client.csrf = token;
+    assert.equal((await client.post('/admin/notices', notice(), { Origin: 'https://evil.test' })).body.code, 'origin_rejected');
+    assert.equal((await client.post('/auth/login', {}, { Origin: 'null' })).status, 403);
+  });
+
+  it('rotates on login, ends on logout, and expires', async () => {
+    const client = new Client(server.base, '203.0.113.14');
+    await client.login();
+    const first = client.cookie;
+    await client.login();
+    assert.notEqual(client.cookie, first);
+    assert.equal((await visitor.get('/auth/me', { Cookie: first })).status, 401);
+
+    const second = client.cookie;
+    assert.equal((await client.post('/auth/logout')).status, 204);
+    assert.equal((await visitor.get('/admin/inquiries', { Cookie: second })).status, 401);
+
+    await client.login();
+    assert.equal((await client.get('/auth/me')).status, 200);
+    await server.db.query('UPDATE sessions SET expires_at = ? ORDER BY id DESC LIMIT 1', [new Date(Date.now() - 1000)]);
+    assert.equal((await client.get('/auth/me')).status, 401);
+  });
+});
+
+describe('notices', () => {
+  it('stays private as a draft, then follows publishing and archiving', async () => {
+    const { body: draft } = await admin.post('/admin/notices', notice({ title: 'Hello World!' }));
+    assert.equal(draft.status, 'draft');
+    assert.equal(draft.slug, 'hello-world');
+    assert.equal(draft.publishedAt, null);
+    assert.equal((await visitor.get('/notices/hello-world')).status, 404);
+
+    const { body: live } = await admin.patch(`/admin/notices/${draft.id}`, { status: 'published', title: 'New title' });
+    assert.equal(live.slug, 'hello-world', 'slug survives a title edit');
+    const shown = await visitor.get('/notices/hello-world');
+    assert.equal(shown.body.title, 'New title');
+    assert.equal(shown.body.body, 'One\n\nTwo');
+    assert.ok(!('status' in shown.body), 'public view hides internal fields');
+
+    await admin.patch(`/admin/notices/${draft.id}`, { status: 'archived' });
+    assert.equal((await visitor.get('/notices/hello-world')).status, 404);
+    const again = await admin.patch(`/admin/notices/${draft.id}`, { status: 'published' });
+    assert.equal(again.body.publishedAt, live.publishedAt, 'publication date is kept');
+    assert.equal((await admin.delete(`/admin/notices/${draft.id}`)).status, 204);
+  });
+
+  it('orders pinned first, then newest, and filters', async () => {
+    const at = (day: number) => `2026-01-0${day}T09:00:00+05:45`;
+    for (const [title, day, pinned, category] of [
+      ['Old pinned', 1, true, 'general'], ['Middle', 2, false, 'exam'], ['Newest 100% sure', 3, false, 'event'],
+    ] as const) {
+      await admin.post('/admin/notices', notice({ title, pinned, category, status: 'published', publishedAt: at(day) }));
+    }
+    const { body } = await visitor.get('/notices');
+    assert.deepEqual(body.items.map((n: { title: string }) => n.title), ['Old pinned', 'Newest 100% sure', 'Middle']);
+    assert.equal(body.items[0].publishedAt, '2026-01-01T03:15:00.000Z', 'stored in UTC');
+    assert.deepEqual([body.page, body.pageSize, body.total], [1, 12, 3]);
+    assert.equal((await visitor.get('/notices?category=exam')).body.total, 1);
+    assert.equal((await visitor.get('/notices?q=100%25')).body.total, 1, 'wildcards are literal');
+    assert.equal((await visitor.get('/notices?pageSize=1&page=2')).body.items[0].title, 'Newest 100% sure');
+  });
+
+  it('gives duplicate and Nepali titles usable addresses', async () => {
+    const [a, b, c] = [
+      await admin.post('/admin/notices', notice()), await admin.post('/admin/notices', notice()),
+      await admin.post('/admin/notices', notice({ title: 'परीक्षा तालिका' })),
+    ].map((reply) => reply.body);
+    assert.equal(a.slug, 'exam-routine');
+    assert.match(b.slug, /^exam-routine-[0-9a-f]{6}$/);
+    assert.equal(c.slug, 'notice');
+    assert.equal(c.title, 'परीक्षा तालिका');
+  });
+
+  it('explains invalid input field by field', async () => {
+    const missing = await admin.post('/admin/notices', {});
+    assert.equal(missing.status, 400);
+    assert.deepEqual(Object.keys(missing.body.fieldErrors).sort(), ['body', 'category', 'summary', 'title']);
+    const bad = await admin.post('/admin/notices', notice({ title: '  ', role: 'x', category: 'sport', summary: null }));
+    assert.deepEqual(Object.keys(bad.body.fieldErrors).sort(), ['category', 'role', 'summary', 'title']);
+    assert.ok((await admin.post('/admin/notices', notice({ publishedAt: '2999-01-01T00:00:00Z' }))).body.fieldErrors.publishedAt);
+    assert.equal((await visitor.get('/notices?pageSize=51')).status, 400);
+    assert.equal((await visitor.get('/notices?sort=x')).status, 400);
+    assert.equal((await visitor.get('/notices?q=a&q=b')).status, 400);
+    const broken = await fetch(`${server.base}/inquiries`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{oops' });
+    assert.equal(broken.status, 400);
+    assert.equal((await broken.json()).code, 'bad_request');
+  });
+});
+
+describe('media and gallery', () => {
+  it('rejects anything that is not a sound image', async () => {
+    assert.ok((await admin.upload(Buffer.from('<script>alert(1)</script>'), 'x', 'x.png')).body.fieldErrors.file);
+    assert.ok((await admin.upload(png.subarray(0, 300))).body.fieldErrors.file, 'truncated file');
+    assert.ok((await admin.upload(await sharp(png).gif().toBuffer(), 'x', 'x.jpg')).body.fieldErrors.file, 'GIF');
+    assert.ok((await admin.upload(png, '  ')).body.fieldErrors.altText);
+    assert.ok((await admin.post('/admin/media', new FormData())).body.fieldErrors);
+    assert.equal((await admin.upload(Buffer.concat([png, Buffer.alloc(5 * 1024 * 1024)]))).status, 413);
+    assert.deepEqual(await readdir(server.storageDir), [], 'nothing was kept');
+  });
+
+  it('strips metadata and serves an image only while it is public', async () => {
+    const tagged = await sharp(png).jpeg().withExif({ IFD0: { Copyright: 'SECRET-LOCATION' } }).toBuffer();
+    assert.ok(tagged.includes('SECRET-LOCATION'));
+    const { body: image } = await admin.upload(tagged);
+    assert.deepEqual([image.width, image.height], [900, 600]);
+    const path = image.url.replace('/api/v1', '');
+    assert.equal((await visitor.get(path)).status, 404, 'unattached upload is private');
+
+    const { body: photo } = await admin.post('/admin/gallery', { mediaId: image.id, caption: 'Hall', visible: true });
+    const served = await visitor.get(path);
+    assert.equal(served.headers.get('content-type'), 'image/webp');
+    assert.equal(served.headers.get('cache-control'), 'private, no-cache');
+    assert.ok(!served.body.includes('SECRET-LOCATION'));
+    const etag = served.headers.get('etag')!;
+    assert.equal((await visitor.get(path, { 'If-None-Match': etag })).status, 304);
+    assert.equal((await visitor.get(image.thumbnailUrl.replace('/api/v1', ''))).status, 200);
+
+    await admin.patch(`/admin/gallery/${photo.id}`, { visible: false });
+    assert.equal((await visitor.get(path, { 'If-None-Match': etag })).status, 404, 'hidden beats a cached copy');
+    assert.equal((await admin.get(path)).status, 200, 'staff can still preview');
+    assert.equal((await visitor.get('/gallery')).body.total, 0);
+
+    assert.equal((await admin.delete(`/admin/media/${image.id}`)).status, 409, 'in use');
+    assert.equal((await admin.delete(`/admin/gallery/${photo.id}`)).status, 204);
+    assert.deepEqual(await readdir(server.storageDir), []);
+  });
+
+  it('keeps an image shared by a notice and the gallery until both let go', async () => {
+    const { body: image } = await admin.upload(png);
+    const path = image.url.replace('/api/v1', '');
+    const { body: post } = await admin.post('/admin/notices', notice({ imageId: image.id }));
+    const { body: photo } = await admin.post('/admin/gallery', { mediaId: image.id });
+    assert.equal((await admin.post('/admin/gallery', { mediaId: image.id })).body.id, photo.id, 'safe to retry');
+    await admin.delete(`/admin/gallery/${photo.id}`);
+    assert.equal((await visitor.get(path)).status, 404, 'draft image is private');
+    await admin.patch(`/admin/notices/${post.id}`, { status: 'published', imageAltText: 'Better words' });
+    assert.equal((await visitor.get(path)).status, 200);
+    assert.equal((await visitor.get(`/notices/${post.slug}`)).body.image.altText, 'Better words');
+    await admin.patch(`/admin/notices/${post.id}`, { imageId: null });
+    assert.equal((await admin.get(path)).status, 404);
+    assert.deepEqual(await readdir(server.storageDir), []);
+  });
+
+  it('puts new photos first and reorders, including within a page', async () => {
+    const ids: string[] = [];
+    for (const color of ['red', 'green', 'blue', 'gray']) {
+      const { body: image } = await admin.upload(await makePng(color), color);
+      ids.unshift((await admin.post('/admin/gallery', { mediaId: image.id })).body.id);
+    }
+    const order = async () => (await visitor.get('/gallery')).body.items.map((p: { id: string }) => p.id);
+    assert.deepEqual(await order(), ids);
+    const [a, b, c, d] = ids;
+    assert.equal((await admin.put('/admin/gallery/order', { ids: [c, b] })).status, 204);
+    assert.deepEqual(await order(), [a, c, b, d]);
+    await admin.put('/admin/gallery/order', { ids: [d, c, b, a] });
+    assert.deepEqual(await order(), [d, c, b, a]);
+    assert.ok((await admin.put('/admin/gallery/order', { ids: [a, '999999'] })).body.fieldErrors.ids);
+    assert.equal((await admin.put('/admin/gallery/order', { ids: [a, a] })).status, 400);
+    assert.deepEqual(await order(), [d, c, b, a], 'failed reorder changes nothing');
+    assert.deepEqual(Object.keys((await visitor.get('/gallery')).body.items[0]), ['id', 'image', 'caption']);
+  });
+
+  it('cleans up abandoned uploads but not used ones', async () => {
+    const { MediaService } = await import('../src/media/media.service.js');
+    const before = (await readdir(server.storageDir)).length;
+    await admin.upload(png);
+    assert.equal((await readdir(server.storageDir)).length, before + 2);
+    const service = server.app.get(MediaService);
+    assert.deepEqual(await service.cleanUp(), { images: 0, files: 0 }, 'recent uploads are left alone');
+    assert.deepEqual(await service.cleanUp(new Date(Date.now() + 1000)), { images: 1, files: 0 });
+    assert.equal((await readdir(server.storageDir)).length, before);
+  });
+});
+
+describe('inquiries', () => {
+  it('stores one record however often it is sent', async () => {
+    const data = inquiry({ fullName: '  Retry Person ', email: '', message: 'Hello' });
+    const replies = await Promise.all([visitor.post('/inquiries', data), visitor.post('/inquiries', data)]);
+    replies.push(await visitor.post('/inquiries', data));
+    for (const reply of replies) assert.deepEqual([reply.status, reply.body], [201, { received: true }]);
+    const { body } = await admin.post('/admin/inquiries/search', { q: 'retry person' });
+    assert.equal(body.total, 1);
+    assert.equal(body.items[0].fullName, 'Retry Person');
+    assert.equal(body.items[0].phone, '+977 980-000-0001', 'kept as typed');
+    assert.equal(body.items[0].email, null);
+  });
+
+  it('checks fields and the honeypot', async () => {
+    const reply = await visitor.post('/inquiries', { fullName: 'A', phone: 'call me', email: 'nope', consent: false, message: 'x'.repeat(1001) });
+    assert.deepEqual(Object.keys(reply.body.fieldErrors).sort(), ['consent', 'email', 'fullName', 'message', 'phone', 'submissionId']);
+    for (const phone of ['9800000001', '041-591195', '(041) 591195', '+1 212 555 0100']) {
+      const { fieldErrors } = (await visitor.post('/inquiries', { phone })).body;
+      assert.ok(!fieldErrors.phone, phone);
+    }
+    assert.equal((await visitor.post('/inquiries', inquiry({ website: 'http://spam.test' }))).body.code, 'not_accepted');
+  });
+
+  it('lets staff work through the inbox and nobody else', async () => {
+    await visitor.post('/inquiries', inquiry({ fullName: 'Sita Example', phone: '980-111-2222' }));
+    const found = (await admin.post('/admin/inquiries/search', { q: '9801112222', status: 'new' })).body.items[0];
+    assert.equal(found.fullName, 'Sita Example');
+    assert.ok(!('privateNotes' in found), 'notes only in the detail view');
+    const { body: saved } = await admin.patch(`/admin/inquiries/${found.id}`, { status: 'contacted', privateNotes: 'Called' });
+    assert.deepEqual([saved.status, saved.privateNotes], ['contacted', 'Called']);
+    assert.ok(saved.updatedAt > saved.createdAt);
+    assert.equal((await admin.get('/admin/inquiries?status=contacted')).body.total, 1);
+    assert.equal((await admin.patch(`/admin/inquiries/${found.id}`, { status: 'new' })).body.status, 'new');
+    assert.equal((await visitor.get('/inquiries')).status, 404, 'no public list');
+    assert.equal((await visitor.get(`/inquiries/${found.id}`)).status, 404);
+    const { body: home } = await admin.get('/admin/dashboard');
+    assert.equal(home.recentInquiries[0].fullName, 'Sita Example');
+    assert.equal(home.counts.visiblePhotos, 4);
+    assert.equal((await admin.delete(`/admin/inquiries/${found.id}`)).status, 204);
+    assert.equal((await admin.get(`/admin/inquiries/${found.id}`)).status, 404);
+  });
+
+  it('limits floods without blocking a retry', async () => {
+    const flood = new Client(server.base, '203.0.113.50');
+    const first = inquiry();
+    await flood.post('/inquiries', first);
+    for (let i = 0; i < 5; i += 1) assert.equal((await flood.post('/inquiries', inquiry())).status, 201);
+    const blocked = await flood.post('/inquiries', inquiry());
+    assert.equal(blocked.status, 429);
+    assert.match(blocked.body.message, /try again in \d+ minutes/);
+    assert.equal((await flood.post('/inquiries', first)).status, 201);
+  });
+});
