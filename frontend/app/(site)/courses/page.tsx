@@ -20,7 +20,7 @@ const UNKNOWN = 'Ask the college';
 
 const Ask = ({ course }: { course: Course }) => (
   <Link href={`/admissions?course=${course.slug}`} className="btn btn-secondary">
-    Ask about this course<span className="sr-only">: {course.name}</span>
+    Ask about this course<span className="sr-only"> {course.name}</span>
   </Link>
 );
 
