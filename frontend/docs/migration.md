@@ -43,8 +43,8 @@ Colours, buttons and the painted border are defined in `app/globals.css`. The dr
 
 | Page | Before, 390px | After, 390px | Before, 1366px | After, 1366px |
 | --- | --- | --- | --- | --- |
-| `/` | 6758px | 3581px | 3924px | 2888px |
-| `/courses` | 5594px | 1420px | 2814px | 1408px |
-| `/admissions` | 4954px | 2146px | 2939px | 1325px |
+| `/` | 6758px | 4096px | 3924px | 3314px |
+| `/courses` | 5594px | 1935px | 2814px | 1834px |
+| `/admissions` | 4954px | 2661px | 2939px | 1751px |
 
 The homepage figure includes five demo notices and five demo photos.

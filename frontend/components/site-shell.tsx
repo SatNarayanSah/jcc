@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { college } from '@/lib/college';
+import { college, courses } from '@/lib/college';
 import { Disclosure } from './disclosure';
-import { ChevronDown, CloseIcon, MenuIcon } from './icons';
+import { ChevronDown, CloseIcon, FacebookIcon, MenuIcon } from './icons';
 import { NavLink } from './nav-link';
 
 const MAIN = [['/courses', 'Courses'], ['/notices', 'Notices'], ['/gallery', 'Gallery']] as const;
@@ -56,30 +56,49 @@ function Header() {
   );
 }
 
-const footLink = 'inline-flex min-h-11 items-center text-lg underline-offset-4 transition-colors duration-150 hover:text-sun hover:underline';
+const FOOTER: [string, [string, string][]][] = [
+  ['Study', [
+    ...courses.map((course): [string, string] => [`/courses?course=${course.slug}#${course.slug}`, course.name]),
+    ['/admissions', 'Ask about admission'],
+  ]],
+  ['News', [['/notices', 'All notices'], ['/notices?category=admission', 'Admission notices'], ['/notices?category=exam', 'Exam notices'], ['/gallery', 'Gallery']]],
+  ['College', [...COLLEGE.map(([href, label]): [string, string] => [href, label]), ['/admin', 'Staff sign-in']]],
+];
+const footLink = 'inline-flex min-h-11 items-center text-lg leading-tight decoration-sun decoration-2 underline-offset-4 hover:underline';
 
 function Footer() {
   return (
     <footer className="on-dark bg-forest text-white">
       <div className="band-dark" />
-      <div className="shell grid gap-8 py-10 md:grid-cols-[1fr_auto] lg:py-14">
+      <div className="shell grid gap-10 pb-6 pt-10 lg:grid-cols-[1fr_2fr] lg:gap-12 lg:pt-16">
         <div>
-          <p className="max-w-[14ch] text-section font-bold">{college.name}</p>
-          {college.address && <p className="mt-2">{college.address}</p>}
-          <ul className="mt-2 flex flex-wrap gap-x-6">
-            {college.phone && <li><a className={footLink} href={`tel:${college.phone.replace(/[^+\d]/g, '')}`}>{college.phone}</a></li>}
-            {college.email && <li><a className={footLink} href={`mailto:${college.email}`}>{college.email}</a></li>}
-            <li><a className={`${footLink} underline`} href={college.facebook}>Facebook page</a></li>
-          </ul>
+          <div className="flex items-center gap-5 lg:block">
+            <img src="/art/book.svg" alt="" width={360} height={200} loading="lazy" className="h-auto w-28 shrink-0 lg:w-44" />
+            <p className="max-w-[12ch] text-[1.75rem] font-bold leading-[1.08] lg:mt-4 lg:text-title">{college.name}</p>
+          </div>
+          <p className="mt-4 text-lg text-white/85">{college.address ?? 'Janakpur, Dhanusha, Nepal'}</p>
+          {(college.phone || college.email) && (
+            <ul className="mt-1">
+              {college.phone && <li><a className={footLink} href={`tel:${college.phone.replace(/[^+\d]/g, '')}`}>{college.phone}</a></li>}
+              {college.email && <li><a className={footLink} href={`mailto:${college.email}`}>{college.email}</a></li>}
+            </ul>
+          )}
+          <a className="btn btn-sun mt-5" href={college.facebook}><FacebookIcon /> Follow on Facebook</a>
         </div>
-        <nav aria-label="Footer">
-          <ul className="grid grid-cols-2 gap-x-12 sm:grid-cols-4 md:grid-cols-2 lg:grid-cols-4">
-            {[...MAIN, ...COLLEGE, ['/admissions', 'Admission'], ['/admin', 'Staff sign-in']].map(([href, label]) => (
-              <li key={href}><Link href={href} prefetch={href === '/admin' ? false : undefined} className={footLink}>{label}</Link></li>
-            ))}
-          </ul>
+        <nav aria-label="Footer" className="grid grid-cols-2 content-start gap-x-6 gap-y-8 sm:grid-cols-[1.7fr_1fr_1fr]">
+          {FOOTER.map(([title, links], index) => (
+            <div key={title} className={index === 0 ? 'col-span-2 sm:col-span-1' : ''}>
+              <h2 className="mb-1 text-2xl font-bold text-sun">{title}</h2>
+              <ul>
+                {links.map(([href, label]) => (
+                  <li key={href}><Link href={href} prefetch={href === '/admin' ? false : undefined} className={footLink}>{label}</Link></li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </nav>
       </div>
+      <div className="h-[152px] bg-[url(/art/pond.svg)] bg-size-[768px_152px] bg-repeat-x bg-position-[center_bottom] lg:h-[190px] lg:bg-size-[960px_190px]" />
     </footer>
   );
 }

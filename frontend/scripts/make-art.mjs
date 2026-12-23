@@ -139,7 +139,25 @@ function community() {
   return svg(420, 420, at(210, 210, 0, ring(190, L, 2.6) + around(60, () => path('M-7 -189L0 -178L7 -189', 'none', C.ember, 1.8)) + around(9, person) + lotus(58, C.ember, C.paper, L)));
 }
 
+/** A pond that repeats sideways without a seam: the waves are 30 wide and nothing crosses the edges. */
+function pond() {
+  const row = (y, colour, width) => path(`M0 ${y}${'q7.5 -10 15 0t15 0'.repeat(32)}`, 'none', colour, width);
+  const swim = (x, y, scale, flip, ...colours) => at(x, y, flip ? 5 : -5, flip ? `<g transform="scale(-1 1)">${fish(...colours)}</g>` : fish(...colours), scale);
+  const pad = (x, y, w) => `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${n(w * 0.2)}" fill="${C.leaf}" stroke="${C.mint}" stroke-width="2"/>`;
+  // Half a lotus, resting on its leaf.
+  const flower = (x, y, r, petal, inner) => pad(x, y + 3, r * 1.25) + at(x, y, 0, [-72, -48, -24, 72, 48, 24, 0].map((turn) =>
+    `<g transform="rotate(${turn})">${path(`M0 0Q${n(-r * 0.36)} ${n(-r * 0.6)} 0 ${-r}Q${n(r * 0.36)} ${n(-r * 0.6)} 0 0Z`, Math.abs(turn) % 48 ? petal : inner, C.forest, 1.8)}${path(`M0 ${n(-r * 0.3)}V${n(-r * 0.78)}`, 'none', C.forest, 1)}</g>`).join(''));
+  return svg(960, 190, [
+    row(72, C.mint, 2), row(100, C.leaf, 2), row(128, C.mint, 1.4), row(156, C.leaf, 2), row(182, C.leaf, 1.4),
+    flower(120, 70, 46, C.ember, C.paper), pad(205, 80, 26), flower(610, 70, 38, C.sun, C.paper), pad(535, 79, 22), pad(840, 76, 30),
+    swim(330, 118, 0.72, false, C.sun, C.ember, C.forest, C.ember), swim(465, 152, 0.5, false, C.mint, C.leaf, C.forest, C.sun),
+    swim(745, 128, 0.72, true, C.ember, C.sun, C.paper, C.sun), swim(130, 146, 0.5, true, C.ember, C.sun, C.paper, C.sun),
+  ].join(''), ' width="960" height="190"');
+}
+
 const art = {
+  pond: pond(),
+  book: svg(360, 200, at(180, 88, 0, book(C.paper))),
   hero: hero(), technology: technology(), agriculture: agriculture(), community: community(),
   // Two teeth per tile, so the colours repeat cleanly.
   'border-dark': svg(96, 28, band(96, 28, C.paper, [C.ember, C.sun, C.leaf, C.sun]), ' width="96" height="28"'),
