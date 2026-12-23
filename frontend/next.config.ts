@@ -16,8 +16,9 @@ const csp = [
 
 const config: NextConfig = {
   poweredByHeader: false,
-  // Stops the development server from writing AGENTS.md into the project.
+  // These two stop the development server from writing AGENTS.md into the project.
   agentRules: false,
+  experimental: { agentUpgrade: false },
   async headers() {
     return [
       {
