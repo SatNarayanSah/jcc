@@ -72,4 +72,4 @@ async function run(action: string | undefined) {
 run(process.argv[2]).catch((error: Error) => {
   console.error(error.message);
   process.exitCode = 1;
-});
+}).finally(() => process.exit()); // The open keyboard input would otherwise keep the process alive.

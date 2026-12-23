@@ -1,49 +1,21 @@
-import type { Metadata } from 'next'
-import { DM_Sans, Manrope } from 'next/font/google'
-import { Analytics } from '@vercel/analytics/next'
-import './globals.css'
-import Navigation from '@/components/navigation'
-import Footer from '@/components/footer'
-import { siteData } from '@/lib/site-data'
-
-const bodyFont = DM_Sans({
-  subsets: ['latin'],
-  variable: '--font-body',
-  display: 'swap',
-})
-
-const headingFont = Manrope({
-  subsets: ['latin'],
-  variable: '--font-heading',
-  display: 'swap',
-})
+import type { Metadata, Viewport } from 'next';
+import type { ReactNode } from 'react';
+import { siteUrl } from '@/lib/api';
+import { college } from '@/lib/college';
+import './globals.css';
 
 export const metadata: Metadata = {
-  title: siteData.site.name,
-  description: siteData.site.description,
-  icons: {
-    icon: [
-      {
-        url: '/icon.svg',
-        type: 'image/svg+xml',
-      },
-    ],
-  },
-}
+  metadataBase: new URL(siteUrl()),
+  title: { default: college.name, template: `%s | ${college.name}` },
+  description: 'Compare bachelor’s courses, read college notices and ask about admission at Janakpur Community College.',
+  openGraph: { siteName: college.name, type: 'website', locale: 'en' },
+};
+export const viewport: Viewport = { themeColor: '#15372a' };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode
-}>) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className="bg-background" suppressHydrationWarning>
-      <body className={`${bodyFont.variable} ${headingFont.variable} font-sans antialiased text-foreground`}>
-        <Navigation />
-        {children}
-        <Footer />
-        {process.env.NODE_ENV === 'production' && <Analytics />}
-      </body>
+    <html lang="en">
+      <body className="font-sans antialiased">{children}</body>
     </html>
-  )
+  );
 }

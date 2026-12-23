@@ -1,135 +1,107 @@
 @import 'tailwindcss';
-@import 'tw-animate-css';
 
-@custom-variant dark (&:is(.dark *));
+@theme {
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Nirmala UI', sans-serif;
 
-:root {
-  --primary: #15372a;
-  --primary-dark: #102b20;
-  --primary-light: #24513d;
-  --secondary: #c45a1a;
-  --secondary-light: #df7835;
-  --background: #fafaf7;
-  --foreground: #202720;
-  --text-light: #ffffff;
-  --card: #ffffff;
-  --card-foreground: #1a1a1a;
-  --popover: #ffffff;
-  --popover-foreground: #1a1a1a;
-  --muted: #f0f3ee;
-  --muted-foreground: #5e685f;
-  --border: #15372a18;
-  --input: #ffffff;
-  --ring: #24513d;
-  --accent: #c45a1a;
-  --accent-foreground: #ffffff;
-  --destructive: #dc2626;
-  --destructive-foreground: #ffffff;
-  --chart-1: #24513d;
-  --chart-2: #c45a1a;
-  --chart-3: #387553;
-  --chart-4: #df7835;
-  --chart-5: #6b987b;
-  --radius: 0.75rem;
-}
+  --color-paper: #fafaf7;
+  --color-ink: #202720;
+  --color-muted: #55605a;
+  --color-line: #dadfd6;
+  --color-forest: #15372a;
+  --color-forest-deep: #0e271d;
+  --color-leaf: #e9efe8;
+  /* The original orange is for accents; ember-dark is the readable version for text. */
+  --color-ember: #c45a1a;
+  --color-ember-dark: #9a4310;
+  --color-danger: #a8201a;
 
-@theme inline {
-  --font-sans: var(--font-body), 'Segoe UI', sans-serif;
-  --font-display: var(--font-heading), 'Segoe UI', sans-serif;
-  --font-mono: 'Consolas', 'Courier New', monospace;
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--text-light);
-  --color-secondary: var(--secondary);
-  --color-secondary-light: var(--secondary-light);
-  --color-secondary-foreground: var(--text-light);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --radius-sm: calc(var(--radius) - 2px);
-  --radius-md: var(--radius);
-  --radius-lg: calc(var(--radius) + 2px);
-  --radius-xl: calc(var(--radius) + 4px);
+  --text-title: clamp(1.875rem, 1.35rem + 2.2vw, 3rem);
+  --text-title--line-height: 1.12;
+  --text-section: clamp(1.375rem, 1.2rem + 0.7vw, 1.75rem);
+  --text-section--line-height: 1.25;
+
+  --animate-menu: rise 180ms ease-out;
+  --animate-lightbox: rise 200ms ease-out;
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(6px); }
+  }
 }
 
 @layer base {
-  * {
-    @apply border-border outline-ring/50;
-  }
+  html { scroll-padding-top: 5rem; }
+  body { background: var(--color-paper); color: var(--color-ink); }
+  h1, h2, h3 { text-wrap: balance; overflow-wrap: anywhere; }
+  button, summary, select, [type='checkbox'], [type='file'] { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--color-ember); outline-offset: 2px; }
+}
 
-  html {
-    scroll-behavior: smooth;
-  }
-
-  body {
-    @apply bg-background text-foreground;
-    font-feature-settings: 'ss01' 1, 'cv02' 1, 'cv03' 1;
-    text-rendering: optimizeLegibility;
-  }
-
-  h1,
-  h2,
-  h3,
-  h4 {
-    font-family: var(--font-heading), 'Segoe UI', sans-serif;
-    letter-spacing: -0.035em;
-  }
-
-  ::selection {
-    color: white;
-    background: var(--primary-light);
-  }
-
-  :focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 3px;
+@utility shell {
+  width: 100%;
+  max-width: calc(1160px + 2rem);
+  margin-inline: auto;
+  padding-inline: 1rem;
+  @variant lg {
+    max-width: calc(1160px + 3rem);
+    padding-inline: 1.5rem;
   }
 }
 
-@layer components {
-  .section-chip {
-    @apply inline-flex rounded-full border border-secondary/20 bg-secondary/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.24em] text-secondary;
-  }
-
-  .section-title {
-    @apply text-3xl font-extrabold leading-tight text-primary sm:text-4xl;
-  }
-
-  .section-copy {
-    @apply text-sm leading-7 text-slate-600 sm:text-base;
-  }
-
-  .clean-card {
-    @apply rounded-[28px] border border-border bg-white shadow-[0_14px_42px_rgba(21,55,42,0.07)];
-  }
+@utility btn {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.5rem;
+  border: 1px solid transparent;
+  padding: 0.5rem 1rem;
+  font-weight: 600;
+  text-align: center;
+  transition: background-color 150ms, border-color 150ms, color 150ms;
+  &:disabled { opacity: 0.6; }
 }
 
-@keyframes gentle-float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-8px);
-  }
+@utility btn-primary {
+  background: var(--color-forest);
+  color: white;
+  &:hover:not(:disabled) { background: #1f4d3b; }
+  &:active:not(:disabled) { background: var(--color-forest-deep); }
 }
 
-.gentle-float {
-  animation: gentle-float 8s ease-in-out infinite;
+@utility btn-secondary {
+  background: white;
+  border-color: #9aa69c;
+  color: var(--color-forest);
+  &:hover:not(:disabled) { background: var(--color-leaf); border-color: var(--color-forest); }
+  &:active:not(:disabled) { background: #d9e3d8; }
+}
+
+@utility btn-danger {
+  background: white;
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+  &:hover:not(:disabled) { background: #fbeceb; }
+}
+
+@utility link {
+  color: var(--color-ember-dark);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: color 150ms;
+  &:hover { color: var(--color-forest); }
+}
+
+@utility input {
+  width: 100%;
+  min-height: 2.75rem;
+  border-radius: 0.5rem;
+  border: 1px solid #7f8b82;
+  background: white;
+  padding: 0.5rem 0.75rem;
+  color: var(--color-ink);
+  &[aria-invalid='true'] { border-color: var(--color-danger); box-shadow: inset 0 0 0 1px var(--color-danger); }
 }
