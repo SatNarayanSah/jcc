@@ -62,6 +62,8 @@ export async function start() {
 
   return {
     app, db, base, tablesAfterRevert, lostLog, storageDir: config.storageDir,
+    /** Names of the stored uploads. */
+    files: async (): Promise<string[]> => (await db.query('SELECT key FROM stored_files ORDER BY key')).map((row: { key: string }) => row.key),
     stop: async () => {
       await app.close();
       await rm(config.storageDir, { recursive: true, force: true });

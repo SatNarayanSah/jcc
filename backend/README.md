@@ -41,7 +41,7 @@ The API is then at http://127.0.0.1:4000/api/v1. `GET /health` confirms the data
 See `.env.example`. Values already set in the environment win over the file.
 
 - Whatever `DATABASE_URL` points at is what `npm run dev` changes. Use a separate database or Neon branch for development once the site is live.
-- Never point two databases at one `STORAGE_DIR`. The API deletes files its own database does not know after 24 hours.
+- Uploads are kept in the database, so hosting needs no disk. `STORAGE_DIR` is only the folder an earlier version used: `npm run migrate` and every start copy files still in use from there.
 - Tests use the same server as `DATABASE_URL` but switch to the databases in `local-databases.sql`, which must exist. Prefer a local PostgreSQL: set both `DATABASE_URL` and `DATABASE_URL_UNPOOLED` in the terminal before running them.
 - A database on another machine is always contacted over TLS with a verified certificate.
 - `ALLOWED_ORIGINS` must list the exact public address of the site, otherwise forms are refused.
@@ -118,13 +118,13 @@ Inquiry limits: name 2 to 100 characters, phone 7 to 15 digits with `+ ( ) - .` 
 
 ## Backups
 
-Back up the database and the uploads together, and keep copies on another machine:
+The database holds everything, uploads included. Keep copies on another machine:
 
 ```sh
 pg_dump "$DATABASE_URL_UNPOOLED" > jcc-backup.sql
 ```
 
-Also copy the whole `STORAGE_DIR` folder (`backend/storage/` by default). To restore, load the SQL into an empty database with `psql` and put the folder back. Inquiry backups contain personal data, so restrict who can open them.
+To restore, load the SQL into an empty database with `psql`. Inquiry backups contain personal data, so restrict who can open them.
 
 ## Old inquiries
 
@@ -132,4 +132,4 @@ Staff delete an inquiry from its page in the admin area. **The college must deci
 
 ## Production notes
 
-Run `npm ci`, `npm run build`, `npm run migrate`, then keep `npm start` running with a process manager. Keep the API on a private address and send `/api/v1` to the API through the website or the web server. Store uploads on a persistent disk outside any public web folder.
+Run `npm ci`, `npm run build`, `npm run migrate`, then keep `npm start` running with a process manager. Keep the API on a private address and send `/api/v1` to the API through the website or the web server.

@@ -195,6 +195,16 @@ export class GalleryPhoto extends Timestamped {
   visible: boolean;
 }
 
+/** The bytes of an uploaded picture or PDF, under the name its record gives it. */
+@Entity('stored_files')
+export class StoredFile extends Timestamped {
+  @PrimaryColumn({ type: 'varchar', length: 100 })
+  key: string;
+
+  @Column({ type: 'bytea' })
+  data: Buffer;
+}
+
 /** One part of the website, such as the homepage. What `data` may hold is described in content/content.schema.ts. */
 @Entity('site_content')
 export class SiteContent extends Timestamped {
@@ -264,4 +274,4 @@ export class Inquiry extends Timestamped {
   privateNotes: string;
 }
 
-export const entities = [Admin, Session, Media, Document, Notice, GalleryPhoto, Inquiry, SiteContent, SiteContentImage];
+export const entities = [Admin, Session, Media, Document, Notice, GalleryPhoto, Inquiry, SiteContent, SiteContentImage, StoredFile];

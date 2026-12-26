@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { readdir } from 'node:fs/promises';
+import { writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import sharp from 'sharp';
 import { samplePdf } from '../src/cli/sample-pdf.js';
@@ -37,9 +38,9 @@ describe('schema', () => {
 
   it('recovers when the migration log was emptied but the tables were not', () => {
     const { untouched, restored, applied, log, refusal, afterRefusal } = server.lostLog;
-    const all = ['InitialSchema1766500000000', 'NoticeDocuments1766600000000', 'SiteContent1766700000000'];
+    const all = ['InitialSchema1766500000000', 'NoticeDocuments1766600000000', 'SiteContent1766700000000', 'StoredFiles1766800000000'];
     assert.deepEqual(untouched, [], 'a complete log stays as it is');
-    assert.deepEqual([restored, applied, log], [all.slice(0, 2), all.slice(2), all]);
+    assert.deepEqual([restored, applied, log], [all.slice(0, 3), all.slice(3), all]);
     assert.match(refusal, /missing: documents\.pages/);
     assert.deepEqual(afterRefusal, []);
   });
@@ -197,7 +198,7 @@ describe('media and gallery', () => {
     assert.ok((await admin.upload(png, '  ')).body.fieldErrors.altText);
     assert.ok((await admin.post('/admin/media', new FormData())).body.fieldErrors);
     assert.equal((await admin.upload(Buffer.concat([png, Buffer.alloc(5 * 1024 * 1024)]))).status, 413);
-    assert.deepEqual(await readdir(server.storageDir), [], 'nothing was kept');
+    assert.deepEqual(await server.files(), [], 'nothing was kept');
   });
 
   it('strips metadata and serves an image only while it is public', async () => {
@@ -224,7 +225,7 @@ describe('media and gallery', () => {
 
     assert.equal((await admin.delete(`/admin/media/${image.id}`)).status, 409, 'in use');
     assert.equal((await admin.delete(`/admin/gallery/${photo.id}`)).status, 204);
-    assert.deepEqual(await readdir(server.storageDir), []);
+    assert.deepEqual(await server.files(), []);
   });
 
   it('keeps an image shared by a notice and the gallery until both let go', async () => {
@@ -240,7 +241,7 @@ describe('media and gallery', () => {
     assert.equal((await visitor.get(`/notices/${post.slug}`)).body.image.altText, 'Better words');
     await admin.patch(`/admin/notices/${post.id}`, { imageId: null });
     assert.equal((await admin.get(path)).status, 404);
-    assert.deepEqual(await readdir(server.storageDir), []);
+    assert.deepEqual(await server.files(), []);
   });
 
   it('puts new photos first and reorders, including within a page', async () => {
@@ -262,25 +263,40 @@ describe('media and gallery', () => {
     assert.deepEqual(Object.keys((await visitor.get('/gallery')).body.items[0]), ['id', 'image', 'caption']);
   });
 
+  it('copies files from the old uploads folder, once and only those in use', async () => {
+    const { MediaStorage } = await import('../src/media/storage.js');
+    const storage = server.app.get(MediaStorage) as InstanceType<typeof import('../src/media/storage.js').DatabaseStorage>;
+    const { body: image } = await admin.upload(png);
+    const path = image.url.replace('/api/v1', '');
+    const { body: bytes } = await admin.get(path);
+    await writeFile(join(server.storageDir, `${image.id}.webp`), bytes);
+    await writeFile(join(server.storageDir, `${randomUUID()}.webp`), bytes);
+    await storage.remove(`${image.id}.webp`);
+    assert.equal((await admin.get(path)).status, 404);
+    assert.deepEqual([await storage.importFolder(), await storage.importFolder()], [1, 0]);
+    assert.ok(bytes.equals((await admin.get(path)).body));
+    await admin.delete(`/admin/media/${image.id}`);
+  });
+
   it('cleans up abandoned uploads but not used ones', async () => {
     const { MediaService } = await import('../src/media/media.service.js');
-    const before = (await readdir(server.storageDir)).length;
+    const before = (await server.files()).length;
     const { body: kept } = await admin.post('/admin/notices', notice({ documentId: (await admin.uploadPdf(pdf)).body.id }));
     await admin.upload(png);
     await admin.uploadPdf(pdf);
-    assert.equal((await readdir(server.storageDir)).length, before + 8);
+    assert.equal((await server.files()).length, before + 8);
     const service = server.app.get(MediaService);
     assert.deepEqual(await service.cleanUp(), { images: 0, documents: 0, files: 0 }, 'recent uploads are left alone');
     assert.deepEqual(await service.cleanUp(new Date(Date.now() + 1000)), { images: 1, documents: 1, files: 0 });
-    assert.equal((await readdir(server.storageDir)).length, before + 3, 'the attached PDF stays');
+    assert.equal((await server.files()).length, before + 3, 'the attached PDF stays');
     await admin.delete(`/admin/notices/${kept.id}`);
-    assert.equal((await readdir(server.storageDir)).length, before);
+    assert.equal((await server.files()).length, before);
   });
 });
 
 describe('notice PDFs', () => {
   it('rejects anything that is not a readable PDF', async () => {
-    const before = await readdir(server.storageDir);
+    const before = await server.files();
     for (const [file, why] of [[png, 'image'], [Buffer.from('%PDF-1.4 nothing else'), 'damaged'], [Buffer.from('<script>'), 'HTML']] as const) {
       const reply = await admin.uploadPdf(file, 'x.pdf');
       assert.deepEqual([reply.status, typeof reply.body.fieldErrors.file], [400, 'string'], why);
@@ -288,11 +304,11 @@ describe('notice PDFs', () => {
     assert.equal((await admin.uploadPdf(Buffer.concat([pdf, Buffer.alloc(5 * 1024 * 1024)]))).status, 413);
     assert.ok((await admin.post('/admin/documents', new FormData())).body.fieldErrors.file);
     assert.ok((await admin.post('/admin/notices', notice({ documentId: randomUUID() }))).body.fieldErrors.documentId);
-    assert.deepEqual(await readdir(server.storageDir), before, 'nothing was kept');
+    assert.deepEqual(await server.files(), before, 'nothing was kept');
   });
 
   it('shows a PDF with its first page only while the notice is published', async () => {
-    const files = (await readdir(server.storageDir)).length;
+    const files = (await server.files()).length;
     const { status, body: document } = await admin.uploadPdf(pdf, 'परीक्षा <b> routine.PDF');
     assert.deepEqual([status, document.name, document.pages, document.size], [201, 'परीक्षा b routine.pdf', 2, pdf.length]);
     assert.ok(document.height === 1600 && document.width > 1100 && document.width < 1150);
@@ -320,7 +336,7 @@ describe('notice PDFs', () => {
     await admin.patch(`/admin/notices/${post.id}`, { documentId: next.id });
     assert.equal((await admin.get(file)).status, 404, 'a replaced PDF is deleted');
     await admin.delete(`/admin/notices/${post.id}`);
-    assert.equal((await readdir(server.storageDir)).length, files);
+    assert.equal((await server.files()).length, files);
   });
 });
 
@@ -393,7 +409,7 @@ describe('website content', () => {
 
     const service = server.app.get(ContentService);
     await service.setUp();
-    const files = await readdir(server.storageDir);
+    const files = await server.files();
     const { college, home, courses } = (await visitor.get('/content')).body;
     assert.equal(courses.items.length, 3);
     assert.equal((await visitor.get(imagePath(college.logo))).status, 200);
@@ -402,7 +418,7 @@ describe('website content', () => {
     await save('home', await open('home'), { heroTag: 'Changed' });
     await service.setUp();
     assert.equal((await visitor.get('/content')).body.home.heroTag, 'Changed', 'starting again keeps staff changes');
-    assert.deepEqual(await readdir(server.storageDir), files);
+    assert.deepEqual(await server.files(), files);
   });
 
   it('replaces a picture everywhere it is used, and keeps used pictures from cleanup', async () => {

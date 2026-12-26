@@ -6,17 +6,10 @@ import { DataSource } from 'typeorm';
 import { invalid, isStillReferenced, notFound } from '../common/errors.js';
 import { Document, Notice } from '../entities.js';
 import { MediaStorage } from '../media/storage.js';
+import { DOCUMENT_FILES } from './document-files.js';
 
 const PREVIEW_SIZE = 1600;
 const BAD_PDF = 'Choose a valid PDF. It may be damaged or protected with a password.';
-
-/** Every stored file is named after the document, so the record needs no paths. */
-export const DOCUMENT_FILES = {
-  file: { key: (id: string) => `${id}.pdf`, type: 'application/pdf' },
-  preview: { key: (id: string) => `${id}-page.webp`, type: 'image/webp' },
-  thumbnail: { key: (id: string) => `${id}-page-thumb.webp`, type: 'image/webp' },
-} as const;
-export type DocumentVariant = keyof typeof DOCUMENT_FILES;
 
 export const documentView = (document: Document) => ({
   id: document.id,

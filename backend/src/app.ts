@@ -23,7 +23,7 @@ import { AdminInquiriesController, InquiriesController } from './inquiries/inqui
 import { InquiriesService } from './inquiries/inquiries.service.js';
 import { AdminMediaController, MediaController } from './media/media.controller.js';
 import { MediaService } from './media/media.service.js';
-import { LocalStorage, MediaStorage } from './media/storage.js';
+import { DatabaseStorage, MediaStorage } from './media/storage.js';
 import { AdminNoticesController, NoticesController } from './notices/notices.controller.js';
 import { NoticesService } from './notices/notices.service.js';
 
@@ -47,7 +47,7 @@ class HealthController {
   ],
   providers: [
     RateLimiter, AuthService, MediaService, DocumentsService, NoticesService, GalleryService, InquiriesService, ContentService,
-    { provide: MediaStorage, useClass: LocalStorage },
+    { provide: MediaStorage, useClass: DatabaseStorage },
   ],
 })
 class AppModule {}

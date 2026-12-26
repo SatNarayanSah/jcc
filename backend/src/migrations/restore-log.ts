@@ -1,12 +1,13 @@
 import type { DataSource } from 'typeorm';
 
-/** What each migration leaves behind, as `table.column`. Only migrations that may predate a lost log are listed. */
+/** What each migration leaves behind, as `table.column`. List every migration here. */
 const LEAVES: [timestamp: number, name: string, columns: string[]][] = [
   [1766500000000, 'InitialSchema1766500000000', [
     'admins.password_hash', 'sessions.token_hash', 'media.storage_key', 'notices.slug', 'gallery_photos.media_id', 'inquiries.submission_id',
   ]],
   [1766600000000, 'NoticeDocuments1766600000000', ['documents.pages', 'notices.document_id']],
   [1766700000000, 'SiteContent1766700000000', ['site_content.data', 'site_content_images.media_id']],
+  [1766800000000, 'StoredFiles1766800000000', ['stored_files.data']],
 ];
 
 /**

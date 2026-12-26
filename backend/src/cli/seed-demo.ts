@@ -6,7 +6,7 @@ import { DocumentsService } from '../documents/documents.service.js';
 import { GalleryPhoto, Notice } from '../entities.js';
 import { GalleryService } from '../gallery/gallery.service.js';
 import { MediaService } from '../media/media.service.js';
-import { LocalStorage } from '../media/storage.js';
+import { DatabaseStorage } from '../media/storage.js';
 import { NoticesService } from '../notices/notices.service.js';
 import { samplePdf } from './sample-pdf.js';
 
@@ -26,7 +26,7 @@ try {
   if (await db.getRepository(Notice).count() || await db.getRepository(GalleryPhoto).count()) {
     throw new Error('This database already has notices or photos, so no demo content was added.');
   }
-  const storage = new LocalStorage();
+  const storage = new DatabaseStorage(db);
   const documents = new DocumentsService(db, storage);
   const media = new MediaService(db, storage, documents);
   const notices = new NoticesService(db, media, documents);

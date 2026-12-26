@@ -8,7 +8,8 @@ import { AuthService } from '../auth/auth.service.js';
 import { ApiError, invalid, notFound } from '../common/errors.js';
 import { MAX_UPLOAD_BYTES } from '../media/media.service.js';
 import { MediaStorage } from '../media/storage.js';
-import { DOCUMENT_FILES, DocumentsService, type DocumentVariant, documentView } from './documents.service.js';
+import { DOCUMENT_FILES, type DocumentVariant } from './document-files.js';
+import { DocumentsService, documentView } from './documents.service.js';
 
 @Controller('admin/documents')
 @UseGuards(AdminGuard)

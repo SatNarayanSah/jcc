@@ -1,11 +1,8 @@
 // Starts the built backend on a freshly reset jcc_e2e database. Run from backend/ by Playwright.
-import { mkdtempSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 
 Object.assign(process.env, {
   NODE_ENV: 'test', DATABASE_NAME: 'jcc_e2e', API_PORT: '4100', ALLOWED_ORIGINS: 'http://localhost:3100',
-  STORAGE_DIR: mkdtempSync(join(tmpdir(), 'jcc-e2e-')), INQUIRY_LIMIT: '1000', LOGIN_LIMIT: '100',
+  INQUIRY_LIMIT: '1000', LOGIN_LIMIT: '100',
 });
 const load = (path) => import(new URL(`../../backend/dist/src/${path}`, import.meta.url));
 
