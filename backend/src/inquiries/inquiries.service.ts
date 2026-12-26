@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { contains, paginate } from '../common/dto.js';
-import { isDbError, notFound } from '../common/errors.js';
+import { isDuplicate, notFound } from '../common/errors.js';
 import { Inquiry } from '../entities.js';
 import { type CreateInquiryDto, type InquirySearchDto, inquirySummary, type UpdateInquiryDto } from './inquiries.dto.js';
 
@@ -32,7 +32,7 @@ export class InquiriesService {
       }));
     } catch (error) {
       // Two copies of one submission raced. The unique key kept a single record, which is the goal.
-      if (!isDbError(error, 'ER_DUP_ENTRY')) throw error;
+      if (!isDuplicate(error)) throw error;
     }
   }
 
@@ -46,8 +46,8 @@ export class InquiriesService {
       // Compare digits only, so 9800000001 also finds "980-000-0001".
       builder.andWhere(
         phoneLike
-          ? "(i.fullName LIKE :q OR REGEXP_REPLACE(i.phone, '[^0-9]', '') LIKE :digits)"
-          : '(i.fullName LIKE :q OR i.phone LIKE :q)',
+          ? "(i.fullName ILIKE :q OR REGEXP_REPLACE(i.phone, '[^0-9]', '', 'g') LIKE :digits)"
+          : '(i.fullName ILIKE :q OR i.phone LIKE :q)',
         { q: contains(query.q), digits: `%${digits}%` },
       );
     }

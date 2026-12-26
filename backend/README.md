@@ -1,6 +1,6 @@
 # JCC backend
 
-NestJS API for notices, photos and admission inquiries. Needs **Node.js 24** and **MySQL 8.0.13 or newer**.
+NestJS API for notices, photos and admission inquiries. Needs **Node.js 24** and **PostgreSQL** (tested on 18, hosted on Neon).
 
 ## First-time setup
 
@@ -9,10 +9,8 @@ cd backend
 npm ci
 ```
 
-1. Copy `.env.example` to `.env` if there is no `.env` yet, and set `DB_PASSWORD`.
-2. Put the same password in `local-databases.sql` in place of `CHANGE_ME` (do not commit it), then run the file as a MySQL administrator. On Windows, in Command Prompt:
-   `"C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p < local-databases.sql`
-   It creates `jcc` (development), `jcc_test` (integration tests), `jcc_e2e` (browser tests) and one account limited to them.
+1. Copy `.env.example` to `.env` if there is no `.env` yet.
+2. Set `DATABASE_URL` to your PostgreSQL address. On [Neon](https://neon.com), use the pooled address there and the direct one (without `-pooler`) in `DATABASE_URL_UNPOOLED`.
 3. Create the tables and the first staff account:
 
 ```sh
@@ -40,6 +38,9 @@ The API is then at http://127.0.0.1:4000/api/v1. `GET /health` confirms the data
 
 See `.env.example`. Values already set in the environment win over the file.
 
+- Whatever `DATABASE_URL` points at is what `npm run dev` changes. Use a separate database or Neon branch for development once the site is live.
+- Never point two databases at one `STORAGE_DIR`. The API deletes files its own database does not know after 24 hours.
+- Tests use the same server as `DATABASE_URL` but switch to the databases in `local-databases.sql`, which must exist. Prefer a local PostgreSQL: set both `DATABASE_URL` and `DATABASE_URL_UNPOOLED` in the terminal before running them.
 - A database on another machine is always contacted over TLS with a verified certificate.
 - `ALLOWED_ORIGINS` must list the exact public address of the site, otherwise forms are refused.
 - `TRUST_PROXY_HOPS` is the number of proxies that add `X-Forwarded-For`. If it is wrong, all visitors share one rate limit, or can dodge it.
@@ -114,10 +115,10 @@ Inquiry limits: name 2 to 100 characters, phone 7 to 15 digits with `+ ( ) - .` 
 Back up the database and the uploads together, and keep copies on another machine:
 
 ```sh
-mysqldump --single-transaction -u jcc -p jcc > jcc-backup.sql
+pg_dump "$DATABASE_URL_UNPOOLED" > jcc-backup.sql
 ```
 
-Also copy the whole `STORAGE_DIR` folder (`backend/storage/` by default). To restore, load the SQL into an empty `jcc` database and put the folder back. Inquiry backups contain personal data, so restrict who can open them.
+Also copy the whole `STORAGE_DIR` folder (`backend/storage/` by default). To restore, load the SQL into an empty database with `psql` and put the folder back. Inquiry backups contain personal data, so restrict who can open them.
 
 ## Old inquiries
 
@@ -125,4 +126,4 @@ Staff delete an inquiry from its page in the admin area. **The college must deci
 
 ## Production notes
 
-Run `npm ci`, `npm run build`, `npm run migrate`, then keep `npm start` running with a process manager. Keep the API and MySQL on a private address and send `/api/v1` to the API through the website or the web server. Store uploads on a persistent disk outside any public web folder.
+Run `npm ci`, `npm run build`, `npm run migrate`, then keep `npm start` running with a process manager. Keep the API on a private address and send `/api/v1` to the API through the website or the web server. Store uploads on a persistent disk outside any public web folder.

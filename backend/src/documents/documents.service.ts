@@ -3,7 +3,7 @@ import { PDFiumLibrary } from '@hyzyla/pdfium';
 import { Injectable, Logger } from '@nestjs/common';
 import sharp from 'sharp';
 import { DataSource } from 'typeorm';
-import { invalid, isDbError, notFound } from '../common/errors.js';
+import { invalid, isStillReferenced, notFound } from '../common/errors.js';
 import { Document, Notice } from '../entities.js';
 import { MediaStorage } from '../media/storage.js';
 
@@ -117,7 +117,7 @@ export class DocumentsService {
       const { affected } = await this.repo.delete({ id });
       if (!affected) return false;
     } catch (error) {
-      if (isDbError(error, 'ER_ROW_IS_REFERENCED_2')) return false;
+      if (isStillReferenced(error)) return false;
       throw error;
     }
     await this.removeFiles(id);

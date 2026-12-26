@@ -26,12 +26,12 @@ export class GalleryService {
   }
 
   listPublic(query: PageQuery) {
-    return paginate(this.listing().where('p.visible = 1'), query, publicPhoto);
+    return paginate(this.listing().where('p.visible = true'), query, publicPhoto);
   }
 
   listAdmin(query: PageQuery & { visible?: 'true' | 'false' }) {
     const builder = this.listing();
-    if (query.visible) builder.where('p.visible = :visible', { visible: query.visible === 'true' ? 1 : 0 });
+    if (query.visible) builder.where('p.visible = :visible', { visible: query.visible === 'true' });
     return paginate(builder, query, adminPhoto);
   }
 

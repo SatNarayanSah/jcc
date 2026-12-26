@@ -19,15 +19,29 @@ function int(name: string, fallback: number): number {
   return value;
 }
 
+/** DATABASE_NAME, when set, replaces the database in the address. Tests use it to stay out of real data. */
+function database(variable: string, address = text(variable)) {
+  let url: URL;
+  try {
+    url = new URL(address);
+  } catch {
+    throw new Error(`${variable} must look like postgresql://user:password@host/database.`); // Never quote it: it holds the password.
+  }
+  return {
+    host: url.hostname.replace(/^\[|\]$/g, ''),
+    port: Number(url.port || 5432),
+    name: process.env.DATABASE_NAME || decodeURIComponent(url.pathname.slice(1)),
+    user: decodeURIComponent(url.username),
+    password: decodeURIComponent(url.password),
+  };
+}
+export type DatabaseConfig = ReturnType<typeof database>;
+
 export const config = {
   production: process.env.NODE_ENV === 'production',
-  db: {
-    host: text('DB_HOST', '127.0.0.1'),
-    port: int('DB_PORT', 3306),
-    name: text('DB_NAME'),
-    user: text('DB_USER'),
-    password: text('DB_PASSWORD'),
-  },
+  db: database('DATABASE_URL'),
+  /** Migrations need a connection that does not go through Neon's pooler. */
+  directDb: database('DATABASE_URL_UNPOOLED', process.env.DATABASE_URL_UNPOOLED || text('DATABASE_URL').replace('-pooler.', '.')),
   host: text('API_HOST', '127.0.0.1'),
   port: int('API_PORT', 4000),
   allowedOrigins: text('ALLOWED_ORIGINS', 'http://localhost:3000')
@@ -41,6 +55,11 @@ export const config = {
   loginLimit: int('LOGIN_LIMIT', 10),
   loginWindowMs: int('LOGIN_WINDOW_MINUTES', 15) * 60_000,
 };
+
+// Changing only one of the two addresses would send migrations to the wrong database.
+if (config.directDb.host !== config.db.host.replace('-pooler.', '.') || config.directDb.name !== config.db.name) {
+  throw new Error('DATABASE_URL and DATABASE_URL_UNPOOLED must point at the same database. Change both, or leave the second one empty.');
+}
 
 /** Destructive resets are only ever allowed in databases that are clearly for tests. */
 export function assertTestDatabase(): void {

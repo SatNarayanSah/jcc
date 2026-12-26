@@ -107,7 +107,7 @@ describe('authentication', () => {
 
     await client.login();
     assert.equal((await client.get('/auth/me')).status, 200);
-    await server.db.query('UPDATE sessions SET expires_at = ? ORDER BY id DESC LIMIT 1', [new Date(Date.now() - 1000)]);
+    await server.db.query('UPDATE sessions SET expires_at = $1 WHERE id = (SELECT MAX(id) FROM sessions)', [new Date(Date.now() - 1000)]);
     assert.equal((await client.get('/auth/me')).status, 401);
   });
 });
@@ -146,6 +146,7 @@ describe('notices', () => {
     assert.equal(body.items[0].publishedAt, '2026-01-01T03:15:00.000Z', 'stored in UTC');
     assert.deepEqual([body.page, body.pageSize, body.total], [1, 12, 3]);
     assert.equal((await visitor.get('/notices?category=exam')).body.total, 1);
+    assert.equal((await visitor.get('/notices?q=NEWEST')).body.total, 1, 'search ignores case');
     assert.equal((await visitor.get('/notices?q=100%25')).body.total, 1, 'wildcards are literal');
     assert.equal((await visitor.get('/notices?pageSize=1&page=2')).body.items[0].title, 'Newest 100% sure');
   });
@@ -170,6 +171,7 @@ describe('notices', () => {
     assert.ok((await admin.post('/admin/notices', notice({ publishedAt: '2999-01-01T00:00:00Z' }))).body.fieldErrors.publishedAt);
     assert.equal((await visitor.get('/notices?pageSize=51')).status, 400);
     assert.equal((await visitor.get('/notices?sort=x')).status, 400);
+    assert.equal((await visitor.get('/notices?q=a%00b')).status, 400, 'NUL cannot be stored or searched');
     assert.equal((await visitor.get('/notices?q=a&q=b')).status, 400);
     const broken = await fetch(`${server.base}/inquiries`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{oops' });
     assert.equal(broken.status, 400);

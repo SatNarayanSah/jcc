@@ -10,12 +10,12 @@ export type NoticeCategory = (typeof NOTICE_CATEGORIES)[number];
 export type NoticeStatus = (typeof NOTICE_STATUSES)[number];
 export type InquiryStatus = (typeof INQUIRY_STATUSES)[number];
 
-/** Timestamps come from the application so they are UTC whatever the MySQL server time zone is. */
+/** Timestamps come from the application so they are UTC whatever the database server time zone is. */
 abstract class Timestamped {
-  @Column({ name: 'created_at', type: 'datetime', precision: 3 })
+  @Column({ name: 'created_at', type: 'timestamptz', precision: 3 })
   createdAt: Date;
 
-  @Column({ name: 'updated_at', type: 'datetime', precision: 3 })
+  @Column({ name: 'updated_at', type: 'timestamptz', precision: 3 })
   updatedAt: Date;
 
   @BeforeInsert()
@@ -32,7 +32,7 @@ abstract class Timestamped {
 
 @Entity('admins')
 export class Admin extends Timestamped {
-  @PrimaryGeneratedColumn({ type: 'bigint', unsigned: true })
+  @PrimaryGeneratedColumn({ type: 'bigint' })
   id: string;
 
   @Index('uq_admins_email', { unique: true })
@@ -48,11 +48,11 @@ export class Admin extends Timestamped {
 
 @Entity('sessions')
 export class Session extends Timestamped {
-  @PrimaryGeneratedColumn({ type: 'bigint', unsigned: true })
+  @PrimaryGeneratedColumn({ type: 'bigint' })
   id: string;
 
   @Index('ix_sessions_admin')
-  @Column({ name: 'admin_id', type: 'bigint', unsigned: true })
+  @Column({ name: 'admin_id', type: 'bigint' })
   adminId: string;
 
   @ManyToOne(() => Admin, { onDelete: 'CASCADE' })
@@ -64,10 +64,10 @@ export class Session extends Timestamped {
   tokenHash: string;
 
   @Index('ix_sessions_expires')
-  @Column({ name: 'expires_at', type: 'datetime', precision: 3 })
+  @Column({ name: 'expires_at', type: 'timestamptz', precision: 3 })
   expiresAt: Date;
 
-  @Column({ name: 'revoked_at', type: 'datetime', precision: 3, nullable: true })
+  @Column({ name: 'revoked_at', type: 'timestamptz', precision: 3, nullable: true })
   revokedAt: Date | null;
 }
 
@@ -87,13 +87,13 @@ export class Media extends Timestamped {
   @Column({ name: 'mime_type', type: 'varchar', length: 50 })
   mimeType: string;
 
-  @Column({ type: 'int', unsigned: true })
+  @Column({ type: 'int' })
   size: number;
 
-  @Column({ type: 'int', unsigned: true })
+  @Column({ type: 'int' })
   width: number;
 
-  @Column({ type: 'int', unsigned: true })
+  @Column({ type: 'int' })
   height: number;
 
   @Column({ name: 'alt_text', type: 'varchar', length: 300 })
@@ -109,23 +109,23 @@ export class Document extends Timestamped {
   @Column({ type: 'varchar', length: 255 })
   name: string;
 
-  @Column({ type: 'int', unsigned: true })
+  @Column({ type: 'int' })
   size: number;
 
-  @Column({ type: 'int', unsigned: true })
+  @Column({ type: 'int' })
   pages: number;
 
-  @Column({ type: 'int', unsigned: true })
+  @Column({ type: 'int' })
   width: number;
 
-  @Column({ type: 'int', unsigned: true })
+  @Column({ type: 'int' })
   height: number;
 }
 
 @Entity('notices')
 @Index('ix_notices_listing', ['status', 'pinned', 'publishedAt', 'id'])
 export class Notice extends Timestamped {
-  @PrimaryGeneratedColumn({ type: 'bigint', unsigned: true })
+  @PrimaryGeneratedColumn({ type: 'bigint' })
   id: string;
 
   @Column({ type: 'varchar', length: 200 })
@@ -138,7 +138,7 @@ export class Notice extends Timestamped {
   @Column({ type: 'varchar', length: 400 })
   summary: string;
 
-  @Column({ type: 'mediumtext' })
+  @Column({ type: 'text' })
   body: string;
 
   @Column({ type: 'enum', enum: NOTICE_CATEGORIES })
@@ -150,7 +150,7 @@ export class Notice extends Timestamped {
   @Column({ type: 'boolean', default: false })
   pinned: boolean;
 
-  @Column({ name: 'published_at', type: 'datetime', precision: 3, nullable: true })
+  @Column({ name: 'published_at', type: 'timestamptz', precision: 3, nullable: true })
   publishedAt: Date | null;
 
   @Index('ix_notices_image')
@@ -173,7 +173,7 @@ export class Notice extends Timestamped {
 @Entity('gallery_photos')
 @Index('ix_gallery_listing', ['visible', 'sortOrder', 'id'])
 export class GalleryPhoto extends Timestamped {
-  @PrimaryGeneratedColumn({ type: 'bigint', unsigned: true })
+  @PrimaryGeneratedColumn({ type: 'bigint' })
   id: string;
 
   @Index('uq_gallery_media', { unique: true })
@@ -199,7 +199,7 @@ export class GalleryPhoto extends Timestamped {
 @Index('ix_inquiries_listing', ['status', 'createdAt', 'id'])
 @Index('ix_inquiries_created', ['createdAt', 'id'])
 export class Inquiry extends Timestamped {
-  @PrimaryGeneratedColumn({ type: 'bigint', unsigned: true })
+  @PrimaryGeneratedColumn({ type: 'bigint' })
   id: string;
 
   @Index('uq_inquiries_submission', { unique: true })
@@ -221,7 +221,7 @@ export class Inquiry extends Timestamped {
   @Column({ type: 'varchar', length: 1000, nullable: true })
   message: string | null;
 
-  @Column({ name: 'consent_at', type: 'datetime', precision: 3 })
+  @Column({ name: 'consent_at', type: 'timestamptz', precision: 3 })
   consentAt: Date;
 
   @Column({ type: 'enum', enum: INQUIRY_STATUSES, default: 'new' })

@@ -1,93 +1,103 @@
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 
-const TABLE = 'ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci';
-const STAMPS = 'created_at DATETIME(3) NOT NULL, updated_at DATETIME(3) NOT NULL';
+const STAMPS = 'created_at TIMESTAMPTZ(3) NOT NULL, updated_at TIMESTAMPTZ(3) NOT NULL';
 
 export class InitialSchema1766500000000 implements MigrationInterface {
   name = 'InitialSchema1766500000000';
 
   async up(q: QueryRunner): Promise<void> {
     await q.query(`CREATE TABLE admins (
-      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+      id BIGSERIAL PRIMARY KEY,
       email VARCHAR(254) NOT NULL,
       password_hash VARCHAR(255) NOT NULL,
-      active TINYINT(1) NOT NULL DEFAULT 1,
-      ${STAMPS},
-      UNIQUE KEY uq_admins_email (email)
-    ) ${TABLE}`);
+      active BOOLEAN NOT NULL DEFAULT true,
+      ${STAMPS}
+    )`);
+    await q.query('CREATE UNIQUE INDEX uq_admins_email ON admins (email)');
+
     await q.query(`CREATE TABLE sessions (
-      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-      admin_id BIGINT UNSIGNED NOT NULL,
+      id BIGSERIAL PRIMARY KEY,
+      admin_id BIGINT NOT NULL,
       token_hash CHAR(64) NOT NULL,
-      expires_at DATETIME(3) NOT NULL,
-      revoked_at DATETIME(3) NULL,
+      expires_at TIMESTAMPTZ(3) NOT NULL,
+      revoked_at TIMESTAMPTZ(3) NULL,
       ${STAMPS},
-      UNIQUE KEY uq_sessions_token (token_hash),
-      KEY ix_sessions_admin (admin_id),
-      KEY ix_sessions_expires (expires_at),
       CONSTRAINT fk_sessions_admin FOREIGN KEY (admin_id) REFERENCES admins (id) ON DELETE CASCADE
-    ) ${TABLE}`);
+    )`);
+    await q.query('CREATE UNIQUE INDEX uq_sessions_token ON sessions (token_hash)');
+    await q.query('CREATE INDEX ix_sessions_admin ON sessions (admin_id)');
+    await q.query('CREATE INDEX ix_sessions_expires ON sessions (expires_at)');
+
     await q.query(`CREATE TABLE media (
-      id CHAR(36) NOT NULL PRIMARY KEY,
+      id CHAR(36) PRIMARY KEY,
       storage_key VARCHAR(100) NOT NULL,
       thumbnail_key VARCHAR(100) NOT NULL,
       mime_type VARCHAR(50) NOT NULL,
-      size INT UNSIGNED NOT NULL,
-      width INT UNSIGNED NOT NULL,
-      height INT UNSIGNED NOT NULL,
+      size INTEGER NOT NULL,
+      width INTEGER NOT NULL,
+      height INTEGER NOT NULL,
       alt_text VARCHAR(300) NOT NULL,
-      ${STAMPS},
-      UNIQUE KEY uq_media_storage_key (storage_key)
-    ) ${TABLE}`);
+      ${STAMPS}
+    )`);
+    await q.query('CREATE UNIQUE INDEX uq_media_storage_key ON media (storage_key)');
+
+    await q.query("CREATE TYPE notices_category_enum AS ENUM ('general', 'admission', 'exam', 'event')");
+    await q.query("CREATE TYPE notices_status_enum AS ENUM ('draft', 'published', 'archived')");
     await q.query(`CREATE TABLE notices (
-      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+      id BIGSERIAL PRIMARY KEY,
       title VARCHAR(200) NOT NULL,
       slug VARCHAR(120) NOT NULL,
       summary VARCHAR(400) NOT NULL,
-      body MEDIUMTEXT NOT NULL,
-      category ENUM('general','admission','exam','event') NOT NULL,
-      status ENUM('draft','published','archived') NOT NULL DEFAULT 'draft',
-      pinned TINYINT(1) NOT NULL DEFAULT 0,
-      published_at DATETIME(3) NULL,
+      body TEXT NOT NULL,
+      category notices_category_enum NOT NULL,
+      status notices_status_enum NOT NULL DEFAULT 'draft',
+      pinned BOOLEAN NOT NULL DEFAULT false,
+      published_at TIMESTAMPTZ(3) NULL,
       image_id CHAR(36) NULL,
       ${STAMPS},
-      UNIQUE KEY uq_notices_slug (slug),
-      KEY ix_notices_listing (status, pinned, published_at, id),
-      KEY ix_notices_image (image_id),
       CONSTRAINT fk_notices_image FOREIGN KEY (image_id) REFERENCES media (id) ON DELETE RESTRICT
-    ) ${TABLE}`);
+    )`);
+    await q.query('CREATE UNIQUE INDEX uq_notices_slug ON notices (slug)');
+    await q.query('CREATE INDEX ix_notices_listing ON notices (status, pinned, published_at, id)');
+    await q.query('CREATE INDEX ix_notices_image ON notices (image_id)');
+
     await q.query(`CREATE TABLE gallery_photos (
-      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+      id BIGSERIAL PRIMARY KEY,
       media_id CHAR(36) NOT NULL,
       caption VARCHAR(300) NOT NULL DEFAULT '',
-      sort_order INT NOT NULL,
-      visible TINYINT(1) NOT NULL DEFAULT 1,
+      sort_order INTEGER NOT NULL,
+      visible BOOLEAN NOT NULL DEFAULT true,
       ${STAMPS},
-      UNIQUE KEY uq_gallery_media (media_id),
-      KEY ix_gallery_listing (visible, sort_order, id),
       CONSTRAINT fk_gallery_media FOREIGN KEY (media_id) REFERENCES media (id) ON DELETE RESTRICT
-    ) ${TABLE}`);
+    )`);
+    await q.query('CREATE UNIQUE INDEX uq_gallery_media ON gallery_photos (media_id)');
+    await q.query('CREATE INDEX ix_gallery_listing ON gallery_photos (visible, sort_order, id)');
+
+    await q.query("CREATE TYPE inquiries_status_enum AS ENUM ('new', 'contacted', 'closed')");
     await q.query(`CREATE TABLE inquiries (
-      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+      id BIGSERIAL PRIMARY KEY,
       submission_id CHAR(36) NOT NULL,
       full_name VARCHAR(100) NOT NULL,
       phone VARCHAR(40) NOT NULL,
       email VARCHAR(254) NULL,
       program_interest VARCHAR(120) NULL,
       message VARCHAR(1000) NULL,
-      consent_at DATETIME(3) NOT NULL,
-      status ENUM('new','contacted','closed') NOT NULL DEFAULT 'new',
+      consent_at TIMESTAMPTZ(3) NOT NULL,
+      status inquiries_status_enum NOT NULL DEFAULT 'new',
       private_notes VARCHAR(5000) NOT NULL DEFAULT '',
-      ${STAMPS},
-      UNIQUE KEY uq_inquiries_submission (submission_id),
-      KEY ix_inquiries_listing (status, created_at, id),
-      KEY ix_inquiries_created (created_at, id)
-    ) ${TABLE}`);
+      ${STAMPS}
+    )`);
+    await q.query('CREATE UNIQUE INDEX uq_inquiries_submission ON inquiries (submission_id)');
+    await q.query('CREATE INDEX ix_inquiries_listing ON inquiries (status, created_at, id)');
+    await q.query('CREATE INDEX ix_inquiries_created ON inquiries (created_at, id)');
   }
 
   async down(q: QueryRunner): Promise<void> {
     for (const table of ['inquiries', 'gallery_photos', 'notices', 'media', 'sessions', 'admins']) {
       await q.query(`DROP TABLE ${table}`);
+    }
+    for (const type of ['inquiries_status_enum', 'notices_status_enum', 'notices_category_enum']) {
+      await q.query(`DROP TYPE ${type}`);
     }
   }
 }

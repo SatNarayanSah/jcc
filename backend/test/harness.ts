@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 // Set before the application reads its configuration.
-process.env.DB_NAME = process.env.TEST_DB_NAME ?? 'jcc_test';
+process.env.DATABASE_NAME = process.env.TEST_DB_NAME ?? 'jcc_test';
 process.env.STORAGE_DIR = mkdtempSync(join(tmpdir(), 'jcc-test-'));
 process.env.ALLOWED_ORIGINS = 'http://localhost:3000';
 process.env.INQUIRY_LIMIT = '6';
@@ -26,7 +26,8 @@ export async function start() {
   await setup.dropDatabase();
   await setup.runMigrations({ transaction: 'each' });
   for (let left = setup.migrations.length; left > 0; left -= 1) await setup.undoLastMigration({ transaction: 'each' });
-  const tablesAfterRevert = (await setup.query('SHOW TABLES')).map((row: object) => Object.values(row)[0]);
+  const tablesAfterRevert = (await setup.query('SELECT tablename FROM pg_tables WHERE schemaname = current_schema()'))
+    .map((row: { tablename: string }) => row.tablename);
   await setup.runMigrations({ transaction: 'each' });
   await setup.destroy();
 

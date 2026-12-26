@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { DataSource, type SelectQueryBuilder } from 'typeorm';
 import { contains, paginate } from '../common/dto.js';
-import { invalid, isDbError, notFound } from '../common/errors.js';
+import { invalid, isDuplicate, notFound } from '../common/errors.js';
 import { DocumentsService } from '../documents/documents.service.js';
 import { Media, Notice } from '../entities.js';
 import { MediaService } from '../media/media.service.js';
@@ -29,7 +29,7 @@ export class NoticesService {
   private filtered(query: PublicNoticeQuery): SelectQueryBuilder<Notice> {
     const builder = this.repo.createQueryBuilder('n').leftJoinAndSelect('n.image', 'image').leftJoinAndSelect('n.document', 'document').where('1 = 1');
     if (query.category) builder.andWhere('n.category = :category', { category: query.category });
-    if (query.q) builder.andWhere('(n.title LIKE :q OR n.summary LIKE :q)', { q: contains(query.q) });
+    if (query.q) builder.andWhere('(n.title ILIKE :q OR n.summary ILIKE :q)', { q: contains(query.q) });
     return builder;
   }
 
@@ -71,7 +71,7 @@ export class NoticesService {
         await this.repo.save(notice);
         return await this.find(notice.id);
       } catch (error) {
-        if (!isDbError(error, 'ER_DUP_ENTRY') || attempt >= 5) throw error;
+        if (!isDuplicate(error) || attempt >= 5) throw error;
       }
     }
   }

@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { Injectable, Logger, type OnApplicationShutdown } from '@nestjs/common';
 import sharp, { type OutputInfo } from 'sharp';
 import { DataSource, In, LessThan } from 'typeorm';
-import { invalid, isDbError, notFound } from '../common/errors.js';
+import { invalid, isStillReferenced, notFound } from '../common/errors.js';
 import { DocumentsService } from '../documents/documents.service.js';
 import { Document, GalleryPhoto, Media, Notice, Session } from '../entities.js';
 import { MediaStorage } from './storage.js';
@@ -91,7 +91,7 @@ export class MediaService implements OnApplicationShutdown {
     try {
       await this.db.getRepository(Media).delete({ id });
     } catch (error) {
-      if (isDbError(error, 'ER_ROW_IS_REFERENCED_2')) return false;
+      if (isStillReferenced(error)) return false;
       throw error;
     }
     await this.removeFiles(media);

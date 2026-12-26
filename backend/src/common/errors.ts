@@ -33,8 +33,14 @@ export function fromValidation(errors: ValidationError[]): ApiError {
   return invalid(fields);
 }
 
-export const isDbError = (error: unknown, code: string) =>
-  error instanceof QueryFailedError && (error.driverError as { code?: string }).code === code;
+const dbErrorCode = (error: unknown) =>
+  error instanceof QueryFailedError ? (error.driverError as { code?: string }).code : undefined;
+
+export const isDuplicate = (error: unknown) => dbErrorCode(error) === '23505';
+/** Deleting a row something still points at. PostgreSQL 18 reports 23001, earlier versions 23503. */
+export const isStillReferenced = (error: unknown) => ['23001', '23503'].includes(dbErrorCode(error) ?? '');
+/** PostgreSQL text cannot hold a NUL character, which only a hand-made request would contain. */
+const isUnstorableText = (error: unknown) => dbErrorCode(error) === '22021';
 
 const GENERIC: Record<number, [string, string]> = {
   400: ['bad_request', 'The request could not be understood.'],
@@ -62,13 +68,14 @@ export class ErrorFilter implements ExceptionFilter {
     }
 
     // Framework and body-parser errors carry a 4xx status; their text is replaced with a safe message.
-    const raw = error instanceof HttpException ? error.getStatus() : Number((error as { status?: number })?.status);
+    const raw = isUnstorableText(error) ? 400
+      : error instanceof HttpException ? error.getStatus() : Number((error as { status?: number })?.status);
     const status = raw >= 400 && raw < 500 ? raw : 500;
     if (status === 500) {
       // Query errors can quote submitted values, so only their code is logged.
       this.logger.error(
         error instanceof QueryFailedError
-          ? `Database error ${(error.driverError as { code?: string }).code}`
+          ? `Database error ${dbErrorCode(error)}`
           : ((error as Error)?.stack ?? 'Unknown error'),
       );
     }
