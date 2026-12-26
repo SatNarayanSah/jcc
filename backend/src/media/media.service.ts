@@ -4,7 +4,7 @@ import sharp, { type OutputInfo } from 'sharp';
 import { DataSource, In, LessThan } from 'typeorm';
 import { invalid, isStillReferenced, notFound } from '../common/errors.js';
 import { DocumentsService } from '../documents/documents.service.js';
-import { Document, GalleryPhoto, Media, Notice, Session } from '../entities.js';
+import { Document, GalleryPhoto, Media, Notice, Session, SiteContentImage } from '../entities.js';
 import { MediaStorage } from './storage.js';
 
 export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
@@ -74,12 +74,13 @@ export class MediaService implements OnApplicationShutdown {
     return media;
   }
 
-  /** Public only while a visible photo or a published notice uses the image. */
+  /** Public only while a visible photo, a published notice or the website itself uses the image. */
   async findServable(id: string, isAdmin: () => Promise<boolean>): Promise<Media> {
     const media = await this.db.getRepository(Media).findOneBy({ id });
     if (!media) throw notFound('This image');
     const isPublic = await this.db.getRepository(GalleryPhoto).existsBy({ mediaId: id, visible: true })
-      || await this.db.getRepository(Notice).existsBy({ imageId: id, status: 'published' });
+      || await this.db.getRepository(Notice).existsBy({ imageId: id, status: 'published' })
+      || await this.db.getRepository(SiteContentImage).existsBy({ mediaId: id });
     if (!isPublic && !(await isAdmin())) throw notFound('This image');
     return media;
   }
@@ -110,6 +111,7 @@ export class MediaService implements OnApplicationShutdown {
       .where('m.createdAt < :olderThan', { olderThan })
       .andWhere('NOT EXISTS (SELECT 1 FROM notices n WHERE n.image_id = m.id)')
       .andWhere('NOT EXISTS (SELECT 1 FROM gallery_photos g WHERE g.media_id = m.id)')
+      .andWhere('NOT EXISTS (SELECT 1 FROM site_content_images c WHERE c.media_id = m.id)')
       .getMany();
     let images = 0;
     for (const { id } of candidates) if (await this.removeIfUnused(id)) images += 1;

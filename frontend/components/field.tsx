@@ -18,7 +18,7 @@ export function Field({ name, label, hint, error, optional = false, prefix = '',
       <div className="mt-1">
         {children({ id, name, 'aria-invalid': error ? true : undefined, 'aria-describedby': described || undefined })}
       </div>
-      {error && <p id={`${id}-error`} className="mt-1 font-medium text-danger">{error}</p>}
+      {error && <p id={`${id}-error`} className="mt-1 text-problem">{error}</p>}
     </div>
   );
 }
@@ -27,7 +27,7 @@ export function FormMessage({ children }: { children?: ReactNode }) {
   return (
     // Always present so its text is announced; out of the flow while empty so it leaves no gap.
     <div role="alert" className={children ? undefined : 'absolute'}>
-      {children && <p className="rounded-lg border border-danger bg-white p-3 font-medium text-danger">{children}</p>}
+      {children && <p className="rounded-lg border border-ember bg-white p-3 text-problem">{children}</p>}
     </div>
   );
 }

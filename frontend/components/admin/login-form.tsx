@@ -60,7 +60,7 @@ export function LoginForm({ notice }: { notice: string }) {
           </div>
         )}
       </Field>
-      <button type="submit" disabled={pending} className="btn btn-primary w-full text-lg">{pending ? 'Signing in…' : 'Sign in'}</button>
+      <button type="submit" disabled={pending} className="btn btn-primary w-full">{pending ? 'Signing in…' : 'Sign in'}</button>
     </form>
   );
 }

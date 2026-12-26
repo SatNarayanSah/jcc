@@ -12,6 +12,8 @@ import { ErrorFilter, fromValidation } from './common/errors.js';
 import { RateLimiter } from './common/rate-limit.js';
 import { config } from './config.js';
 import { DashboardController } from './dashboard/dashboard.controller.js';
+import { AdminContentController, ContentController } from './content/content.controller.js';
+import { ContentService } from './content/content.service.js';
 import { dataSourceOptions } from './data-source.js';
 import { AdminDocumentsController, DocumentsController } from './documents/documents.controller.js';
 import { DocumentsService } from './documents/documents.service.js';
@@ -41,10 +43,10 @@ class HealthController {
   controllers: [
     HealthController, AuthController, DashboardController, NoticesController, AdminNoticesController,
     MediaController, AdminMediaController, DocumentsController, AdminDocumentsController, GalleryController, AdminGalleryController,
-    InquiriesController, AdminInquiriesController,
+    InquiriesController, AdminInquiriesController, ContentController, AdminContentController,
   ],
   providers: [
-    RateLimiter, AuthService, MediaService, DocumentsService, NoticesService, GalleryService, InquiriesService,
+    RateLimiter, AuthService, MediaService, DocumentsService, NoticesService, GalleryService, InquiriesService, ContentService,
     { provide: MediaStorage, useClass: LocalStorage },
   ],
 })

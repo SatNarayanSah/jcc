@@ -39,6 +39,8 @@ const dbErrorCode = (error: unknown) =>
 export const isDuplicate = (error: unknown) => dbErrorCode(error) === '23505';
 /** Deleting a row something still points at. PostgreSQL 18 reports 23001, earlier versions 23503. */
 export const isStillReferenced = (error: unknown) => ['23001', '23503'].includes(dbErrorCode(error) ?? '');
+/** The code is newer than the database. */
+export const isMissingTable = (error: unknown) => dbErrorCode(error) === '42P01';
 /** PostgreSQL text cannot hold a NUL character, which only a hand-made request would contain. */
 const isUnstorableText = (error: unknown) => dbErrorCode(error) === '22021';
 

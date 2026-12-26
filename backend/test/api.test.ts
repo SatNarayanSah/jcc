@@ -44,6 +44,7 @@ describe('authentication', () => {
     ['PATCH', '/admin/gallery/1'], ['DELETE', '/admin/gallery/1'], ['PUT', '/admin/gallery/order'],
     ['GET', '/admin/inquiries'], ['POST', '/admin/inquiries/search'], ['GET', '/admin/inquiries/1'],
     ['PATCH', '/admin/inquiries/1'], ['DELETE', '/admin/inquiries/1'],
+    ['GET', '/admin/content'], ['GET', '/admin/content/home'], ['PUT', '/admin/content/home'],
   ];
 
   it('refuses every private route without a session', async () => {
@@ -365,5 +366,87 @@ describe('inquiries', () => {
     assert.equal(blocked.status, 429);
     assert.match(blocked.body.message, /try again in \d+ minutes/);
     assert.equal((await flood.post('/inquiries', first)).status, 201);
+  });
+});
+
+describe('website content', () => {
+  type Body = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+  const open = async (key: string): Promise<Body> => (await admin.get(`/admin/content/${key}`)).body;
+  const save = (key: string, page: Body, changes: Body = {}) =>
+    admin.put(`/admin/content/${key}`, { version: page.version, data: { ...page.data, ...changes } });
+  const imagePath = (image: Body) => image.url.replace('/api/v1', '');
+
+  it('shows the first words before anything is stored, then stores them once with their pictures', async () => {
+    const { ContentService } = await import('../src/content/content.service.js');
+    const first = (await visitor.get('/content')).body;
+    assert.equal(first.college.name, 'Janakpur Community College');
+    assert.equal(first.home.heroImage, null);
+
+    const service = server.app.get(ContentService);
+    await service.setUp();
+    const files = await readdir(server.storageDir);
+    const { college, home, courses, about, contact } = (await visitor.get('/content')).body;
+    assert.equal(courses.items.length, 3);
+    assert.equal(about.photoTall.id, contact.image.id, 'one picture, used twice, is stored once');
+    for (const image of [college.logo, home.heroImage, courses.items[0].image]) assert.equal((await visitor.get(imagePath(image))).status, 200);
+
+    await save('home', await open('home'), { heroTag: 'Changed' });
+    await service.setUp();
+    assert.equal((await visitor.get('/content')).body.home.heroTag, 'Changed', 'starting again keeps staff changes');
+    assert.deepEqual(await readdir(server.storageDir), files);
+  });
+
+  it('replaces a picture everywhere it is used, and keeps used pictures from cleanup', async () => {
+    const { MediaService } = await import('../src/media/media.service.js');
+    const old = (await open('home')).data.heroImage;
+    const { body: image } = await admin.upload(png);
+    assert.equal((await visitor.get(imagePath(image))).status, 404, 'private until it is saved');
+    const saved = await save('home', await open('home'), { heroImage: { id: image.id, altText: 'Students outside' } });
+    assert.equal(saved.status, 200);
+    assert.equal((await visitor.get('/content')).body.home.heroImage.altText, 'Students outside');
+    assert.equal((await visitor.get(imagePath(image))).status, 200);
+    assert.equal((await admin.get(imagePath(old))).status, 404, 'the replaced picture is gone');
+    assert.equal((await admin.delete(`/admin/media/${image.id}`)).status, 409, 'in use');
+    await server.app.get(MediaService).cleanUp(new Date(Date.now() + 1000));
+    assert.equal((await visitor.get(imagePath(image))).status, 200);
+
+    const about = await open('about');
+    await save('about', about, { photoTall: null });
+    assert.equal((await visitor.get(imagePath(about.data.photoTall))).status, 200, 'the contact page still uses it');
+    await save('home', await open('home'), { heroImage: null });
+    assert.equal((await admin.get(imagePath(image))).status, 404);
+  });
+
+  it('adds, renames and reorders courses without breaking their addresses', async () => {
+    const page = await open('courses');
+    const [it, agriculture, social] = page.data.items;
+    const added = { ...it, slug: '', name: 'Agriculture!', image: null };
+    const { body } = await save('courses', page, { items: [added, social, { ...agriculture, name: 'Farming' }] });
+    assert.deepEqual(body.data.items.map((course: Body) => [course.slug, course.name]),
+      [['agriculture-2', 'Agriculture!'], ['social-work', 'Bachelor of Social Work'], ['agriculture', 'Farming']]);
+    const pages = await open('pages');
+    assert.ok((await save('pages', pages, { items: pages.data.items.slice(1) })).body.fieldErrors.items, 'fixed pages stay');
+  });
+
+  it('names every problem and changes nothing', async () => {
+    const faq = await open('faq');
+    const [question] = faq.data.items;
+    const reply = await save('faq', faq, { title: ' ', extra: 1, items: [question, { ...question, question: 'x'.repeat(151), linkUrl: 'javascript:alert(1)' }] });
+    assert.equal(reply.status, 400);
+    assert.deepEqual(Object.keys(reply.body.fieldErrors).sort(), ['extra', 'items.1.linkUrl', 'items.1.question', 'title']);
+    const college = await open('college');
+    const bad = await save('college', college, { email: 'nope', phone: 'call me', facebook: 'facebook.com/x', logo: { id: randomUUID() } });
+    assert.deepEqual(Object.keys(bad.body.fieldErrors).sort(), ['email', 'facebook', 'logo', 'phone']);
+    assert.deepEqual((await open('faq')).data, faq.data);
+    assert.equal((await admin.put('/admin/content/faq', [])).status, 400);
+    assert.equal((await admin.get('/admin/content/nope')).status, 404);
+  });
+
+  it('does not let two people overwrite each other', async () => {
+    const page = await open('contact');
+    assert.equal((await save('contact', page, { tag: 'First' })).status, 200);
+    const second = await save('contact', page, { tag: 'Second' });
+    assert.deepEqual([second.status, second.body.code], [409, 'content_changed']);
+    assert.equal((await visitor.get('/content')).body.contact.tag, 'First');
   });
 });

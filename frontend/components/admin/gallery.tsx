@@ -48,7 +48,7 @@ export function GalleryManager() {
       <AdminHead title="Gallery" />
       <UploadPanel onAdded={reload} />
       <div className="mb-3 mt-6 flex flex-wrap items-end justify-between gap-3">
-        <h2 className="text-lg font-bold text-forest">Photos{data && ` (${data.total})`}</h2>
+        <h2 className="text-lg font-semibold text-ink">Photos{data && ` (${data.total})`}</h2>
         <FilterSelect id="visible" label="Show" all="All photos" value={visible} options={{ true: 'Visible', false: 'Hidden' }}
           onChange={(value) => filters.set({ visible: value, page: '' })} />
       </div>

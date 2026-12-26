@@ -1,17 +1,13 @@
-import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SearchIcon } from '@/components/icons';
 import { NoticeCards } from '@/components/notices';
 import { Pagination } from '@/components/pagination';
 import { PageHead } from '@/components/site-shell';
 import { firstParam, getNotices, pageParam } from '@/lib/api';
+import { pageMetadata } from '@/lib/content';
 import { CATEGORY_LABELS } from '@/lib/types';
 
-export const metadata: Metadata = {
-  title: 'Notices',
-  description: 'Search general, admission, exam and event notices from Janakpur Community College.',
-  alternates: { canonical: '/notices' },
-};
+export const generateMetadata = () => pageMetadata('notices');
 
 export default async function Notices({ searchParams }: PageProps<'/notices'>) {
   const params = await searchParams;
@@ -33,8 +29,8 @@ export default async function Notices({ searchParams }: PageProps<'/notices'>) {
 
   return (
     <>
-      <PageHead title="Notices">Admission, exam, event and general notices from the college.</PageHead>
-      <div className="shell py-4 lg:py-5">
+      <PageHead page="notices" />
+      <div className="shell py-6 lg:py-9">
         <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
           <nav aria-label="Notice categories" className="flex flex-wrap gap-1.5">
             {[['', 'All'], ...Object.entries(CATEGORY_LABELS)].map(([value, label]) => (
@@ -56,7 +52,7 @@ export default async function Notices({ searchParams }: PageProps<'/notices'>) {
           {filtered && <Link href="/notices" className="link inline-flex min-h-11 items-center">Clear search</Link>}
         </p>
         {result.items.length ? <NoticeCards notices={result.items} /> : (
-          <p className="panel-info p-4 text-lg">
+          <p className="panel-info p-5 text-lg">
             {result.total ? <>This page is empty. <Link href={hrefFor(1)} className="link">Go to the first page</Link>.</>
               : filtered ? 'Nothing matches. Try a shorter word or another category.' : 'No notices right now. New notices will appear here.'}
           </p>

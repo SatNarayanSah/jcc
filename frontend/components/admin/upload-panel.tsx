@@ -96,12 +96,12 @@ export function UploadPanel({ onAdded }: { onAdded: () => void }) {
 
   return (
     <section id="upload" aria-labelledby="upload-title" className={`${panel} scroll-mt-4 p-4`}>
-      <h2 id="upload-title" className="text-lg font-bold text-forest">Upload photos</h2>
+      <h2 id="upload-title" className="text-lg font-semibold text-ink">Upload photos</h2>
       <label htmlFor="photos" className="mt-2 block font-semibold">Choose photos</label>
       <p id="photos-hint" className="text-sm text-muted">Up to {MAX_FILES} at a time. JPEG, PNG or WebP, 5 MB each. Only use photos the college may publish.</p>
       <input id="photos" aria-describedby="photos-hint" type="file" multiple accept={IMAGE_TYPES} onChange={choose} disabled={busy} className="input mt-1" />
       <div role="alert">
-        {problems.length > 0 && <ul className="mt-2 list-disc pl-5 font-medium text-danger">{problems.map((problem) => <li key={problem}>{problem}</li>)}</ul>}
+        {problems.length > 0 && <ul className="mt-2 list-disc pl-5 text-problem">{problems.map((problem) => <li key={problem}>{problem}</li>)}</ul>}
       </div>
       <p role="status" className={message ? 'mt-2 font-medium text-forest' : undefined}>{message}</p>
 

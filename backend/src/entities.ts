@@ -195,6 +195,39 @@ export class GalleryPhoto extends Timestamped {
   visible: boolean;
 }
 
+/** One part of the website, such as the homepage. What `data` may hold is described in content/content.schema.ts. */
+@Entity('site_content')
+export class SiteContent extends Timestamped {
+  @PrimaryColumn({ type: 'varchar', length: 40 })
+  key: string;
+
+  @Column({ type: 'jsonb' })
+  data: Record<string, unknown>;
+
+  /** Goes up with every save, so two people cannot overwrite each other unnoticed. */
+  @Column({ type: 'int' })
+  version: number;
+}
+
+/** Which pictures a part of the website uses. Keeps them from being cleaned up, and makes them public. */
+@Entity('site_content_images')
+export class SiteContentImage {
+  @PrimaryColumn({ name: 'content_key', type: 'varchar', length: 40 })
+  contentKey: string;
+
+  @Index('ix_content_images_media')
+  @PrimaryColumn({ name: 'media_id', type: 'char', length: 36 })
+  mediaId: string;
+
+  @ManyToOne(() => SiteContent, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'content_key', foreignKeyConstraintName: 'fk_content_images_content' })
+  content: SiteContent;
+
+  @ManyToOne(() => Media, { onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'media_id', foreignKeyConstraintName: 'fk_content_images_media' })
+  media: Media;
+}
+
 @Entity('inquiries')
 @Index('ix_inquiries_listing', ['status', 'createdAt', 'id'])
 @Index('ix_inquiries_created', ['createdAt', 'id'])
@@ -231,4 +264,4 @@ export class Inquiry extends Timestamped {
   privateNotes: string;
 }
 
-export const entities = [Admin, Session, Media, Document, Notice, GalleryPhoto, Inquiry];
+export const entities = [Admin, Session, Media, Document, Notice, GalleryPhoto, Inquiry, SiteContent, SiteContentImage];

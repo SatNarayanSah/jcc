@@ -19,6 +19,8 @@ npm run admin -- create
 npm run dev
 ```
 
+On its first start the API stores the website's first words and pictures (`src/content/content.initial.ts`, `initial-images/`). It never overwrites what staff saved later.
+
 The API is then at http://127.0.0.1:4000/api/v1. `GET /health` confirms the database is reachable. Start the site from `../frontend`.
 
 ## Commands
@@ -66,7 +68,7 @@ All paths start with `/api/v1`. JSON uses camelCase keys, string IDs, UTC ISO ti
 | 401 | `unauthenticated`, `invalid_credentials` |
 | 403 | `csrf_failed`, `origin_rejected` |
 | 404 | `not_found` |
-| 409 | `media_unavailable` |
+| 409 | `media_unavailable`, `content_changed` (someone else saved first) |
 | 413 | `file_too_large` |
 | 429 | `rate_limited`, with a `Retry-After` header in seconds |
 | 500 | `server_error` |
@@ -78,8 +80,9 @@ All paths start with `/api/v1`. JSON uses camelCase keys, string IDs, UTC ISO ti
 | `GET /notices` | `q` (title and summary, up to 100 characters), `category` = `general`, `admission`, `exam`, `event`. Pinned first, then newest. Returns `id, slug, title, summary, category, pinned, publishedAt, image, document` |
 | `GET /notices/:slug` | Adds `body`. 404 unless published |
 | `GET /gallery` | `{ id, image, caption }` for visible photos |
+| `GET /content` | All website words and pictures by section: `college`, `home`, `about`, `facts`, `courses`, `admission`, `faq`, `contact`, `pages`. Images are `image` or `null` |
 | `POST /inquiries` | `{ submissionId, fullName, phone, email?, programInterest?, message?, consent: true }` returns `201 { "received": true }`. Sending the same `submissionId` again is safe |
-| `GET /media/:id/image`, `GET /media/:id/thumbnail` | WebP, up to 1920px and 640px on the long side. Public only while a visible photo or published notice uses the image; otherwise staff only, and 404 for everyone else. Browsers must revalidate each use |
+| `GET /media/:id/image`, `GET /media/:id/thumbnail` | WebP, up to 1920px and 640px on the long side. Public only while a visible photo, a published notice or the website content uses the image; otherwise staff only, and 404 for everyone else. Browsers must revalidate each use |
 | `GET /documents/:id/file`, `/preview`, `/thumbnail` | The PDF, and its first page as WebP (1600px and 640px). Public only while a published notice uses it |
 
 `document` is `{ id, name, url, previewUrl, thumbnailUrl, pages, size, width, height }` or `null`. `image` is `{ id, url, thumbnailUrl, altText, width, height }` or `null`.
@@ -104,6 +107,9 @@ Inquiry limits: name 2 to 100 characters, phone 7 to 15 digits with `+ ( ) - .` 
 | `POST /admin/gallery` | `{ mediaId, caption?, visible? }`. New photos go first |
 | `PATCH`, `DELETE /admin/gallery/:id` | PATCH takes `caption`, `visible`, `altText` |
 | `PUT /admin/gallery/order` | `{ ids }`: those photos trade places among themselves; others stay put |
+| `GET /admin/content` | The sections: `key, title, description` |
+| `GET /admin/content/:key` | One section: its `fields`, `version` and `data` |
+| `PUT /admin/content/:key` | `{ version, data }` with every field. Images are `{ id, altText? }` or `null`. Problems are named by path, such as `items.0.name`. Replaced pictures are deleted when nothing else uses them |
 | `GET /admin/inquiries` | Optional `status` = `new`, `contacted`, `closed`. Newest first |
 | `POST /admin/inquiries/search` | `{ q?, status?, page?, pageSize? }`. Name or phone; kept out of the address on purpose |
 | `GET`, `PATCH`, `DELETE /admin/inquiries/:id` | PATCH takes `status`, `privateNotes` (5000) |

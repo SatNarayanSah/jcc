@@ -8,7 +8,7 @@ import { describeError } from './hooks';
 export function AdminHead({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-      <h1 className="text-title font-bold text-forest">{title}</h1>
+      <h1 className="text-title font-black text-ink">{title}</h1>
       {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
     </div>
   );
@@ -36,7 +36,7 @@ export function StatusLabel({ tone, children }: { tone: 'strong' | 'plain' | 'qu
   const tones = {
     strong: 'border-forest bg-forest text-white', plain: 'border-forest bg-leaf text-forest', quiet: 'border-line bg-paper text-muted',
   };
-  return <span className={`inline-block rounded-md border px-2 py-0.5 text-sm font-semibold ${tones[tone]}`}>{children}</span>;
+  return <span className={`inline-block border px-2.5 py-0.5 leaf-[0.75rem] text-sm font-semibold ${tones[tone]}`}>{children}</span>;
 }
 
 /** Announced feedback for actions that do not change page. */
@@ -46,7 +46,7 @@ export function Feedback({ message, error }: { message: string; error: string })
       <div role="status">{message && <p className="mb-3 rounded-lg border border-forest bg-leaf p-3 font-medium text-forest">{message}</p>}</div>
       <div role="alert">
         {error && (
-          <p className="mb-3 rounded-lg border border-danger bg-white p-3 font-medium text-danger">
+          <p className="mb-3 rounded-lg border border-ember bg-white p-3 text-problem">
             {error} {error.startsWith('Your session') && <a className="link" href="/admin/login" target="_blank" rel="noreferrer">Sign in (new tab)</a>}
           </p>
         )}
@@ -112,9 +112,9 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
         event.preventDefault();
         onClose();
       }}
-      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-lg overflow-y-auto rounded-lg border border-line bg-white p-4 text-ink backdrop:bg-black/50 motion-safe:animate-menu sm:p-5"
+      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-lg overflow-y-auto rounded-lg border border-line bg-white p-4 text-ink backdrop:bg-forest/60 motion-safe:animate-menu sm:p-5"
     >
-      <h2 className="mb-2 text-section font-semibold text-forest">{title}</h2>
+      <h2 className="mb-2 text-section font-semibold text-ink">{title}</h2>
       {children}
     </dialog>
   );

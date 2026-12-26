@@ -20,22 +20,22 @@ export function DashboardView() {
       </div>
       {!data ? <LoadState loading={loading} error={error} onRetry={reload} /> : (
         <>
-          <ul className="grid overflow-hidden rounded-md text-forest-deep sm:grid-cols-[1.4fr_1fr_1fr]">
+          <ul className="grid gap-2 sm:grid-cols-[1.4fr_1fr_1fr]">
             {([
               // Waiting inquiries are the one number that needs an answer, so only they get the strong colour.
-              ['New inquiries', data.counts.newInquiries, '/admin/inquiries?status=new', data.counts.newInquiries ? 'bg-flame' : 'bg-leaf'],
-              ['Published notices', data.counts.publishedNotices, '/admin/notices?status=published', 'bg-leaf'],
-              ['Visible photos', data.counts.visiblePhotos, '/admin/gallery?visible=true', 'bg-leaf'],
+              ['New inquiries', data.counts.newInquiries, '/admin/inquiries?status=new', data.counts.newInquiries ? 'bg-ember text-white' : 'border border-forest'],
+              ['Published notices', data.counts.publishedNotices, '/admin/notices?status=published', 'border border-forest'],
+              ['Visible photos', data.counts.visiblePhotos, '/admin/gallery?visible=true', 'border border-forest'],
             ] as const).map(([label, count, href, colour]) => (
-              <li key={label} className={colour}>
-                <Link href={href} className="flex h-full items-center justify-between gap-3 px-4 py-2.5 decoration-2 underline-offset-4 hover:underline">
-                  <span className="text-lg font-semibold">{label}</span>
-                  <span className="font-display text-4xl font-bold leading-none tabular-nums">{count}</span>
+              <li key={label} className={`leaf-[1.75rem] ${colour}`}>
+                <Link href={href} className="flex h-full items-center justify-between gap-3 px-5 py-4 decoration-2 underline-offset-4 hover:underline">
+                  <span className="text-big font-bold">{label}</span>
+                  <span className="font-head text-4xl font-black leading-none tabular-nums">{count}</span>
                 </Link>
               </li>
             ))}
           </ul>
-          <h2 className="mb-2 mt-5 text-section font-semibold text-forest">Recent inquiries</h2>
+          <h2 className="mb-2 mt-5 text-section font-semibold text-ink">Recent inquiries</h2>
           {data.recentInquiries.length ? <InquiryRows inquiries={data.recentInquiries} />
             : <p className={`${panel} p-4 text-muted`}>No inquiries yet.</p>}
         </>

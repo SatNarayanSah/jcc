@@ -1,37 +1,35 @@
 @import 'tailwindcss';
 
 @theme {
-  --font-sans: var(--font-anek), system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Nirmala UI', sans-serif;
-  --font-display: var(--font-gabarito), var(--font-sans);
+  --font-sans: var(--font-roboto), system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Nirmala UI', sans-serif;
+  --font-head: var(--font-yantramanav), var(--font-roboto), system-ui, 'Nirmala UI', sans-serif;
 
-  /* Green and orange come from the college logo. */
-  --color-forest: #0b4a2e;
-  --color-forest-deep: #07301e;
-  --color-ember: #cf5510;
-  --color-ember-dark: #97400c;
-  --color-flame: #f58233;
-  --color-fern: #1b6f47;
-  --color-mint: #cfe8d6;
-
-  /* Three surfaces: paper for lists and forms, leaf for information, forest for the one main action. */
+  /* Only the logo's colours: its green, its orange and white. The pale ones are the same green mixed with white.
+     White on the orange, and the orange on white, are readable only at 19px bold (text-big) or larger. */
+  --color-forest: #004e24;
+  --color-ember: #de600c;
   --color-paper: #ffffff;
-  --color-leaf: #f0f5f1;
-  --color-line: #d5dfd8;
-  --color-ink: #18231c;
-  --color-muted: #4f5d54;
-  --color-danger: #a8201a;
+  --color-ink: #004e24;
+  --color-muted: #337150;
+  --color-line: #d9e4de;
+  --color-leaf: #f2f6f4;
+  --color-mint: #e6edea;
 
-  /* One corner everywhere; small is for chips and pictures. */
   --radius-sm: 0.375rem;
   --radius-md: 0.625rem;
-  --radius-lg: 0.625rem;
+  --radius-lg: 1.25rem;
 
-  --text-display: clamp(2.25rem, 1.6rem + 2.6vw, 3.5rem);
+  --shadow-soft: 0 0 36px 4px rgb(0 78 36 / 0.1);
+
+  --text-big: 1.1875rem;
+  --text-big--line-height: 1.25;
+  --text-display: clamp(2.5rem, 1.7rem + 3.4vw, 4.25rem);
   --text-display--line-height: 1;
-  --text-display--letter-spacing: -0.02em;
-  --text-title: clamp(1.75rem, 1.5rem + 1.1vw, 2.375rem);
+  --text-title: clamp(1.875rem, 1.6rem + 1.2vw, 2.625rem);
   --text-title--line-height: 1.1;
-  --text-section: clamp(1.375rem, 1.3rem + 0.35vw, 1.625rem);
+  --text-heading: clamp(1.875rem, 1.5rem + 1.7vw, 3rem);
+  --text-heading--line-height: 1.05;
+  --text-section: clamp(1.375rem, 1.3rem + 0.3vw, 1.625rem);
   --text-section--line-height: 1.2;
 
   --animate-menu: rise 180ms ease-out;
@@ -44,16 +42,19 @@
 }
 
 @layer base {
-  html { scroll-padding-top: 4.5rem; }
+  html { scroll-padding-top: 5.5rem; }
   body { background: var(--color-paper); color: var(--color-ink); }
   /* Edge adds its own eye button; the sign-in page has one already. */
   input::-ms-reveal { display: none; }
-  h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; overflow-wrap: anywhere; }
+  h1, h2, h3 { font-family: var(--font-head); text-wrap: balance; overflow-wrap: anywhere; }
+  h1 em, h2 em { font-style: normal; color: var(--color-ember); }
+  /* The orange is too close to the green to read on it, so there it underlines the word instead. */
+  .on-dark h1 em, .on-dark h2 em { color: inherit; text-decoration: underline 0.09em var(--color-ember); text-underline-offset: 0.14em; }
   button, summary, [type='checkbox'], [type='file'] { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
   :focus-visible { outline: 3px solid var(--color-ember); outline-offset: 2px; }
-  .on-dark :focus-visible { outline-color: var(--color-flame); }
-  ::selection { background: var(--color-flame); color: var(--color-forest-deep); }
+  .on-dark :focus-visible { outline-color: white; }
+  ::selection { background: var(--color-forest); color: white; }
 }
 
 @utility shell {
@@ -67,93 +68,105 @@
   }
 }
 
+/* The shape of the whole site: three round corners and one square one. */
+@utility leaf-* {
+  border-radius: --value([length]);
+  border-bottom-left-radius: 0;
+}
+
 @utility btn {
   display: inline-flex;
-  min-height: 2.75rem;
+  min-height: 2.875rem;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border-radius: var(--radius-md);
+  border-radius: 1.5rem 1.5rem 1.5rem 0;
   border: 1px solid transparent;
-  padding: 0.5rem 1rem;
-  font-weight: 600;
+  padding: 0.5rem 1.125rem;
+  font-size: var(--text-big);
+  font-weight: 700;
+  line-height: 1.2;
   text-align: center;
   transition: background-color 150ms, border-color 150ms, color 150ms;
   &:disabled { opacity: 0.6; }
 }
 
 @utility btn-primary {
-  background: var(--color-forest);
+  background: var(--color-ember);
   color: white;
-  &:hover:not(:disabled) { background: #12663f; }
-  &:active:not(:disabled) { background: var(--color-forest-deep); }
+  &:hover:not(:disabled) { background: var(--color-forest); }
+  .on-dark &:hover:not(:disabled) { background: white; color: var(--color-forest); }
 }
 
 @utility btn-secondary {
   background: white;
-  border-color: #8fa395;
-  color: var(--color-forest);
-  &:hover:not(:disabled) { background: var(--color-leaf); border-color: var(--color-forest); }
-  &:active:not(:disabled) { background: #dbe9dd; }
+  border-color: #669580;
+  color: var(--color-ink);
+  &:hover:not(:disabled) { background: var(--color-forest); border-color: var(--color-forest); color: white; }
 }
 
-/* The main action on a dark background. */
+/* The white button on a photo or a coloured panel. */
 @utility btn-accent {
-  background: var(--color-flame);
-  color: var(--color-forest-deep);
-  &:hover:not(:disabled) { background: #ff9a55; }
-  &:active:not(:disabled) { background: #e06f20; }
-}
-
-@utility btn-outline {
-  border-color: #ffffff99;
-  color: white;
-  &:hover { background: white; color: var(--color-forest); }
-}
-
-/* The quiet surfaces. Solid colour blocks use `page` below. */
-@utility panel {
-  border-radius: var(--radius-md);
-  border: 1px solid var(--color-line);
-  background: var(--color-paper);
-}
-@utility panel-info {
-  border-radius: var(--radius-md);
-  background: var(--color-leaf);
-}
-
-/* The turned page of the college logo: one large corner, only on solid colour blocks. */
-@utility page {
-  border-radius: var(--radius-md);
-  border-top-right-radius: 2.5rem;
-  overflow: hidden;
+  background: white;
+  color: var(--color-forest);
+  &:hover:not(:disabled) { background: var(--color-mint); }
 }
 
 @utility btn-danger {
   background: white;
-  border-color: var(--color-danger);
-  color: var(--color-danger);
-  &:hover:not(:disabled) { background: #fbeceb; }
+  border-color: var(--color-ember);
+  color: var(--color-ember);
+  &:hover:not(:disabled) { background: var(--color-ember); color: white; }
+}
+
+/* Error messages. */
+@utility text-problem {
+  color: var(--color-ember);
+  font-size: var(--text-big);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* Surfaces: white cards with a soft shadow, a pale tint for information. */
+@utility panel {
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) 0;
+  background: var(--color-paper);
+  box-shadow: var(--shadow-soft);
+  color: var(--color-ink);
+}
+@utility panel-info {
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) 0;
+  background: var(--color-mint);
 }
 
 @utility link {
-  color: var(--color-ember-dark);
+  color: var(--color-forest);
   font-weight: 600;
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
   transition: color 150ms;
-  &:hover { color: var(--color-forest); }
+  &:hover { text-decoration-color: var(--color-ember); text-decoration-thickness: 3px; }
 }
 
 @utility input {
   width: 100%;
-  min-height: 2.75rem;
+  min-height: 2.875rem;
   border-radius: var(--radius-md);
-  border: 1px solid #788a7e;
+  border: 1px solid #669580;
   background: white;
-  padding: 0.5rem 0.75rem;
+  padding: 0.5rem 0.875rem;
   color: var(--color-ink);
   &::placeholder { color: var(--color-muted); opacity: 1; }
-  &[aria-invalid='true'] { border-color: var(--color-danger); box-shadow: inset 0 0 0 1px var(--color-danger); }
+  &[aria-invalid='true'] { border-color: var(--color-ember); box-shadow: inset 0 0 0 1px var(--color-ember); }
+}
+
+/* Large numbers drawn as an outline. */
+@utility outlined {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--color-forest);
+}
+@utility outlined-white {
+  color: transparent;
+  -webkit-text-stroke: 1.5px white;
 }

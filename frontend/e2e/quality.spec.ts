@@ -3,7 +3,7 @@ import { expect, type Page, test } from '@playwright/test';
 import { staffPost, visitor } from './support';
 
 const PUBLIC = ['/', '/courses', '/notices', '/gallery', '/admissions?course=agriculture', '/about', '/faq', '/contact', '/nope'];
-const STAFF_PAGES = ['/admin', '/admin/notices', '/admin/notices/new', '/admin/gallery', '/admin/inquiries'];
+const STAFF_PAGES = ['/admin', '/admin/notices', '/admin/notices/new', '/admin/gallery', '/admin/inquiries', '/admin/website', '/admin/website/college'];
 const WIDTHS = [320, 390, 768, 1366, 1440];
 let noticePath = '';
 let inquiryPath = '';

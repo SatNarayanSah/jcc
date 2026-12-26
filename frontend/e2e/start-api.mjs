@@ -14,6 +14,7 @@ const { createApp } = await load('app.js');
 const { createDataSource } = await load('data-source.js');
 const { hashPassword } = await load('auth/auth.service.js');
 const { Admin } = await load('entities.js');
+const { ContentService } = await load('content/content.service.js');
 
 assertTestDatabase();
 const db = await createDataSource().initialize();
@@ -24,5 +25,6 @@ await admins.save(admins.create({ email: 'staff@example.test', passwordHash: awa
 await db.destroy();
 
 const app = await createApp(['error']);
+await app.get(ContentService).setUp();
 await app.listen(4100, '127.0.0.1');
 console.log('Test API ready');

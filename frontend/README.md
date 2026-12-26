@@ -40,9 +40,11 @@ Use `components/dropdown.tsx` instead of `<select>`, so every dropdown looks and
 
 Pass `value` and `onChange` instead of `defaultValue` to control it yourself.
 
-## Changing college facts
+## Changing words and pictures
 
-Contact details and courses are in `lib/college.ts`. Anything set to `null` is hidden or shown as "Ask the college". Record where a fact came from in `docs/content.md`, then rebuild.
+Sign in at `/admin` and open **Website**. All words, courses, questions, contact details and pictures, the logo included, are in the database and show on the next page load; nothing is rebuilt. An empty contact detail is hidden, and an unknown course detail says "Ask the college". Record where a fact came from in `docs/content.md`.
+
+Pages read this through `requireSite()` in `lib/content.ts`. Fields are described once, in `backend/src/content/content.schema.ts`; the staff forms are built from that. To add a field, add it there, in `content.initial.ts` and in `lib/types.ts`. Do not put pictures or college text in this folder.
 
 ## Production
 

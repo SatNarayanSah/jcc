@@ -14,8 +14,8 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@fontsource-variable/anek-devanagari": "^5.3.1",
-    "@fontsource-variable/gabarito": "^6.0.0",
+    "@fontsource-variable/roboto": "^6.0.0",
+    "@fontsource/yantramanav": "^6.0.0",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

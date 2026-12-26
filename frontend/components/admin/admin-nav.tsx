@@ -4,14 +4,15 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { RequestError, staffSend } from '@/lib/client-api';
 import { Disclosure } from '../disclosure';
-import { CloseIcon, ExternalIcon, HomeIcon, InboxIcon, MenuIcon, NoticeIcon, PhotoIcon, SignOutIcon } from '../icons';
+import { CloseIcon, ExternalIcon, HomeIcon, InboxIcon, MenuIcon, NoticeIcon, PencilIcon, PhotoIcon, SignOutIcon } from '../icons';
 import { NavLink } from '../nav-link';
 
 const LINKS = [
   ['/admin', 'Dashboard', HomeIcon], ['/admin/notices', 'Notices', NoticeIcon],
   ['/admin/gallery', 'Gallery', PhotoIcon], ['/admin/inquiries', 'Inquiries', InboxIcon],
+  ['/admin/website', 'Website', PencilIcon],
 ] as const;
-const item = 'flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-[1.0625rem] font-medium transition-colors duration-150 hover:bg-white/15 aria-[current=page]:bg-flame aria-[current=page]:text-forest-deep';
+const item = 'flex min-h-11 w-full items-center gap-3 px-4 font-bold leaf-[1.375rem] transition-colors duration-150 text-white hover:bg-white/15 aria-[current=page]:bg-white aria-[current=page]:text-forest';
 
 function Items() {
   const [problem, setProblem] = useState('');
@@ -31,7 +32,7 @@ function Items() {
   return (
     <>
       {LINKS.map(([href, label, Icon]) => <NavLink key={href} href={href} exact={href === '/admin'} className={item}><Icon /> {label}</NavLink>)}
-      <hr className="my-2 border-white/25" />
+      <hr className="my-2 border-white/20" />
       <Link href="/" className={item}><ExternalIcon /> View website</Link>
       <button type="button" className={item} onClick={signOut}><SignOutIcon /> Sign out</button>
       <p role="alert" className="px-3 text-sm">{problem}</p>
@@ -41,15 +42,15 @@ function Items() {
 
 export function AdminNav({ email }: { email: string }) {
   return (
-    <header className="on-dark bg-forest text-white lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-56 lg:flex-col lg:shrink-0 lg:overflow-y-auto">
+    <header className="on-dark bg-forest text-white lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-60 lg:flex-col lg:shrink-0 lg:overflow-y-auto">
       <div className="relative flex min-h-15 items-center justify-between gap-3 px-4 lg:block lg:px-5 lg:pt-4">
         <div className="min-w-0">
-          <p className="font-display text-xl font-bold leading-tight">JCC staff area</p>
-          <p className="truncate text-sm text-white/80">{email}</p>
+          <p className="font-head text-2xl font-black leading-tight">JCC staff area</p>
+          <p className="truncate text-sm text-white/90">{email}</p>
         </div>
         <nav aria-label="Staff" className="lg:hidden">
           <Disclosure
-            label={<><MenuIcon /> Menu</>} openLabel={<><CloseIcon /> Close</>} buttonClass="btn btn-secondary px-3"
+            label={<><MenuIcon /> Menu</>} openLabel={<><CloseIcon /> Close</>} buttonClass="btn btn-primary px-3.5"
             panelClass="absolute inset-x-0 top-full z-30 bg-forest p-3 shadow-lg motion-safe:animate-menu"
           >
             <Items />
@@ -57,7 +58,6 @@ export function AdminNav({ email }: { email: string }) {
         </nav>
       </div>
       <nav aria-label="Staff" className="hidden px-2 py-3 lg:block"><Items /></nav>
-      <div className="mt-auto hidden h-24 shrink-0 bg-[url(/art/pattern.svg)] bg-size-[18rem_12rem] lg:block lg:[@media(max-height:560px)]:hidden" />
     </header>
   );
 }

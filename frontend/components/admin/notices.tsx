@@ -57,7 +57,7 @@ export function NoticeList() {
                   <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
                     <NoticeStatusLabel status={notice.status} />
                     <span>{CATEGORY_LABELS[notice.category]}</span>
-                    {notice.pinned && <span className="font-semibold text-ember-dark">Pinned</span>}
+                    {notice.pinned && <span className="font-bold">Pinned</span>}
                     <span>{notice.publishedAt ? formatDate(notice.publishedAt) : 'Not published yet'}</span>
                   </p>
                 </div>

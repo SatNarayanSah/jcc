@@ -34,3 +34,47 @@ export interface Dashboard {
   recentInquiries: InquirySummary[];
 }
 export interface Identity { admin: { id: string; email: string }; csrfToken: string }
+
+/** Website text and pictures. The backend's content.schema.ts describes the same shape for the staff forms. */
+export type IconName = 'book' | 'cap' | 'calendar' | 'clock' | 'code' | 'mail' | 'people' | 'phone' | 'place' | 'question' | 'send' | 'sprout';
+export interface Course {
+  slug: string; name: string; about: string; duration: string; entry: string; eligibility: string; schedule: string;
+  level: string; icon: IconName; image: ImageInfo | null;
+}
+export interface Point { icon: IconName; title: string; text: string }
+/** Empty text means "leave it out". Titles may hold *one or more words* in stars, which are highlighted. */
+export interface SiteContent {
+  college: {
+    name: string; shortName: string; logo: ImageInfo | null; description: string; searchDescription: string; address: string;
+    directionsUrl: string; phone: string; email: string; officeHours: string; facebook: string; footerNote: string;
+  };
+  home: {
+    heroTag: string; heroTitle: string; heroText: string; heroImage: ImageInfo | null; coursesButton: string; noticesTitle: string; noticesEmpty: string;
+    coursesTag: string; coursesTitle: string; coursesText: string; galleryTag: string; galleryTitle: string;
+  };
+  about: {
+    tag: string; title: string; text: string; points: Point[]; note: string; button: string; badge: string;
+    photoTall: ImageInfo | null; photoRound: ImageInfo | null; photoWide: ImageInfo | null;
+  };
+  facts: { items: { icon: IconName; value: string; label: string }[]; image: ImageInfo | null };
+  courses: { items: Course[]; askButton: string; unknown: string; sharedTitle: string };
+  admission: {
+    button: string; stepsTag: string; stepsTitle: string; stepsText: string; formTitle: string; steps: Point[]; formNote: string; stepsImage: ImageInfo | null;
+    panelTitle: string; panelText: string; panelImage: ImageInfo | null;
+  };
+  faq: { items: { question: string; answer: string; linkText: string; linkUrl: string }[]; tag: string; title: string; text: string; panelTitle: string; panelText: string };
+  contact: { tag: string; title: string; image: ImageInfo | null };
+  pages: {
+    banner: ImageInfo | null; signInImage: ImageInfo | null; signInText: string;
+    items: { slug: string; menu: string; title: string; text: string; description: string }[];
+  };
+}
+
+export interface ContentField {
+  name: string; label: string; kind: 'line' | 'text' | 'title' | 'email' | 'phone' | 'url' | 'link' | 'icon' | 'image' | 'list' | 'key';
+  hint?: string; group?: string; max?: number; required?: boolean; fields?: ContentField[]; itemName?: string; maxItems?: number; fixed?: boolean;
+}
+export interface ContentSectionInfo { key: string; title: string; description: string }
+export interface ContentSection extends ContentSectionInfo {
+  path: string; fields: ContentField[]; icons: IconName[]; version: number; data: Record<string, unknown>;
+}

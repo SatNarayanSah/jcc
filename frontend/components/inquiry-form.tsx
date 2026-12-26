@@ -6,6 +6,7 @@ import { publicPost, RequestError } from '@/lib/client-api';
 import { uuid } from '@/lib/uuid';
 import { Dropdown } from './dropdown';
 import { Field, focusFirstError, FormMessage } from './field';
+import { SendIcon } from './icons';
 
 type Errors = Record<string, string>;
 
@@ -24,7 +25,7 @@ function validate(values: { fullName: string; phone: string; email: string; mess
   return errors;
 }
 
-export function InquiryForm({ programs, selected }: { programs: string[]; selected: string }) {
+export function InquiryForm({ programs, selected, bare = false }: { programs: string[]; selected: string; bare?: boolean }) {
   // Kept until the server confirms storage, so a retry can never create a second record.
   const submissionId = useRef<string | null>(null);
   const confirmation = useRef<HTMLHeadingElement>(null);
@@ -74,8 +75,8 @@ export function InquiryForm({ programs, selected }: { programs: string[]; select
 
   if (received) {
     return (
-      <div className="panel-info p-4 lg:p-5">
-        <h2 ref={confirmation} tabIndex={-1} className="text-section font-semibold text-forest outline-none">
+      <div className="panel-info p-5 lg:p-7">
+        <h2 ref={confirmation} tabIndex={-1} className="text-section font-semibold text-ink outline-none">
           Thank you. The college has received your inquiry.
         </h2>
         <p className="mt-2">This is a request for follow-up. It does not enroll you or hold a place.</p>
@@ -88,7 +89,7 @@ export function InquiryForm({ programs, selected }: { programs: string[]; select
   }
 
   return (
-    <form noValidate onSubmit={submit} className="panel space-y-3 p-4 lg:p-5">
+    <form noValidate onSubmit={submit} className={`space-y-3 p-4 ${bare ? 'lg:px-7 lg:pb-7' : 'bg-white shadow-soft leaf-[2.75rem] sm:p-6 lg:p-7'}`}>
       <noscript><p>This form needs JavaScript. You can reach the college from the Contact page instead.</p></noscript>
       <FormMessage>{message}</FormMessage>
       <div className="grid items-start gap-x-4 gap-y-3 sm:grid-cols-2">
@@ -123,10 +124,10 @@ export function InquiryForm({ programs, selected }: { programs: string[]; select
             aria-invalid={errors.consent ? true : undefined} aria-describedby={errors.consent ? 'consent-error' : undefined} />
           <span>I agree that the college may contact me about admission.</span>
         </label>
-        {errors.consent && <p id="consent-error" className="font-medium text-danger">{errors.consent}</p>}
+        {errors.consent && <p id="consent-error" className="text-problem">{errors.consent}</p>}
       </div>
-      <button type="submit" disabled={pending} className="btn btn-primary w-full px-6 text-lg sm:w-auto">
-        {pending ? 'Sending…' : 'Send inquiry'}
+      <button type="submit" disabled={pending} className="btn btn-primary w-full px-6 sm:w-auto">
+        {pending ? 'Sending…' : 'Send inquiry'} <SendIcon />
       </button>
     </form>
   );

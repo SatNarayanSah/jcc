@@ -141,7 +141,7 @@ export function Dropdown({ label, options, value, defaultValue, onChange, classN
             <li
               key={option.value} id={`${listId}-${index}`} role="option" aria-selected={index === selected}
               onClick={() => choose(index)} onPointerMove={() => index !== active && setActive(index)}
-              className={`flex min-h-11 cursor-pointer items-center justify-between gap-2 rounded-sm px-3 py-2 leading-tight ${index === active ? 'bg-mint text-forest-deep' : ''} ${index === selected ? 'font-semibold' : ''}`}
+              className={`flex min-h-11 cursor-pointer items-center justify-between gap-2 rounded-sm px-3 py-2 leading-tight ${index === active ? 'bg-mint text-forest' : ''} ${index === selected ? 'font-semibold' : ''}`}
             >
               {option.label}
               {index === selected && <CheckIcon />}

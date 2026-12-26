@@ -1,33 +1,33 @@
-import type { Metadata } from 'next';
 import { AdmissionSteps } from '@/components/admission-steps';
 import { InquiryForm } from '@/components/inquiry-form';
+import { Highlight } from '@/components/section-head';
 import { PageHead } from '@/components/site-shell';
 import { firstParam } from '@/lib/api';
-import { college, courses } from '@/lib/college';
+import { pageMetadata, requireSite, telephone } from '@/lib/content';
 
-export const metadata: Metadata = {
-  title: 'Ask about admission',
-  description: 'Send a question about admission to Janakpur Community College and ask to be contacted.',
-  alternates: { canonical: '/admissions' },
-};
+export const generateMetadata = () => pageMetadata('admissions');
+const link = 'font-bold underline decoration-ember decoration-2 underline-offset-4';
 
 export default async function Admissions({ searchParams }: PageProps<'/admissions'>) {
-  const slug = firstParam((await searchParams).course);
-  const selected = courses.find((course) => course.slug === slug)?.name ?? '';
+  const [{ admission, college, courses: { items: courses } }, params] = await Promise.all([requireSite(), searchParams]);
+  const selected = courses.find((course) => course.slug === firstParam(params.course))?.name ?? '';
   return (
     <>
-      <PageHead title="Ask about admission">Leave your details and the college can follow up with you.</PageHead>
-      <div className="shell grid items-start gap-4 py-4 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-5 lg:py-5">
+      <PageHead page="admissions" />
+      <div className="shell grid items-start gap-5 py-7 lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-7 lg:py-11">
         <InquiryForm key={selected} programs={courses.map((course) => course.name)} selected={selected} />
-        <section aria-labelledby="next" className="panel-info p-4 lg:p-5">
-          <h2 id="next" className="mb-3 text-section font-semibold text-forest">How it works</h2>
-          <AdmissionSteps />
-          <p className="mt-4 border-t border-line pt-3">This form is a request for follow-up. It does not enroll you or hold a place.</p>
-          <p className="mt-2">
-            Prefer another way?{' '}
-            {college.phone && <>Call <a className="link" href={`tel:${college.phone.replace(/[^+\d]/g, '')}`}>{college.phone}</a> or </>}
-            {college.phone ? 'message' : 'Message'} the college on <a className="link" href={college.facebook}>its Facebook page</a>.
-          </p>
+        <section aria-labelledby="next" className="on-dark bg-forest p-5 text-white leaf-[2.75rem] lg:p-6">
+          <h2 id="next" className="mb-4 text-title font-black"><Highlight text={admission.formTitle} /></h2>
+          <AdmissionSteps steps={admission.steps} />
+          <p className="mt-4 leading-snug">{admission.formNote}</p>
+          {(college.phone || college.facebook) && (
+            <p className="mt-2 leading-snug">
+              Prefer another way?{' '}
+              {college.phone && <>Call <a className={link} href={telephone(college.phone)}>{college.phone}</a></>}
+              {college.phone && college.facebook && ' or message'}{!college.phone && 'Message'}
+              {college.facebook && <> the college on <a className={link} href={college.facebook}>its Facebook page</a></>}.
+            </p>
+          )}
         </section>
       </div>
     </>

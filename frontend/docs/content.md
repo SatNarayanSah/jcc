@@ -1,6 +1,6 @@
 # Content sources and open questions
 
-Reviewed 23 December 2026. Published facts live in `lib/college.ts`.
+Reviewed 23 December 2026. Published facts are in the database; staff change them under **Website** in the staff area.
 
 ## Sources checked
 
@@ -37,11 +37,11 @@ Reviewed 23 December 2026. Published facts live in `lib/college.ts`.
 
 - Student, faculty and placement numbers. They contradict each other (12K+, 1200+ and 500+ students).
 - Testimonials, ratings, named teachers and leaders with stock portraits, undated events, "May 2026" news, "Admission Open 2026" and "Success: Guaranteed Path".
-- Stock photos, and `logo.jpg`, which is a stock-style picture rather than a logo.
+- The old stock photos, and `logo.jpg`, which is a stock-style picture rather than a logo.
 - `update.jpeg`, the Presidential Business School agreement poster. It shows identifiable people and is news rather than a campus photo. Staff can publish it as a notice if the college approves.
 
 ## Decisions for the college
 
 1. Confirm or correct everything above.
-2. Supply campus photos the college may publish, with permission from the people shown.
+2. Supply campus photos the college may publish, with permission from the people shown. They should also replace the illustration photos, under **Website** in the staff area.
 3. Decide how long to keep admission inquiries.

@@ -1,84 +1,123 @@
 import Link from 'next/link';
 import { formatDate } from '@/lib/dates';
 import { CATEGORY_LABELS, type DocumentInfo, type NoticeDetail, type NoticeSummary } from '@/lib/types';
-import { DownloadIcon, ExternalIcon, PdfIcon, PinIcon } from './icons';
+import { ArrowRight, CalendarIcon, DownloadIcon, ExternalIcon, NoticeIcon, PdfIcon, PinIcon } from './icons';
 import { Photo } from './photo';
 
-const CHIP: Record<NoticeSummary['category'], string> = {
-  general: 'bg-mint', admission: 'bg-[#fbdcc6]', exam: 'bg-[#d5e4ee]', event: 'bg-[#fce6b0]',
-};
-
-/** Category and pinned state. The colour repeats the word, so it is never needed to understand it. */
+/** Category, PDF and pinned state. */
 function Labels({ notice }: { notice: NoticeSummary }) {
   return (
-    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.9375rem] text-ink">
-      <span className={`rounded-sm px-1.5 font-medium ${CHIP[notice.category]}`}>{CATEGORY_LABELS[notice.category]}</span>
+    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink">
+      <span className="rounded-full border border-forest px-2.5 font-bold">{CATEGORY_LABELS[notice.category]}</span>
       {notice.document && <span className="inline-flex items-center gap-1 font-medium text-forest [&_svg]:size-4"><PdfIcon /> PDF</span>}
-      {notice.pinned && <span className="inline-flex items-center gap-1 font-semibold text-ember-dark [&_svg]:size-4"><PinIcon /> Pinned</span>}
+      {notice.pinned && <span className="inline-flex items-center gap-1 font-bold [&_svg]:size-4 [&_svg]:text-ember"><PinIcon /> Pinned</span>}
     </p>
   );
 }
 
-/** The day large, month and year under it, like a wall calendar. */
 function DateTile({ iso }: { iso: string }) {
   const [day, ...rest] = formatDate(iso).split(' ');
   return (
-    <time dateTime={iso} className="flex h-fit w-16 shrink-0 flex-col items-center rounded-sm bg-leaf py-1.5 text-center text-forest">
-      <span className="font-display text-2xl font-bold leading-none tabular-nums">{day} </span>
-      <span className="text-[0.8125rem] font-medium leading-tight">{rest.join(' ')}</span>
+    <time dateTime={iso} className="flex h-fit w-16 shrink-0 flex-col items-center bg-forest py-1.5 text-center text-white leaf-[1rem]">
+      <span className="font-head text-2xl font-black leading-none tabular-nums">{day} </span>
+      <span className="text-xs font-medium leading-tight">{rest.join(' ')}</span>
     </time>
   );
 }
 
-const titleLink = 'decoration-ember decoration-2 underline-offset-4 after:absolute after:inset-0 group-hover:underline';
+const titleLink = 'after:absolute after:inset-0 group-hover:text-forest';
 
-/** The whole picture, or the whole first page of the PDF, never cropped. The title above says what it is. */
-function Picture({ notice, sizes }: { notice: NoticeSummary; sizes: string }) {
+/** The whole picture, or the whole first page of the PDF, never cropped. The title below says what it is. */
+function Picture({ notice }: { notice: NoticeSummary }) {
   const { image, document } = notice;
-  const className = 'mx-auto h-auto max-h-96 w-auto max-w-full rounded-sm bg-white md:mr-0 md:max-h-60';
+  const className = 'size-full object-contain';
+  const sizes = '(min-width: 1024px) 350px, (min-width: 640px) 50vw, 100vw';
   if (image) return <Photo image={image} alt="" sizes={sizes} className={className} />;
   if (!document) return null;
   const small = Math.round(document.width * (640 / Math.max(document.width, document.height)));
   return (
     <img src={document.previewUrl} srcSet={`${document.thumbnailUrl} ${small}w, ${document.previewUrl} ${document.width}w`} sizes={sizes}
-      alt="" width={document.width} height={document.height} loading="lazy" decoding="async" className={`${className} border border-line`} />
+      alt="" width={document.width} height={document.height} loading="lazy" decoding="async" className={className} />
   );
 }
 
-/** One notice per row, with its full picture beside the text, so a notice without one leaves no hole. */
+/** Cards with the full picture on top. A notice without one shows its date there instead. */
 export function NoticeCards({ notices }: { notices: NoticeSummary[] }) {
   return (
-    <ul className="panel divide-y divide-line">
-      {notices.map((notice) => (
-        <li key={notice.id} className={`group relative grid gap-3 p-3 ${notice.image || notice.document ? 'md:grid-cols-[minmax(0,1fr)_20rem] md:gap-5' : ''}`}>
-          <div className="flex min-w-0 gap-3">
-            {notice.publishedAt && <DateTile iso={notice.publishedAt} />}
-            <div className="min-w-0 flex-1">
-              <h2 className="text-xl font-semibold leading-tight text-forest"><Link href={`/notices/${notice.slug}`} className={titleLink}>{notice.title}</Link></h2>
-              <p className="mt-0.5 max-w-[75ch] leading-snug [overflow-wrap:anywhere]">{notice.summary}</p>
-              <div className="mt-1.5"><Labels notice={notice} /></div>
+    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+      {notices.map((notice) => {
+        const pictured = Boolean(notice.image || notice.document);
+        const [day, ...month] = notice.publishedAt ? formatDate(notice.publishedAt).split(' ') : [''];
+        return (
+          <li key={notice.id} className="group relative flex min-w-0 flex-col bg-white p-3 shadow-soft leaf-[2.5rem] sm:p-4">
+            <div className="relative">
+              <div className={`flex items-center justify-center gap-2 overflow-hidden leaf-[2rem] ${pictured ? 'h-56 bg-leaf' : 'h-24 bg-forest text-white sm:h-56 sm:flex-col sm:gap-0'}`}>
+                {pictured ? <Picture notice={notice} /> : (
+                  <>
+                    <span aria-hidden="true" className="outlined-white font-head text-6xl font-black leading-none sm:text-8xl">{day}</span>
+                    <span aria-hidden="true" className="text-lg font-bold">{month.join(' ')}</span>
+                  </>
+                )}
+              </div>
+              {notice.publishedAt && (
+                <time dateTime={notice.publishedAt} className={pictured ? 'absolute -right-1 top-4 inline-flex items-center gap-1.5 bg-forest px-3 py-1.5 text-sm font-bold text-white leaf-[1.125rem] [&_svg]:size-4' : 'sr-only'}>
+                  <CalendarIcon /> {formatDate(notice.publishedAt)}
+                </time>
+              )}
             </div>
-          </div>
-          <Picture notice={notice} sizes="(min-width: 768px) 320px, 100vw" />
-        </li>
-      ))}
+            <div className="mt-3 border-b border-line pb-2.5"><Labels notice={notice} /></div>
+            <h2 className="mt-2.5 text-xl font-bold leading-tight"><Link href={`/notices/${notice.slug}`} className={titleLink}>{notice.title}</Link></h2>
+            <p className="mb-3 mt-1 line-clamp-3 leading-snug text-muted [overflow-wrap:anywhere]">{notice.summary}</p>
+            <span aria-hidden="true" className="mt-auto inline-flex items-center gap-1.5 self-start bg-ember px-4 py-2 text-big font-bold text-white transition-colors duration-150 leaf-[1.25rem] group-hover:bg-forest group-hover:text-white [&_svg]:size-4">Read notice <ArrowRight /></span>
+          </li>
+        );
+      })}
     </ul>
   );
 }
 
-/** Notices as a dense text list. `summaries` adds one line about each. */
-export function NoticeRows({ notices, summaries = false }: { notices: NoticeSummary[]; summaries?: boolean }) {
+const WIDE = ['', 'lg:grid-cols-1', 'sm:grid-cols-2', 'sm:grid-cols-3', 'sm:grid-cols-2 lg:grid-cols-4'];
+
+/** Up to four notices as text cards for the homepage: icon, day of the month, title. */
+export function NoticeTiles({ notices }: { notices: NoticeSummary[] }) {
   return (
-    <ul className="panel divide-y divide-line">
-      {notices.map((notice) => (
-        <li key={notice.id} className="group relative flex gap-3 px-3 py-2">
-          {notice.publishedAt && <DateTile iso={notice.publishedAt} />}
-          <div className={`min-w-0 flex-1 self-center ${summaries ? 'sm:flex sm:items-center sm:gap-4' : ''}`}>
-            <div className="min-w-0 flex-1">
-              <h3 className="text-lg font-semibold leading-tight text-forest"><Link href={`/notices/${notice.slug}`} className={titleLink}>{notice.title}</Link></h3>
-              {summaries && <p className="line-clamp-1 [overflow-wrap:anywhere]">{notice.summary}</p>}
+    <ul className={`grid min-w-0 gap-3 lg:gap-4 ${WIDE[notices.length] ?? WIDE[4]}`}>
+      {notices.map((notice) => {
+        const [day, month] = notice.publishedAt ? formatDate(notice.publishedAt).split(' ') : ['', ''];
+        return (
+          <li key={notice.id} className="group relative min-w-0 bg-white p-3 text-ink shadow-soft leaf-[2.25rem] max-sm:flex max-sm:gap-3 sm:p-4 lg:p-5">
+            <div className="flex shrink-0 items-center justify-between gap-2">
+              <span className="hidden size-14 place-items-center rounded-full bg-forest text-white shadow-[5px_5px_0_0_var(--color-mint)] transition-colors duration-150 group-hover:bg-ember group-hover:text-white sm:grid [&_svg]:size-7"><NoticeIcon /></span>
+              {notice.publishedAt && (
+                <time dateTime={notice.publishedAt} className="w-14 text-center sm:w-auto sm:text-right">
+                  <span className="sr-only">{formatDate(notice.publishedAt)}</span>
+                  <span aria-hidden="true" className="outlined block font-head text-4xl font-black leading-none lg:text-5xl">{day}</span>
+                  <span aria-hidden="true" className="block text-sm font-bold leading-none text-forest">{month}</span>
+                </time>
+              )}
             </div>
-            <div className="mt-1 shrink-0 sm:mt-0.5"><Labels notice={notice} /></div>
+            <div className="min-w-0">
+              <h3 className="line-clamp-2 text-lg font-bold leading-tight sm:mt-3 sm:line-clamp-3 lg:text-xl"><Link href={`/notices/${notice.slug}`} className={titleLink}>{notice.title}</Link></h3>
+              <p className="mb-2 mt-1 line-clamp-2 leading-snug text-muted [overflow-wrap:anywhere] max-sm:hidden">{notice.summary}</p>
+              <div className="max-sm:mt-1"><Labels notice={notice} /></div>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** Notices as a dense text list, for the side of a page. */
+export function NoticeRows({ notices }: { notices: NoticeSummary[] }) {
+  return (
+    <ul className="panel divide-y divide-line px-1">
+      {notices.map((notice) => (
+        <li key={notice.id} className="group relative flex gap-3 px-3 py-3">
+          {notice.publishedAt && <DateTile iso={notice.publishedAt} />}
+          <div className="min-w-0 flex-1 self-center">
+            <h3 className="text-lg font-bold leading-tight"><Link href={`/notices/${notice.slug}`} className={titleLink}>{notice.title}</Link></h3>
+            <div className="mt-1"><Labels notice={notice} /></div>
           </div>
         </li>
       ))}
@@ -93,7 +132,7 @@ export const fileSize = (bytes: number) =>
 function PdfBlock({ document }: { document: DocumentInfo }) {
   return (
     <section aria-labelledby="pdf" className="panel-info mt-5 max-w-[720px] p-3 sm:p-4">
-      <h2 id="pdf" className="text-xl font-semibold leading-tight text-forest [overflow-wrap:anywhere]">{document.name}</h2>
+      <h2 id="pdf" className="text-xl font-semibold leading-tight text-ink [overflow-wrap:anywhere]">{document.name}</h2>
       <p className="mt-1">PDF, {document.pages} {document.pages === 1 ? 'page' : 'pages'}, {fileSize(document.size)}</p>
       <div className="mt-2 flex flex-wrap gap-2">
         <a href={document.url} target="_blank" rel="noreferrer" className="btn btn-primary"><ExternalIcon /> Open PDF</a>
@@ -112,7 +151,7 @@ function PdfBlock({ document }: { document: DocumentInfo }) {
 export function NoticeArticle({ notice }: { notice: NoticeDetail }) {
   return (
     <article>
-      <h1 className="text-title font-bold text-forest">{notice.title}</h1>
+      <h1 className="text-title font-black text-ink">{notice.title}</h1>
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
         {notice.publishedAt
           ? <time dateTime={notice.publishedAt} className="font-semibold">{formatDate(notice.publishedAt)}</time>

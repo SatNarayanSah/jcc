@@ -1,66 +1,73 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { AdmissionSteps, AskPanel } from '@/components/admission-steps';
-import { CourseTiles } from '@/components/course-art';
+import { AboutBlock, FactBand } from '@/components/about-block';
+import { AskBand, StepsSection } from '@/components/admission-steps';
+import { CourseCards } from '@/components/course-list';
 import { GalleryGrid } from '@/components/gallery-grid';
-import { NoticeIcon } from '@/components/icons';
-import { NoticeRows } from '@/components/notices';
+import { ArrowRight } from '@/components/icons';
+import { NoticeTiles } from '@/components/notices';
+import { Photo } from '@/components/photo';
 import { RetryNotice } from '@/components/retry';
+import { Highlight, SectionHead, Tagline } from '@/components/section-head';
 import { getGallery, getNotices, orNull } from '@/lib/api';
-import { college } from '@/lib/college';
+import { requireSite } from '@/lib/content';
 
 export const metadata: Metadata = { alternates: { canonical: '/' } };
-export const dynamic = 'force-dynamic';
-
-const MORE = 'link inline-flex min-h-11 items-center';
 
 export default async function Home() {
-  const [notices, gallery] = await Promise.all([orNull(getNotices({ pageSize: 6 })), orNull(getGallery(1, 5))]);
-  // Side by side only when there are notices to fill the wider side.
-  const quiet = !notices?.items.length;
+  const [site, notices, gallery] = await Promise.all([requireSite(), orNull(getNotices({ pageSize: 4 })), orNull(getGallery(1, 6))]);
+  const { home, admission, courses } = site;
   return (
     <>
-      <div className="shell grid gap-2 pt-2 lg:grid-cols-[1fr_1.2fr]">
-        <div className="on-dark page flex flex-col justify-center bg-forest px-4 py-5 text-white lg:p-8">
-          <h1 className="text-display font-bold">Bachelor’s courses in Janakpur</h1>
-          <p className="mt-2 max-w-[42ch] text-lg leading-snug text-white/90 lg:mt-3 lg:text-xl">
-            {college.name} teaches information technology, agriculture and social work.
-          </p>
-          <div className="mt-3 flex flex-wrap gap-2 lg:mt-5">
-            <Link href="/admissions" className="btn btn-accent max-sm:flex-auto max-sm:px-2">Ask about admission</Link>
-            <Link href="/courses" className="btn btn-outline max-sm:flex-auto max-sm:px-2">Compare courses</Link>
+      <div className="on-dark relative bg-forest text-white">
+        {home.heroImage && (
+          <>
+            {/* On a phone the photo is scaled to the height, so it needs more than the screen's width. */}
+            <Photo eager image={home.heroImage} alt="" sizes="(max-width: 640px) 200vw, 100vw" className="absolute inset-0 size-full object-cover object-[60%_15%]" />
+            <div className="absolute inset-0 bg-linear-to-r from-forest/90 via-forest/70 to-forest/35" />
+          </>
+        )}
+        <div className="shell relative pb-20 pt-7 sm:pb-28 lg:pb-32 lg:pt-14">
+          <Tagline dark>{home.heroTag}</Tagline>
+          <h1 className="mt-3 max-w-[15ch] text-display font-black"><Highlight text={home.heroTitle} /></h1>
+          <p className="mt-3 max-w-[46ch] text-lg leading-snug lg:text-xl">{home.heroText}</p>
+          <div className="mt-5 flex flex-wrap gap-3 lg:mt-7">
+            <Link href="/admissions" className="btn btn-primary">{admission.button} <ArrowRight /></Link>
+            <Link href="/courses" className="btn btn-accent">{home.coursesButton} <ArrowRight /></Link>
           </div>
         </div>
-        <CourseTiles />
       </div>
 
-      <div className={`shell grid gap-x-4 gap-y-3 pb-4 pt-1.5 lg:pb-5 ${quiet ? '' : 'lg:grid-cols-[minmax(0,1fr)_22rem]'}`}>
-        <section aria-labelledby="notice-board" className="min-w-0">
-          <div className="flex items-center justify-between gap-3">
-            <h2 id="notice-board" className="text-section font-semibold text-forest">Notice board</h2>
-            <Link href="/notices" className={MORE}>All notices</Link>
-          </div>
-          {!notices ? <div className="panel-info"><RetryNotice what="Notices" /></div>
-            : notices.items.length ? <NoticeRows notices={notices.items} summaries />
-              : (
-                <div className="panel-info flex items-center gap-3 p-3">
-                  <span className="shrink-0 rounded-md bg-mint p-2.5 text-forest"><NoticeIcon /></span>
-                  <p className="text-lg">No notices right now. New notices will appear here.</p>
-                </div>
-              )}
-        </section>
-        <AskPanel wide={quiet} className={quiet ? '' : 'lg:mt-11 lg:self-start'}><AdmissionSteps wide={quiet} /></AskPanel>
-      </div>
+      <section aria-labelledby="notice-board" className="shell relative -mt-14 grid gap-3 sm:-mt-20 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-4">
+        <div className="on-dark flex items-center justify-between gap-3 bg-ember px-5 py-3 text-white shadow-soft leaf-[2.25rem] lg:flex-col lg:items-start lg:p-6">
+          <h2 id="notice-board" className="text-2xl font-black leading-none lg:text-4xl">{home.noticesTitle}</h2>
+          <Link href="/notices" className="btn btn-accent">All notices</Link>
+        </div>
+        {!notices ? <div className="panel"><RetryNotice what="Notices" /></div>
+          : notices.items.length ? <NoticeTiles notices={notices.items} />
+            : <p className="flex items-center bg-white p-5 text-lg shadow-soft leaf-[2.25rem]">{home.noticesEmpty}</p>}
+      </section>
 
-      {gallery && gallery.items.length > 0 && (
-        <section aria-labelledby="photos" className="shell pb-4 lg:pb-5">
-          <div className="flex items-center justify-between gap-3">
-            <h2 id="photos" className="text-section font-semibold text-forest">Campus photos</h2>
-            <Link href="/gallery" className={MORE}>View gallery</Link>
-          </div>
-          <GalleryGrid photos={gallery.items} compact />
+      <AboutBlock site={site} more />
+      <FactBand facts={site.facts} />
+
+      {courses.items.length > 0 && (
+        <section aria-labelledby="our-courses" className="shell py-9 lg:py-14">
+          <SectionHead center id="our-courses" tag={home.coursesTag} title={home.coursesTitle}>{home.coursesText}</SectionHead>
+          <CourseCards courses={courses.items} unknown={courses.unknown} />
         </section>
       )}
+
+      {admission.steps.length > 0 && <StepsSection admission={admission} />}
+
+      {gallery && gallery.items.length > 0 && (
+        <section aria-labelledby="photos" className="shell py-9 lg:py-14">
+          <SectionHead center id="photos" tag={home.galleryTag} title={home.galleryTitle} />
+          <GalleryGrid photos={gallery.items} compact />
+          <p className="mt-6 text-center"><Link href="/gallery" className="btn btn-primary">View gallery <ArrowRight /></Link></p>
+        </section>
+      )}
+      <AskBand site={site} />
     </>
   );
 }

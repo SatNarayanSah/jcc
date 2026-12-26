@@ -29,17 +29,17 @@ export function GalleryGrid({ photos, compact = false }: { photos: PhotoItem[]; 
     if (event.key === 'ArrowRight') move(1);
   };
 
-  const control = 'btn min-w-11 border-white/50 bg-black/40 px-3 text-white hover:bg-white hover:text-ink';
+  const control = 'btn min-w-11 border-white/60 px-3 text-white hover:bg-white hover:text-forest';
   return (
     <>
-      <ul className={`grid grid-cols-2 gap-2 ${compact ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}`}>
+      <ul className={'grid grid-cols-2 gap-3 md:grid-cols-3 lg:gap-6'}>
         {photos.map((photo, position) => (
-          <li key={photo.id} className={position === 0 && photos.length > 4 ? (compact ? 'max-lg:col-span-2' : 'col-span-2 row-span-2') : ''}>
-            <button type="button" onClick={() => setIndex(position)} className="group block w-full text-left" aria-haspopup="dialog">
-              <span className="block aspect-4/3 overflow-hidden rounded-md bg-leaf">
+          <li key={photo.id}>
+            <button type="button" onClick={() => setIndex(position)} className="group block w-full text-left leaf-[2rem] sm:leaf-[3rem]" aria-haspopup="dialog">
+              <span className="block aspect-4/3 overflow-hidden bg-leaf leaf-[2rem] sm:leaf-[3rem]">
                 <Photo
                   image={photo.image} eager={!compact && position < 4}
-                  sizes={position === 0 && photos.length > 4 ? `(min-width: 1024px) ${compact ? 240 : 590}px, 100vw` : '(min-width: 1024px) 290px, 50vw'}
+                  sizes="(min-width: 1024px) 384px, (min-width: 768px) 33vw, 50vw"
                   className="size-full object-cover transition-transform duration-150 motion-safe:pointer-fine:group-hover:scale-[1.03]"
                 />
               </span>
@@ -51,7 +51,7 @@ export function GalleryGrid({ photos, compact = false }: { photos: PhotoItem[]; 
 
       <dialog
         ref={dialog} aria-label="Photo viewer" onClose={() => setIndex(null)} onKeyDown={onKeyDown}
-        className="m-0 h-dvh max-h-none w-screen max-w-none bg-forest-deep text-white backdrop:bg-black open:flex open:flex-col motion-safe:open:animate-lightbox"
+        className="m-0 h-dvh max-h-none w-screen max-w-none on-dark bg-forest text-white backdrop:bg-forest open:flex open:flex-col motion-safe:open:animate-lightbox"
       >
         {current && index !== null && (
           <>
