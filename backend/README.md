@@ -19,7 +19,7 @@ npm run admin -- create
 npm run dev
 ```
 
-On its first start the API stores the website's first words and pictures (`src/content/content.initial.ts`, `initial-images/`). It never overwrites what staff saved later.
+On its first start the API stores the website's first words and the logo (`src/content/content.initial.ts`, `initial-images/`). It never overwrites what staff saved later.
 
 The API is then at http://127.0.0.1:4000/api/v1. `GET /health` confirms the database is reachable. Start the site from `../frontend`.
 
@@ -29,7 +29,7 @@ The API is then at http://127.0.0.1:4000/api/v1. `GET /health` confirms the data
 | --- | --- |
 | `npm run dev` | Rebuild and restart on change |
 | `npm run build`, `npm start` | Production build and start |
-| `npm run migrate`, `npm run migrate:revert` | Apply all pending migrations, or undo the latest one (**undoing the first deletes all data**) |
+| `npm run migrate`, `npm run migrate:revert` | Apply all pending migrations, or undo the latest one (**undoing the first deletes all data**). If someone emptied every table, the list of applied migrations included, it notes the ones whose tables exist and applies the rest |
 | `npm run admin -- create` | Add an admin. The password prompt is hidden |
 | `npm run admin -- reset-password` | Change a password and sign out that admin everywhere |
 | `npm run seed:demo` | Add clearly labelled sample content to an empty development database |

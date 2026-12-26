@@ -14,11 +14,32 @@ process.env.TRUST_PROXY_HOPS = '1';
 const { assertTestDatabase, config } = await import('../src/config.js');
 const { createApp } = await import('../src/app.js');
 const { createDataSource } = await import('../src/data-source.js');
+const { restoreMigrationLog } = await import('../src/migrations/restore-log.js');
 const { hashPassword } = await import('../src/auth/auth.service.js');
 const { Admin } = await import('../src/entities.js');
 const { DataSource } = await import('typeorm');
 
 export const PASSWORD = 'correct horse battery';
+
+/** What happens when the list of applied migrations is emptied while the tables stay. */
+async function loseMigrationLog(db: InstanceType<typeof DataSource>) {
+  const names = async () => (await db.query('SELECT name FROM migrations ORDER BY id')).map((row: { name: string }) => row.name);
+  const untouched = await restoreMigrationLog(db);
+  // As in production: emptied before the newest migration was deployed.
+  await db.undoLastMigration({ transaction: 'each' });
+  await db.query('TRUNCATE migrations');
+  const restored = await restoreMigrationLog(db);
+  const applied = (await db.runMigrations({ transaction: 'each' })).map((migration) => migration.name);
+  const log = await names();
+  // Tables that do not add up are left alone.
+  await db.query('TRUNCATE migrations');
+  await db.query('ALTER TABLE documents RENAME TO documents_moved');
+  const refusal = await restoreMigrationLog(db).then(() => '', (error: Error) => error.message);
+  const afterRefusal = await names();
+  await db.query('ALTER TABLE documents_moved RENAME TO documents');
+  await restoreMigrationLog(db);
+  return { untouched, restored, applied, log, refusal, afterRefusal };
+}
 
 export async function start() {
   assertTestDatabase();
@@ -29,6 +50,7 @@ export async function start() {
   const tablesAfterRevert = (await setup.query('SELECT tablename FROM pg_tables WHERE schemaname = current_schema()'))
     .map((row: { tablename: string }) => row.tablename);
   await setup.runMigrations({ transaction: 'each' });
+  const lostLog = await loseMigrationLog(setup);
   await setup.destroy();
 
   const app = await createApp(['error']);
@@ -39,7 +61,7 @@ export async function start() {
   await admins.save(admins.create({ email: 'staff@example.test', passwordHash: await hashPassword(PASSWORD), active: true }));
 
   return {
-    app, db, base, tablesAfterRevert, storageDir: config.storageDir,
+    app, db, base, tablesAfterRevert, lostLog, storageDir: config.storageDir,
     stop: async () => {
       await app.close();
       await rm(config.storageDir, { recursive: true, force: true });

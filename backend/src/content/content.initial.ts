@@ -1,7 +1,7 @@
 /**
  * What the website says before staff change anything. Stored in the database the first time the API starts;
  * after that only the database counts. Facts and their sources: frontend/docs/content.md.
- * `file` names a picture in initial-images/.
+ * `file` names a picture in initial-images/. Only the logo is there: staff upload all photos themselves.
  */
 const file = (name: string) => ({ file: name });
 const ELIGIBILITY = '10+2 (NEB) or an equivalent qualification. Ask the college about required subjects and grades.';
@@ -13,12 +13,12 @@ export const INITIAL: Record<string, Record<string, unknown>> = {
     searchDescription: 'Compare bachelor’s courses, read college notices and ask about admission at Janakpur Community College.',
     address: 'Janakpur, Dhanusha, Nepal', directionsUrl: '', phone: '', email: '', officeHours: '',
     facebook: 'https://www.facebook.com/janakpurcollege',
-    footerNote: 'Photos outside the gallery and notices are illustrations, not our campus.',
+    footerNote: '',
   },
   home: {
     heroTag: 'Welcome to JCC', heroTitle: 'Start your *bachelor’s* degree in Janakpur',
     heroText: 'Study information technology, agriculture or social work at Janakpur Community College.',
-    heroImage: file('hero.webp'), coursesButton: 'See courses',
+    heroImage: null, coursesButton: 'See courses',
     noticesTitle: 'Notice board', noticesEmpty: 'No notices right now. New notices will appear here.',
     coursesTag: 'Our courses', coursesTitle: 'Three *courses* to choose from', coursesText: 'Open one to see what you study, how long it takes and who can apply.',
     galleryTag: 'Gallery', galleryTitle: 'Campus *photos*',
@@ -31,7 +31,7 @@ export const INITIAL: Record<string, Record<string, unknown>> = {
       { icon: 'people', title: 'Open to ask', text: 'Not sure which course fits? Send a question before you decide.' },
     ],
     note: 'You can join after 10+2 (NEB) or an equivalent qualification. Subjects and grades differ by course.', button: 'About the college',
-    photoTall: file('students.webp'), photoRound: file('group.webp'), photoWide: file('classroom.webp'), badge: 'Founded in 2022',
+    photoTall: null, photoRound: null, photoWide: null, badge: 'Founded in 2022',
   },
   facts: {
     items: [
@@ -40,21 +40,21 @@ export const INITIAL: Record<string, Record<string, unknown>> = {
       { icon: 'cap', value: '10+2', label: 'Needed to join' },
       { icon: 'calendar', value: '2022', label: 'Year founded' },
     ],
-    image: file('library.webp'),
+    image: null,
   },
   courses: {
     items: [
       {
         slug: 'information-technology', name: 'Bachelor of Information Technology', about: 'Software, networks and computer systems, with project work.',
-        duration: '4 years', entry: 'After 10+2', eligibility: ELIGIBILITY, schedule: '', level: 'Bachelor’s', icon: 'code', image: file('information-technology.webp'),
+        duration: '4 years', entry: 'After 10+2', eligibility: ELIGIBILITY, schedule: '', level: 'Bachelor’s', icon: 'code', image: null,
       },
       {
         slug: 'agriculture', name: 'B.Sc. Agriculture', about: 'Crops, soil and farm management, with field and lab work.',
-        duration: '4 years', entry: 'After 10+2', eligibility: ELIGIBILITY, schedule: '', level: 'Bachelor’s', icon: 'sprout', image: file('agriculture.webp'),
+        duration: '4 years', entry: 'After 10+2', eligibility: ELIGIBILITY, schedule: '', level: 'Bachelor’s', icon: 'sprout', image: null,
       },
       {
         slug: 'social-work', name: 'Bachelor of Social Work', about: 'Community development and social support, with fieldwork.',
-        duration: '', entry: 'After 10+2', eligibility: ELIGIBILITY, schedule: '', level: 'Bachelor’s', icon: 'people', image: file('social-work.webp'),
+        duration: '', entry: 'After 10+2', eligibility: ELIGIBILITY, schedule: '', level: 'Bachelor’s', icon: 'people', image: null,
       },
     ],
     askButton: 'Ask about this course', unknown: 'Ask the college', sharedTitle: 'The same for *every course*',
@@ -66,8 +66,8 @@ export const INITIAL: Record<string, Record<string, unknown>> = {
       { icon: 'send', title: 'Send your question', text: 'Ask about eligibility, documents, fees or dates.' },
       { icon: 'phone', title: 'Hear from the college', text: 'Staff use your details only to contact you about admission.' },
     ],
-    formNote: 'This form is a request for follow-up. It does not enroll you or hold a place.', stepsImage: file('lecture.webp'),
-    panelTitle: 'Questions about joining?', panelText: 'Send your question with a phone number and the college can contact you.', panelImage: file('library.webp'),
+    formNote: 'This form is a request for follow-up. It does not enroll you or hold a place.', stepsImage: null,
+    panelTitle: 'Questions about joining?', panelText: 'Send your question with a phone number and the college can contact you.', panelImage: null,
   },
   faq: {
     items: [
@@ -82,9 +82,9 @@ export const INITIAL: Record<string, Record<string, unknown>> = {
     tag: 'FAQ', title: 'Common *questions*', text: 'Short answers about courses, admission and notices.',
     panelTitle: 'Your question is not here?', panelText: 'Send it to the college with your phone number.',
   },
-  contact: { tag: 'Get in touch', title: 'Ask about *admission*', image: file('students.webp') },
+  contact: { tag: 'Get in touch', title: 'Ask about *admission*', image: null },
   pages: {
-    banner: file('library.webp'), signInImage: file('lecture.webp'), signInText: 'Notices, photos and admission inquiries in one place.',
+    banner: null, signInImage: null, signInText: 'Notices, photos and admission inquiries in one place.',
     items: [
       ['courses', 'Courses', 'Courses', 'See what each course covers, how long it takes and who can apply.', 'Compare the bachelor’s courses at Janakpur Community College by duration and eligibility.'],
       ['notices', 'Notices', 'Notices', 'Admission, exam, event and general notices from the college.', 'Search general, admission, exam and event notices from Janakpur Community College.'],

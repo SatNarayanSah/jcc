@@ -34,6 +34,15 @@ describe('schema', () => {
     assert.deepEqual(pending.upQueries.map((entry) => entry.query), []);
     assert.deepEqual(server.tablesAfterRevert, ['migrations'], 'reverting leaves only the migration log');
   });
+
+  it('recovers when the migration log was emptied but the tables were not', () => {
+    const { untouched, restored, applied, log, refusal, afterRefusal } = server.lostLog;
+    const all = ['InitialSchema1766500000000', 'NoticeDocuments1766600000000', 'SiteContent1766700000000'];
+    assert.deepEqual(untouched, [], 'a complete log stays as it is');
+    assert.deepEqual([restored, applied, log], [all.slice(0, 2), all.slice(2), all]);
+    assert.match(refusal, /missing: documents\.pages/);
+    assert.deepEqual(afterRefusal, []);
+  });
 });
 
 describe('authentication', () => {
@@ -385,10 +394,10 @@ describe('website content', () => {
     const service = server.app.get(ContentService);
     await service.setUp();
     const files = await readdir(server.storageDir);
-    const { college, home, courses, about, contact } = (await visitor.get('/content')).body;
+    const { college, home, courses } = (await visitor.get('/content')).body;
     assert.equal(courses.items.length, 3);
-    assert.equal(about.photoTall.id, contact.image.id, 'one picture, used twice, is stored once');
-    for (const image of [college.logo, home.heroImage, courses.items[0].image]) assert.equal((await visitor.get(imagePath(image))).status, 200);
+    assert.equal((await visitor.get(imagePath(college.logo))).status, 200);
+    assert.deepEqual([home.heroImage, courses.items[0].image], [null, null], 'staff add the photos');
 
     await save('home', await open('home'), { heroTag: 'Changed' });
     await service.setUp();
@@ -398,21 +407,25 @@ describe('website content', () => {
 
   it('replaces a picture everywhere it is used, and keeps used pictures from cleanup', async () => {
     const { MediaService } = await import('../src/media/media.service.js');
-    const old = (await open('home')).data.heroImage;
+    const { body: old } = await admin.upload(png);
+    await save('home', await open('home'), { heroImage: { id: old.id } });
+    await save('about', await open('about'), { photoTall: { id: old.id } });
+    await save('contact', await open('contact'), { image: { id: old.id } });
     const { body: image } = await admin.upload(png);
     assert.equal((await visitor.get(imagePath(image))).status, 404, 'private until it is saved');
     const saved = await save('home', await open('home'), { heroImage: { id: image.id, altText: 'Students outside' } });
     assert.equal(saved.status, 200);
     assert.equal((await visitor.get('/content')).body.home.heroImage.altText, 'Students outside');
     assert.equal((await visitor.get(imagePath(image))).status, 200);
-    assert.equal((await admin.get(imagePath(old))).status, 404, 'the replaced picture is gone');
     assert.equal((await admin.delete(`/admin/media/${image.id}`)).status, 409, 'in use');
     await server.app.get(MediaService).cleanUp(new Date(Date.now() + 1000));
     assert.equal((await visitor.get(imagePath(image))).status, 200);
 
     const about = await open('about');
     await save('about', about, { photoTall: null });
-    assert.equal((await visitor.get(imagePath(about.data.photoTall))).status, 200, 'the contact page still uses it');
+    assert.equal((await visitor.get(imagePath(old))).status, 200, 'the contact page still uses it');
+    await save('contact', await open('contact'), { image: null });
+    assert.equal((await admin.get(imagePath(old))).status, 404, 'gone once nothing uses it');
     await save('home', await open('home'), { heroImage: null });
     assert.equal((await admin.get(imagePath(image))).status, 404);
   });

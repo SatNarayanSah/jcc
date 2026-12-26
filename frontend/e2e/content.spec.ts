@@ -6,22 +6,28 @@ import { png, visitor as guest } from './support';
 
 test('staff change words and a picture, and visitors see them at once', async ({ page, browser }) => {
   const visitor = await guest(browser);
-  await visitor.goto('/');
   const photo = visitor.locator('main img').first();
-  const before = await photo.getAttribute('src');
-  expect(before).toMatch(/^\/api\/v1\/media\//);
 
   await page.goto('/admin');
   await page.getByRole('navigation').getByRole('link', { name: 'Website', exact: true }).click();
   await page.getByRole('link', { name: 'Homepage' }).click();
   await page.getByLabel('Small line above the heading').fill('Hello from Janakpur');
-  await page.getByLabel('Large photo: replace with').setInputFiles({ name: 'new.png', mimeType: 'image/png', buffer: png(1600, 900, [0, 78, 36]) });
+  await page.getByLabel('Large photo: choose a picture').setInputFiles({ name: 'first.png', mimeType: 'image/png', buffer: png(1600, 900, [0, 78, 36]) });
   await expect(page.getByText('You have changes that are not saved yet.')).toBeVisible();
   await page.getByRole('button', { name: 'Save changes' }).click();
   await expect(page.getByText('Saved. The website shows it now.')).toBeVisible();
 
-  await visitor.reload();
+  await visitor.goto('/');
   await expect(visitor.getByText('Hello from Janakpur')).toBeVisible();
+  const before = await photo.getAttribute('src');
+  expect(before).toMatch(/^\/api\/v1\/media\//);
+  expect((await visitor.request.get(before!)).status()).toBe(200);
+
+  await page.getByLabel('Large photo: replace with').setInputFiles({ name: 'second.png', mimeType: 'image/png', buffer: png(1600, 900, [222, 96, 12]) });
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page.getByText('You have changes that are not saved yet.')).toHaveCount(0);
+  await expect(page.getByText('Saved. The website shows it now.')).toBeVisible();
+  await visitor.reload();
   const after = await photo.getAttribute('src');
   expect(after).not.toBe(before);
   expect((await visitor.request.get(after!)).status()).toBe(200);

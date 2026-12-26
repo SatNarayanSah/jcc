@@ -43,5 +43,5 @@ Reviewed 23 December 2026. Published facts are in the database; staff change the
 ## Decisions for the college
 
 1. Confirm or correct everything above.
-2. Supply campus photos the college may publish, with permission from the people shown. They should also replace the illustration photos, under **Website** in the staff area.
+2. Supply campus photos the college may publish, with permission from the people shown. Add them under **Website** in the staff area; the site starts without photos.
 3. Decide how long to keep admission inquiries.

@@ -43,7 +43,7 @@ The only colours are those in the logo: green `#004E24`, orange `#DE600C` and wh
 
 Differences from the theme, on purpose: the four cards over the banner are the live notice board; and the student counts, prices, ratings, teachers and testimonials are left out because the college has not supplied any.
 
-The first photos, stored from `backend/initial-images`, are free-licence pictures from Unsplash and do not show the college. The footer says so; change that note once real photos replace them. Nothing moves on its own; menus and the photo viewer animate when opened, and not when the visitor asks for reduced motion.
+The site starts with only the logo. Staff add every photo under **Website**; without one, a page shows plain green instead. Nothing moves on its own; menus and the photo viewer animate when opened, and not when the visitor asks for reduced motion.
 
 ## Page length at the same window size
 
