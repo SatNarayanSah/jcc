@@ -3,11 +3,13 @@
 import { type FormEvent, useState } from 'react';
 import { publicPost, type RequestError } from '@/lib/client-api';
 import { Field, focusFirstError, FormMessage } from '../field';
+import { EyeIcon, EyeOffIcon } from '../icons';
 
 export function LoginForm({ notice }: { notice: string }) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState('');
   const [pending, setPending] = useState(false);
+  const [visible, setVisible] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -43,7 +45,20 @@ export function LoginForm({ notice }: { notice: string }) {
         {(control) => <input {...control} type="email" autoComplete="username" required maxLength={254} className="input" />}
       </Field>
       <Field name="password" label="Password" error={errors.password}>
-        {(control) => <input {...control} type="password" autoComplete="current-password" required maxLength={200} className="input" />}
+        {(control) => (
+          <div className="relative">
+            <input
+              {...control} type={visible ? 'text' : 'password'} autoComplete="current-password" required maxLength={200}
+              autoCapitalize="none" autoCorrect="off" spellCheck={false} className="input pr-12"
+            />
+            <button
+              type="button" onClick={() => setVisible(!visible)} aria-label={visible ? 'Hide password' : 'Show password'}
+              className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-lg text-muted hover:text-ink"
+            >
+              {visible ? <EyeOffIcon /> : <EyeIcon />}
+            </button>
+          </div>
+        )}
       </Field>
       <button type="submit" disabled={pending} className="btn btn-primary w-full text-lg">{pending ? 'Signing in…' : 'Sign in'}</button>
     </form>

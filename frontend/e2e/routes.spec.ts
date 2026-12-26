@@ -43,7 +43,7 @@ test('private pages and data are closed to visitors, and signing out closes them
   expect((await page.request.get('/api/v1/admin/inquiries')).status()).toBe(401);
 
   await page.getByLabel('Email').fill(STAFF.email);
-  await page.getByLabel('Password').fill(STAFF.password);
+  await page.getByLabel('Password', { exact: true }).fill(STAFF.password);
   await page.getByRole('button', { name: 'Sign in' }).click();
   await page.getByRole('navigation', { name: 'Staff' }).getByRole('link', { name: 'Inquiries' }).click();
   await expect(page.getByRole('heading', { name: 'Inquiries' })).toBeVisible();

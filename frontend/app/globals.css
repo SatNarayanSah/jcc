@@ -43,6 +43,8 @@
 @layer base {
   html { scroll-padding-top: 5rem; }
   body { background: var(--color-paper); color: var(--color-ink); }
+  /* Edge adds its own eye button; the sign-in page has one already. */
+  input::-ms-reveal { display: none; }
   h1, h2, h3 { text-wrap: balance; overflow-wrap: anywhere; }
   button, summary, [type='checkbox'], [type='file'] { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
