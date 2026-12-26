@@ -154,8 +154,9 @@ export class ContentService {
     return { ...section, icons: ICONS, version, data };
   }
 
-  listForStaff() {
-    return SECTIONS.map(({ key, title, description }) => ({ key, title, description }));
+  /** Every section with its form and values, for the page editor. */
+  async listForStaff() {
+    return (await this.load(SECTIONS)).map(({ section, version, data }) => ({ ...section, icons: ICONS, version, data }));
   }
 
   async save(key: string, version: unknown, input: unknown) {

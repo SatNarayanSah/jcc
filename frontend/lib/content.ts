@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { cache } from 'react';
 import { apiGet, orNull } from './api';
+import { pageInfo, type PageSlug } from './site';
 import type { SiteContent } from './types';
 
 /** All website text and pictures, read once per page load. Null when the API does not answer. */
@@ -17,10 +18,6 @@ export async function requireSite(): Promise<SiteContent> {
   return site;
 }
 
-export type PageSlug = 'courses' | 'notices' | 'gallery' | 'about' | 'faq' | 'contact' | 'admissions';
-export const pageInfo = (site: SiteContent, slug: PageSlug) =>
-  site.pages.items.find((page) => page.slug === slug) ?? { slug, menu: slug, title: slug, text: '', description: '' };
-
 export async function pageMetadata(slug: PageSlug): Promise<Metadata> {
   const site = await getSite();
   const alternates = { canonical: `/${slug}` };
@@ -28,6 +25,3 @@ export async function pageMetadata(slug: PageSlug): Promise<Metadata> {
   const { title, description } = pageInfo(site, slug);
   return { title, description, alternates };
 }
-
-export const telephone = (phone: string) => `tel:${phone.replace(/[^+\d]/g, '')}`;
-export const courseLink = (slug: string) => `/courses?course=${slug}#${slug}`;

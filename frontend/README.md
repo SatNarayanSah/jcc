@@ -42,9 +42,9 @@ Pass `value` and `onChange` instead of `defaultValue` to control it yourself.
 
 ## Changing words and pictures
 
-Sign in at `/admin` and open **Website**. All words, courses, questions, contact details and pictures, the logo included, are in the database and show on the next page load; nothing is rebuilt. An empty contact detail is hidden, and an unknown course detail says "Ask the college". Record where a fact came from in `docs/content.md`.
+Sign in at `/admin` and open **Website**: choose a page, then click anything in the preview, or choose a part in the list. The preview is the real page and changes while you type; visitors see it after **Save changes**. **Courses** is the same editor for adding, changing, reordering and deleting courses. All words, courses, questions, contact details and pictures, the logo included, are in the database and show on the next page load; nothing is rebuilt. An empty contact detail is hidden, and an unknown course detail says "Ask the college". Record where a fact came from in `docs/content.md`.
 
-Pages read this through `requireSite()` in `lib/content.ts`. Fields are described once, in `backend/src/content/content.schema.ts`; the staff forms are built from that. To add a field, add it there, in `content.initial.ts` and in `lib/types.ts`. Do not put pictures or college text in this folder.
+Pages read this through `requireSite()` in `lib/content.ts`. Fields are described once, in `backend/src/content/content.schema.ts`; the staff forms are built from that. To add a field, add it there, in `content.initial.ts`, in `lib/types.ts` and to a part in `lib/website-parts.ts`, and mark the element that shows it with `edit('section.field')` so it can be clicked in the preview. Pages are drawn by `components/views`, which the site and the preview share. Do not put pictures or college text in this folder.
 
 ## Production
 

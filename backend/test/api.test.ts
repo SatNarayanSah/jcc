@@ -457,6 +457,24 @@ describe('website content', () => {
     assert.ok((await save('pages', pages, { items: pages.data.items.slice(1) })).body.fieldErrors.items, 'fixed pages stay');
   });
 
+  it('keeps every detail of a course, and leaves courses saved by an earlier version whole', async () => {
+    const page = await open('courses');
+    assert.equal(page.data.items[0].subjects, '');
+    const details = { overview: 'One\n\nTwo', affiliation: 'A university', seats: '40', fees: 'Ask', subjects: 'Maths\nPhysics', careers: 'Teacher' };
+    const saved = await save('courses', page, { items: [{ ...page.data.items[0], ...details }, ...page.data.items.slice(1)] });
+    assert.equal(saved.status, 200);
+    const [first] = (await visitor.get('/content')).body.courses.items;
+    assert.deepEqual(Object.fromEntries(Object.keys(details).map((name) => [name, first[name]])), details);
+
+    const old = saved.body.data.items.map(({ slug, name }: Body) => ({ slug, name }));
+    await server.db.query("UPDATE site_content SET data = $1 WHERE key = 'courses'", [JSON.stringify({ items: old, sharedTitle: 'gone' })]);
+    const after = await open('courses');
+    assert.deepEqual([after.data.items[0].name, after.data.items[0].subjects, after.data.sharedTitle], [first.name, '', undefined]);
+    assert.equal((await save('courses', saved.body)).status, 200, 'put back');
+    const all = (await admin.get('/admin/content')).body;
+    assert.ok(all.length === 9 && all.every((section: Body) => section.fields && section.data && section.version >= 0));
+  });
+
   it('names every problem and changes nothing', async () => {
     const faq = await open('faq');
     const [question] = faq.data.items;

@@ -107,8 +107,8 @@ Inquiry limits: name 2 to 100 characters, phone 7 to 15 digits with `+ ( ) - .` 
 | `POST /admin/gallery` | `{ mediaId, caption?, visible? }`. New photos go first |
 | `PATCH`, `DELETE /admin/gallery/:id` | PATCH takes `caption`, `visible`, `altText` |
 | `PUT /admin/gallery/order` | `{ ids }`: those photos trade places among themselves; others stay put |
-| `GET /admin/content` | The sections: `key, title, description` |
-| `GET /admin/content/:key` | One section: its `fields`, `version` and `data` |
+| `GET /admin/content` | Every section: `key, title, fields, icons, version, data` |
+| `GET /admin/content/:key` | One section, the same way |
 | `PUT /admin/content/:key` | `{ version, data }` with every field. Images are `{ id, altText? }` or `null`. Problems are named by path, such as `items.0.name`. Replaced pictures are deleted when nothing else uses them |
 | `GET /admin/inquiries` | Optional `status` = `new`, `contacted`, `closed`. Newest first |
 | `POST /admin/inquiries/search` | `{ q?, status?, page?, pageSize? }`. Name or phone; kept out of the address on purpose |

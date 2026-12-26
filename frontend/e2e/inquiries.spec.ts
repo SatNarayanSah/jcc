@@ -5,6 +5,7 @@ test('a course question reaches the inbox once, survives failures, and can be wo
   const student = await visitor(browser);
   const name = `Test Student ${Date.now()}`;
   await student.goto('/courses');
+  await student.getByRole('navigation', { name: 'Courses' }).getByRole('link', { name: 'B.Sc. Agriculture' }).click();
   await student.getByRole('link', { name: /Ask about this course.*Agriculture/ }).click();
   const course = student.getByRole('combobox', { name: 'Course you are interested in' });
   await expect(course).toHaveText('B.Sc. Agriculture');

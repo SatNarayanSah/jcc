@@ -2,7 +2,7 @@ import type { NextConfig } from 'next';
 
 const dev = process.env.NODE_ENV === 'development';
 
-const csp = [
+const csp = (framedBy: string) => [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ''}`,
   "style-src 'self' 'unsafe-inline'",
@@ -11,7 +11,7 @@ const csp = [
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
-  "frame-ancestors 'none'",
+  `frame-ancestors ${framedBy}`,
 ].join('; ');
 
 const config: NextConfig = {
@@ -25,11 +25,13 @@ const config: NextConfig = {
         // API replies bring their own security headers.
         source: '/((?!api/v1/).*)',
         headers: [
-          { key: 'Content-Security-Policy', value: csp },
+          { key: 'Content-Security-Policy', value: csp("'none'") },
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
         ],
       },
+      // The website editor shows this page in a frame. A later rule wins.
+      { source: '/admin/preview', headers: [{ key: 'Content-Security-Policy', value: csp("'self'") }] },
       {
         source: '/admin/:path*',
         headers: [

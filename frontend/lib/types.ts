@@ -38,14 +38,17 @@ export interface Identity { admin: { id: string; email: string }; csrfToken: str
 /** Website text and pictures. The backend's content.schema.ts describes the same shape for the staff forms. */
 export type IconName = 'book' | 'cap' | 'calendar' | 'clock' | 'code' | 'mail' | 'people' | 'phone' | 'place' | 'question' | 'send' | 'sprout';
 export interface Course {
-  slug: string; name: string; about: string; duration: string; entry: string; eligibility: string; schedule: string;
+  slug: string; name: string; about: string; overview: string; duration: string; entry: string; eligibility: string; schedule: string;
+  affiliation: string; seats: string; fees: string;
+  /** One on each line. */
+  subjects: string; careers: string;
   level: string; icon: IconName; image: ImageInfo | null;
 }
 export interface Point { icon: IconName; title: string; text: string }
 /** Empty text means "leave it out". Titles may hold *one or more words* in stars, which are highlighted. */
 export interface SiteContent {
   college: {
-    name: string; shortName: string; logo: ImageInfo | null; description: string; searchDescription: string; address: string;
+    name: string; logo: ImageInfo | null; description: string; searchDescription: string; address: string;
     directionsUrl: string; phone: string; email: string; officeHours: string; facebook: string; footerNote: string;
   };
   home: {
@@ -57,7 +60,7 @@ export interface SiteContent {
     photoTall: ImageInfo | null; photoRound: ImageInfo | null; photoWide: ImageInfo | null;
   };
   facts: { items: { icon: IconName; value: string; label: string }[]; image: ImageInfo | null };
-  courses: { items: Course[]; askButton: string; unknown: string; sharedTitle: string };
+  courses: { items: Course[]; askButton: string; unknown: string; };
   admission: {
     button: string; stepsTag: string; stepsTitle: string; stepsText: string; formTitle: string; steps: Point[]; formNote: string; stepsImage: ImageInfo | null;
     panelTitle: string; panelText: string; panelImage: ImageInfo | null;
@@ -74,7 +77,6 @@ export interface ContentField {
   name: string; label: string; kind: 'line' | 'text' | 'title' | 'email' | 'phone' | 'url' | 'link' | 'icon' | 'image' | 'list' | 'key';
   hint?: string; group?: string; max?: number; required?: boolean; fields?: ContentField[]; itemName?: string; maxItems?: number; fixed?: boolean;
 }
-export interface ContentSectionInfo { key: string; title: string; description: string }
-export interface ContentSection extends ContentSectionInfo {
-  path: string; fields: ContentField[]; icons: IconName[]; version: number; data: Record<string, unknown>;
+export interface ContentSection {
+  key: string; title: string; fields: ContentField[]; icons: IconName[]; version: number; data: Record<string, unknown>;
 }

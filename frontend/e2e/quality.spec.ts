@@ -3,7 +3,7 @@ import { expect, type Page, test } from '@playwright/test';
 import { staffPost, visitor } from './support';
 
 const PUBLIC = ['/', '/courses', '/notices', '/gallery', '/admissions?course=agriculture', '/about', '/faq', '/contact', '/nope'];
-const STAFF_PAGES = ['/admin', '/admin/notices', '/admin/notices/new', '/admin/gallery', '/admin/inquiries', '/admin/website', '/admin/website/college'];
+const STAFF_PAGES = ['/admin', '/admin/notices', '/admin/notices/new', '/admin/gallery', '/admin/inquiries', '/admin/courses', '/admin/website'];
 const WIDTHS = [320, 390, 768, 1366, 1440];
 let noticePath = '';
 let inquiryPath = '';
@@ -135,9 +135,8 @@ test('course links open that course, and notice categories take one tap', async 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   await page.getByRole('main').getByRole('link', { name: 'Bachelor of Social Work' }).click();
-  await expect(page.locator('details#social-work')).toHaveAttribute('open', '');
-  await expect(page.locator('details[open]')).toHaveCount(1);
-  await expect(page.locator('details#social-work')).toBeInViewport();
+  await expect(page.getByRole('article', { name: 'Bachelor of Social Work' })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Courses' }).getByRole('link', { name: 'Bachelor of Social Work' })).toHaveAttribute('aria-current', 'true');
 
   await page.goto('/notices?q=Averyvery');
   await page.getByRole('navigation', { name: 'Notice categories' }).getByRole('link', { name: 'Exam' }).click();

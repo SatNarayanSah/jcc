@@ -4,13 +4,13 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { RequestError, staffSend } from '@/lib/client-api';
 import { Disclosure } from '../disclosure';
-import { CloseIcon, ExternalIcon, HomeIcon, InboxIcon, MenuIcon, NoticeIcon, PencilIcon, PhotoIcon, SignOutIcon } from '../icons';
+import { BookIcon, CloseIcon, ExternalIcon, HomeIcon, InboxIcon, MenuIcon, NoticeIcon, PencilIcon, PhotoIcon, SignOutIcon } from '../icons';
 import { NavLink } from '../nav-link';
 
 const LINKS = [
   ['/admin', 'Dashboard', HomeIcon], ['/admin/notices', 'Notices', NoticeIcon],
   ['/admin/gallery', 'Gallery', PhotoIcon], ['/admin/inquiries', 'Inquiries', InboxIcon],
-  ['/admin/website', 'Website', PencilIcon],
+  ['/admin/courses', 'Courses', BookIcon], ['/admin/website', 'Website', PencilIcon],
 ] as const;
 const item = 'flex min-h-11 w-full items-center gap-3 px-4 font-bold leaf-[1.375rem] transition-colors duration-150 text-white hover:bg-white/15 aria-[current=page]:bg-white aria-[current=page]:text-forest';
 
@@ -42,7 +42,7 @@ function Items() {
 
 export function AdminNav({ email }: { email: string }) {
   return (
-    <header className="on-dark bg-forest text-white lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-60 lg:flex-col lg:shrink-0 lg:overflow-y-auto">
+    <header aria-label="Staff area" className="on-dark bg-forest text-white lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-60 lg:flex-col lg:shrink-0 lg:overflow-y-auto">
       <div className="relative flex min-h-15 items-center justify-between gap-3 px-4 lg:block lg:px-5 lg:pt-4">
         <div className="min-w-0">
           <p className="font-head text-2xl font-black leading-tight">JCC staff area</p>

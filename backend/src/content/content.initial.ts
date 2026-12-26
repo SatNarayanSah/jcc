@@ -8,7 +8,7 @@ const ELIGIBILITY = '10+2 (NEB) or an equivalent qualification. Ask the college 
 
 export const INITIAL: Record<string, Record<string, unknown>> = {
   college: {
-    name: 'Janakpur Community College', shortName: 'JCC', logo: file('logo.png'),
+    name: 'Janakpur Community College', logo: file('logo.png'),
     description: 'Bachelor’s courses in information technology, agriculture and social work.',
     searchDescription: 'Compare bachelor’s courses, read college notices and ask about admission at Janakpur Community College.',
     address: 'Janakpur, Dhanusha, Nepal', directionsUrl: '', phone: '', email: '', officeHours: '',
@@ -57,7 +57,7 @@ export const INITIAL: Record<string, Record<string, unknown>> = {
         duration: '', entry: 'After 10+2', eligibility: ELIGIBILITY, schedule: '', level: 'Bachelor’s', icon: 'people', image: null,
       },
     ],
-    askButton: 'Ask about this course', unknown: 'Ask the college', sharedTitle: 'The same for *every course*',
+    askButton: 'Ask about this course', unknown: 'Ask the college',
   },
   admission: {
     button: 'Ask about admission', stepsTag: 'Admission', stepsTitle: 'Ask first, then *decide*', stepsText: 'Three steps, with no account and no payment.', formTitle: 'How it *works*',
