@@ -9,7 +9,7 @@ export default async function PanelLayout({ children }: { children: ReactNode })
     <div className="min-h-dvh lg:flex">
       <SkipLink />
       <AdminNav email={admin.email} />
-      <main id="main" tabIndex={-1} className="min-w-0 flex-1 px-4 py-6 outline-none lg:px-10 lg:py-9">
+      <main id="main" tabIndex={-1} className="min-w-0 flex-1 px-4 py-4 outline-none lg:px-7 lg:py-5">
         <div className="mx-auto max-w-[1160px]">{children}</div>
       </main>
     </div>

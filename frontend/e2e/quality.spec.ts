@@ -95,20 +95,21 @@ test('menus work by keyboard', async ({ browser }) => {
   await page.keyboard.press('Enter');
   await expect(page.locator('#main')).toBeFocused();
 
-  const college = page.getByRole('button', { name: 'College' });
-  await college.focus();
-  await page.keyboard.press('Enter');
-  await expect(college).toHaveAttribute('aria-expanded', 'true');
+  const main = page.getByRole('navigation', { name: 'Main' });
+  await main.getByRole('link', { name: 'About', exact: true }).focus();
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'About', exact: true })).toBeFocused();
-  await page.keyboard.press('Escape');
-  await expect(college).toBeFocused();
-  await expect(college).toHaveAttribute('aria-expanded', 'false');
+  await expect(main.getByRole('link', { name: 'FAQ' })).toBeFocused();
 
   await page.setViewportSize({ width: 320, height: 640 });
-  await page.getByRole('button', { name: 'Menu' }).click();
+  const menu = page.getByRole('button', { name: 'Menu' });
+  await menu.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('button', { name: 'Close' })).toHaveAttribute('aria-expanded', 'true');
+  await page.keyboard.press('Tab');
+  await expect(main.getByRole('link', { name: 'Courses' })).toBeFocused();
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('button', { name: 'Menu' })).toBeFocused();
+  await expect(menu).toBeFocused();
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
   await page.getByRole('button', { name: 'Menu' }).click();
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Gallery' }).click();
   await expect(page).toHaveURL(/\/gallery$/);
@@ -117,10 +118,12 @@ test('menus work by keyboard', async ({ browser }) => {
 
 test('reduced motion removes movement', async ({ browser }) => {
   const page = await visitor(browser);
+  await page.setViewportSize({ width: 390, height: 844 });
   const animation = async () => {
     await page.goto('/');
-    await page.getByRole('button', { name: 'College' }).click();
-    return page.getByRole('link', { name: 'FAQ' }).first().evaluate((link) => getComputedStyle(link.parentElement!).animationName);
+    await page.getByRole('button', { name: 'Menu' }).click();
+    return page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'FAQ' })
+      .evaluate((link) => getComputedStyle(link.parentElement!).animationName);
   };
   expect(await animation()).toBe('rise');
   await page.emulateMedia({ reducedMotion: 'reduce' });

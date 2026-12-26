@@ -38,7 +38,7 @@ export function LoginForm({ notice }: { notice: string }) {
   }
 
   return (
-    <form noValidate onSubmit={submit} className="space-y-5">
+    <form noValidate onSubmit={submit} className="space-y-3">
       {notice && !message && <p role="status" className="rounded-lg bg-leaf p-3">{notice}</p>}
       <FormMessage>{message}</FormMessage>
       <Field name="email" label="Email" error={errors.email}>

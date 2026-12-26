@@ -2,29 +2,51 @@ import Link from 'next/link';
 import { type Course, courses } from '@/lib/college';
 
 export const COURSE_COLOURS: Record<Course['art'], string> = {
-  technology: 'bg-rust text-white', agriculture: 'bg-sun text-forest-deep', community: 'bg-mint text-forest-deep',
+  technology: 'bg-fern text-white', agriculture: 'bg-mint text-forest-deep', community: 'bg-flame text-forest-deep',
 };
 
 export const CourseArt = ({ course, className }: { course: Course; className?: string }) => (
-  <img src={`/art/${course.art}.svg`} alt="" width={420} height={420} loading="lazy" className={className} />
+  <img src={`/art/${course.art}.svg`} alt="" width={240} height={240} className={className} />
 );
 
-/** The three courses as painted panels, edge to edge. Each opens that course on the comparison page. */
-export function CoursePanels({ heading: Heading = 'h3' }: { heading?: 'h2' | 'h3' }) {
+const courseHref = (course: Course) => `/courses?course=${course.slug}#${course.slug}`;
+
+/** The three courses as solid tiles. Each opens that course on the comparison page. */
+export function CourseTiles() {
   return (
-    <ul className="grid md:grid-cols-3">
+    <ul className="grid gap-2 sm:grid-cols-3">
       {courses.map((course) => (
-        <li key={course.slug} className={`group relative grid grid-cols-[1fr_7.5rem] items-center gap-4 px-4 py-6 md:flex md:flex-col md:items-start md:px-6 md:pb-8 md:pt-10 lg:px-10 ${COURSE_COLOURS[course.art]}`}>
-          <CourseArt course={course} className="order-last h-auto w-full transition-transform duration-300 ease-out motion-safe:pointer-fine:group-hover:scale-[1.04] md:order-none md:mx-auto md:max-w-72" />
-          <div className="flex h-full flex-col items-start justify-center md:mt-4 md:w-full md:justify-start">
-            <Heading className="text-2xl font-bold leading-tight lg:text-[1.75rem]">
-              <Link href={`/courses?course=${course.slug}#${course.slug}`} className="after:absolute after:inset-0 focus-visible:outline-current">{course.name}</Link>
-            </Heading>
-            <p className="mt-2 max-w-[38ch] md:text-lg">{course.about}</p>
-            <p className="mt-3 font-semibold underline decoration-2 underline-offset-4 md:mt-auto md:pt-4">
-              {course.duration ? `${course.duration}, see details` : 'See details'}
-            </p>
+        <li
+          key={course.slug}
+          className={`page group relative flex items-center gap-3 focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-ember max-sm:flex-row-reverse sm:flex-col sm:items-stretch ${COURSE_COLOURS[course.art]}`}
+        >
+          <CourseArt course={course} className="size-16 shrink-0 max-sm:my-2 max-sm:mr-6 sm:h-auto sm:w-full sm:p-4 sm:pb-0" />
+          <div className="flex flex-1 flex-col px-4 py-2 sm:py-3">
+            <h2 className="text-lg font-bold leading-[1.1] lg:text-[1.375rem]">
+              <Link href={courseHref(course)} className="decoration-2 underline-offset-4 outline-none after:absolute after:inset-0 group-hover:underline">{course.name}</Link>
+            </h2>
+            <p className="font-medium sm:mt-auto sm:pt-1">{course.duration ?? 'See details'}</p>
           </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** The same courses as a list, for pages where they are not the main subject. */
+export function CourseRows() {
+  return (
+    <ul className="panel divide-y divide-line overflow-hidden">
+      {courses.map((course) => (
+        <li key={course.slug} className="group relative flex items-center gap-3 pr-3 sm:gap-4">
+          <span className={`flex shrink-0 items-center self-stretch p-2.5 ${COURSE_COLOURS[course.art]}`}><CourseArt course={course} className="size-15" /></span>
+          <div className="min-w-0 flex-1 py-2">
+            <h3 className="text-lg font-semibold leading-tight text-forest">
+              <Link href={courseHref(course)} className="decoration-ember decoration-2 underline-offset-4 after:absolute after:inset-0 group-hover:underline">{course.name}</Link>
+            </h3>
+            <p>{course.about}</p>
+          </div>
+          {course.duration && <p className="shrink-0 font-semibold text-forest">{course.duration}</p>}
         </li>
       ))}
     </ul>

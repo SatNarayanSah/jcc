@@ -33,10 +33,10 @@ export default async function Notices({ searchParams }: PageProps<'/notices'>) {
 
   return (
     <>
-      <PageHead title="Notices" art="bird">Admission, exam, event and general notices from the college.</PageHead>
-      <div className="shell pb-12 lg:pb-16">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <nav aria-label="Notice categories" className="flex flex-wrap gap-1.5 sm:gap-2">
+      <PageHead title="Notices">Admission, exam, event and general notices from the college.</PageHead>
+      <div className="shell py-4 lg:py-5">
+        <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
+          <nav aria-label="Notice categories" className="flex flex-wrap gap-1.5">
             {[['', 'All'], ...Object.entries(CATEGORY_LABELS)].map(([value, label]) => (
               <Link key={value} href={link({ category: value })} scroll={false} aria-current={value === category ? 'true' : undefined}
                 className="btn btn-secondary px-2.5 aria-[current=true]:hover:bg-forest sm:px-4 aria-[current=true]:border-forest aria-[current=true]:bg-forest aria-[current=true]:text-white">
@@ -51,12 +51,12 @@ export default async function Notices({ searchParams }: PageProps<'/notices'>) {
           </form>
         </div>
 
-        <p role="status" className="mt-5 flex min-h-11 flex-wrap items-center gap-x-3 text-lg text-muted">
+        <p role="status" className="flex min-h-11 flex-wrap items-center gap-x-3 text-muted">
           {result.total} {result.total === 1 ? 'notice' : 'notices'}{filtered && ' found'}
           {filtered && <Link href="/notices" className="link inline-flex min-h-11 items-center">Clear search</Link>}
         </p>
-        {result.items.length ? <NoticeCards notices={result.items} pictures heading="h2" /> : (
-          <p className="mt-2 rounded-md bg-leaf p-5 text-lg lg:p-7">
+        {result.items.length ? <NoticeCards notices={result.items} /> : (
+          <p className="panel-info p-4 text-lg">
             {result.total ? <>This page is empty. <Link href={hrefFor(1)} className="link">Go to the first page</Link>.</>
               : filtered ? 'Nothing matches. Try a shorter word or another category.' : 'No notices right now. New notices will appear here.'}
           </p>

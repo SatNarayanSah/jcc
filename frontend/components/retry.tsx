@@ -13,7 +13,7 @@ export function RetryNotice({ what, onRetry }: { what: string; onRetry?: () => v
   return (
     <div role="status" className="p-4">
       <p>{what} could not be loaded. Check your connection and try again.</p>
-      <button type="button" className="btn btn-secondary mt-3" disabled={pending} onClick={retry}>
+      <button type="button" className="btn btn-secondary mt-2" disabled={pending} onClick={retry}>
         {pending ? 'Trying…' : 'Try again'}
       </button>
     </div>

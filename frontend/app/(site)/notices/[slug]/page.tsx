@@ -27,17 +27,16 @@ export default async function Notice({ params }: PageProps<'/notices/[slug]'>) {
   const others = (await orNull(getNotices({ pageSize: 5 })))?.items.filter(({ id }) => id !== notice.id).slice(0, 4) ?? [];
   return (
     <>
-      <div className="band-dark" />
-      <div className="shell pb-12 pt-4 lg:pb-16">
-        <Link href="/notices" className="link inline-flex min-h-11 items-center gap-1 text-lg"><ArrowLeft /> All notices</Link>
-        <div className="mt-3 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-16">
+      <div className="shell pb-5 pt-1 lg:pb-7">
+        <Link href="/notices" className="link inline-flex min-h-11 items-center gap-1"><ArrowLeft /> All notices</Link>
+        <div className="mt-1 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-10">
           <div>
             <NoticeArticle notice={notice} />
-            <div className="mt-8 border-t border-line pt-5"><CopyLink /></div>
+            <div className="mt-5 border-t border-line pt-3"><CopyLink /></div>
           </div>
           {others.length > 0 && (
-            <aside aria-labelledby="others" className="border-t-4 border-ember pt-4">
-              <h2 id="others" className="text-2xl font-bold text-forest">More notices</h2>
+            <aside aria-labelledby="others">
+              <h2 id="others" className="mb-2 text-section font-semibold text-forest">More notices</h2>
               <NoticeRows notices={others} />
             </aside>
           )}

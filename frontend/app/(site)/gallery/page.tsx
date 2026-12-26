@@ -15,10 +15,10 @@ export default async function Gallery({ searchParams }: PageProps<'/gallery'>) {
   const result = await getGallery(pageParam((await searchParams).page), 24);
   return (
     <>
-      <PageHead title="Gallery" art="lotus">Photos from the college.</PageHead>
-      <div className="shell pb-12 lg:pb-16">
+      <PageHead title="Gallery">Photos from the college.</PageHead>
+      <div className="shell py-4 lg:py-5">
         {result.items.length ? <GalleryGrid key={result.page} photos={result.items} /> : (
-          <p className="rounded-md bg-leaf p-5 text-lg lg:p-7">
+          <p className="panel-info p-4 text-lg">
             {result.total ? <>This page is empty. <Link href="/gallery" className="link">Go to the first page</Link>.</> : 'No photos yet. Photos will appear here once the college adds them.'}
           </p>
         )}

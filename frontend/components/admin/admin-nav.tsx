@@ -11,7 +11,7 @@ const LINKS = [
   ['/admin', 'Dashboard', HomeIcon], ['/admin/notices', 'Notices', NoticeIcon],
   ['/admin/gallery', 'Gallery', PhotoIcon], ['/admin/inquiries', 'Inquiries', InboxIcon],
 ] as const;
-const item = 'flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-lg font-medium transition-colors duration-150 hover:bg-white/15 aria-[current=page]:bg-sun aria-[current=page]:text-forest-deep';
+const item = 'flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-[1.0625rem] font-medium transition-colors duration-150 hover:bg-white/15 aria-[current=page]:bg-flame aria-[current=page]:text-forest-deep';
 
 function Items() {
   const [problem, setProblem] = useState('');
@@ -31,7 +31,7 @@ function Items() {
   return (
     <>
       {LINKS.map(([href, label, Icon]) => <NavLink key={href} href={href} exact={href === '/admin'} className={item}><Icon /> {label}</NavLink>)}
-      <hr className="my-3 border-white/25" />
+      <hr className="my-2 border-white/25" />
       <Link href="/" className={item}><ExternalIcon /> View website</Link>
       <button type="button" className={item} onClick={signOut}><SignOutIcon /> Sign out</button>
       <p role="alert" className="px-3 text-sm">{problem}</p>
@@ -41,10 +41,10 @@ function Items() {
 
 export function AdminNav({ email }: { email: string }) {
   return (
-    <header className="on-dark bg-forest text-white lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-64 lg:flex-col lg:shrink-0 lg:overflow-y-auto">
-      <div className="relative flex min-h-16 items-center justify-between gap-3 px-4 lg:block lg:px-6 lg:pt-6">
+    <header className="on-dark bg-forest text-white lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-56 lg:flex-col lg:shrink-0 lg:overflow-y-auto">
+      <div className="relative flex min-h-15 items-center justify-between gap-3 px-4 lg:block lg:px-5 lg:pt-4">
         <div className="min-w-0">
-          <p className="text-xl font-bold leading-tight">JCC staff area</p>
+          <p className="font-display text-xl font-bold leading-tight">JCC staff area</p>
           <p className="truncate text-sm text-white/80">{email}</p>
         </div>
         <nav aria-label="Staff" className="lg:hidden">
@@ -56,9 +56,8 @@ export function AdminNav({ email }: { email: string }) {
           </Disclosure>
         </nav>
       </div>
-      <nav aria-label="Staff" className="hidden px-3 py-5 lg:block"><Items /></nav>
-      <img src="/art/bird.svg" alt="" width={240} height={180} className="mx-auto mt-auto hidden w-36 pb-4 lg:block lg:[@media(max-height:640px)]:hidden" />
-      <div className="band-dark hidden shrink-0 lg:block" />
+      <nav aria-label="Staff" className="hidden px-2 py-3 lg:block"><Items /></nav>
+      <div className="mt-auto hidden h-24 shrink-0 bg-[url(/art/pattern.svg)] bg-size-[18rem_12rem] lg:block lg:[@media(max-height:560px)]:hidden" />
     </header>
   );
 }

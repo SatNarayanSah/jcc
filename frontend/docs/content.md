@@ -45,4 +45,3 @@ Reviewed 23 December 2026. Published facts live in `lib/college.ts`.
 1. Confirm or correct everything above.
 2. Supply campus photos the college may publish, with permission from the people shown.
 3. Decide how long to keep admission inquiries.
-4. Approve the site drawings, which are inspired by Mithila painting, and the note about them on the About page.

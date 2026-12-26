@@ -7,14 +7,14 @@ import { describeError } from './hooks';
 
 export function AdminHead({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-      <h1 className="text-section font-bold text-forest">{title}</h1>
+    <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+      <h1 className="text-title font-bold text-forest">{title}</h1>
       {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
     </div>
   );
 }
 
-export const panel = 'rounded-md border border-line bg-white';
+export const panel = 'panel';
 
 /** Loading, failed and empty states for a list or record. */
 export function LoadState({ loading, error, onRetry, empty }: {
@@ -114,7 +114,7 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
       }}
       className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-lg overflow-y-auto rounded-lg border border-line bg-white p-4 text-ink backdrop:bg-black/50 motion-safe:animate-menu sm:p-5"
     >
-      <h2 className="mb-2 text-2xl font-bold text-forest">{title}</h2>
+      <h2 className="mb-2 text-section font-semibold text-forest">{title}</h2>
       {children}
     </dialog>
   );
@@ -145,5 +145,5 @@ export function FilterSelect({ id, label, value, options, all, onChange }: {
 }
 
 export const BackLink = ({ href, children }: { href: string; children: ReactNode }) => (
-  <Link href={href} className="link mb-2 inline-flex min-h-11 items-center">{children}</Link>
+  <Link href={href} className="link inline-flex min-h-11 items-center">{children}</Link>
 );

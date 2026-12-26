@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { AskPanel } from '@/components/admission-steps';
 import { ExternalIcon } from '@/components/icons';
 import { PageHead } from '@/components/site-shell';
 import { college } from '@/lib/college';
@@ -22,28 +22,26 @@ export default function Contact() {
 
   return (
     <>
-      <PageHead title="Contact the college" art="fish">Choose whichever way suits you.</PageHead>
-      <div className="shell pb-12 lg:pb-16">
+      <PageHead title="Contact the college">Choose whichever way suits you.</PageHead>
+      <div className="shell space-y-4 py-4 lg:py-5">
         {ways.length > 0 && (
-          <dl className="mb-8 text-lg">
+          <dl className="panel divide-y divide-line">
             {ways.map(([label, value]) => (
-              <div key={label} className="grid max-w-3xl border-t border-line py-4 last:border-b sm:grid-cols-[9rem_1fr]">
-                <dt className="font-semibold text-muted">{label}</dt>
+              <div key={label} className="grid px-4 py-2 sm:grid-cols-[9rem_1fr]">
+                <dt className="font-semibold text-forest">{label}</dt>
                 <dd className="[overflow-wrap:anywhere]">{value}</dd>
               </div>
             ))}
           </dl>
         )}
-        <div className="grid gap-4 md:grid-cols-[3fr_2fr]">
-          <section aria-labelledby="admission" className="flex flex-col items-start rounded-md bg-sun p-6 text-forest-deep lg:p-9">
-            <h2 id="admission" className="text-section font-bold">Questions about admission</h2>
-            <p className="mb-6 mt-2 max-w-[42ch] text-lg">Send your question with a phone number, and the college can contact you.</p>
-            <Link className="btn btn-primary mt-auto" href="/admissions">Ask about admission</Link>
-          </section>
-          <section aria-labelledby="else" className="flex flex-col items-start rounded-md bg-mint p-6 text-forest-deep lg:p-9">
-            <h2 id="else" className="text-section font-bold">Anything else</h2>
-            <p className="mb-6 mt-2 max-w-[36ch] text-lg">Write to the college on its Facebook page.</p>
-            <a className="btn btn-secondary mt-auto" href={college.facebook}><ExternalIcon /> Open Facebook page</a>
+        <div className="grid gap-4 md:grid-cols-2">
+          <AskPanel title="Questions about admission">
+            <p className="text-lg leading-snug">Send your question with a phone number, and the college can contact you.</p>
+          </AskPanel>
+          <section aria-labelledby="else" className="panel-info flex flex-col items-start gap-3 p-4 lg:p-5">
+            <h2 id="else" className="text-section font-semibold text-forest">Anything else</h2>
+            <p className="text-lg leading-snug">Write to the college on its Facebook page.</p>
+            <a className="btn btn-secondary mt-auto w-full" href={college.facebook}><ExternalIcon /> Open Facebook page</a>
           </section>
         </div>
       </div>

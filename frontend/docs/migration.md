@@ -37,7 +37,7 @@ The Express backend covered a full college management system with several roles.
 
 ## Visual design
 
-Colours, buttons and the painted border are defined in `app/globals.css`. The drawings are original, made for this site by `scripts/make-art.mjs` and inspired by Mithila painting, the art tradition of the Janakpur region. Each course has its own drawing and colour (`components/course-art.tsx`). Only the homepage picture moves by itself, once, and not when the visitor asks for reduced motion.
+Colours, buttons and surfaces are defined in `app/globals.css`. The geometric artwork is made for this site by `scripts/make-art.mjs`, in the green and orange of the college logo. Each course has its own tile and colour (`components/course-art.tsx`). Nothing moves on its own; menus and the photo viewer animate when opened, and not when the visitor asks for reduced motion.
 
 ## Page length at the same window size
 

@@ -74,12 +74,12 @@ export function InquiryForm({ programs, selected }: { programs: string[]; select
 
   if (received) {
     return (
-      <div className="rounded-md border-t-4 border-ember bg-mint p-5 sm:p-7">
-        <h2 ref={confirmation} tabIndex={-1} className="text-section font-bold text-forest outline-none">
+      <div className="panel-info p-4 lg:p-5">
+        <h2 ref={confirmation} tabIndex={-1} className="text-section font-semibold text-forest outline-none">
           Thank you. The college has received your inquiry.
         </h2>
         <p className="mt-2">This is a request for follow-up. It does not enroll you or hold a place.</p>
-        <div className="mt-4 flex flex-wrap gap-3">
+        <div className="mt-3 flex flex-wrap gap-2">
           <Link href="/notices" className="btn btn-primary">View notices</Link>
           <button type="button" className="btn btn-secondary" onClick={() => setReceived(false)}>Send another inquiry</button>
         </div>
@@ -88,28 +88,28 @@ export function InquiryForm({ programs, selected }: { programs: string[]; select
   }
 
   return (
-    <form noValidate onSubmit={submit} className="space-y-5 rounded-md border-t-4 border-ember bg-white p-4 shadow-[0_0_0_1px_var(--color-line)] sm:p-7">
+    <form noValidate onSubmit={submit} className="panel space-y-3 p-4 lg:p-5">
       <noscript><p>This form needs JavaScript. You can reach the college from the Contact page instead.</p></noscript>
       <FormMessage>{message}</FormMessage>
-      <div className="grid items-start gap-5 sm:grid-cols-2">
-      <Field name="fullName" label="Full name" error={errors.fullName}>
-        {(control) => <input {...control} type="text" autoComplete="name" required maxLength={100} className="input" />}
-      </Field>
-      <Field name="phone" label="Phone number" error={errors.phone}>
-        {(control) => <input {...control} type="tel" inputMode="tel" autoComplete="tel" required maxLength={40} className="input" />}
-      </Field>
+      <div className="grid items-start gap-x-4 gap-y-3 sm:grid-cols-2">
+        <Field name="fullName" label="Full name" error={errors.fullName}>
+          {(control) => <input {...control} type="text" autoComplete="name" required maxLength={100} className="input" />}
+        </Field>
+        <Field name="phone" label="Phone number" error={errors.phone}>
+          {(control) => <input {...control} type="tel" inputMode="tel" autoComplete="tel" required maxLength={40} className="input" />}
+        </Field>
+        <Field name="email" label="Email" optional error={errors.email}>
+          {(control) => <input {...control} type="email" inputMode="email" autoComplete="email" maxLength={254} className="input" />}
+        </Field>
+        <Field name="programInterest" label="Course you are interested in" optional error={errors.programInterest}>
+          {(control) => (programs.length ? (
+            <Dropdown {...control} label="Course you are interested in" defaultValue={selected || 'Undecided'}
+              options={['Undecided', ...programs].map((program) => ({ value: program, label: program }))} />
+          ) : (
+            <input {...control} type="text" maxLength={120} defaultValue={selected} className="input" />
+          ))}
+        </Field>
       </div>
-      <Field name="email" label="Email" optional error={errors.email}>
-        {(control) => <input {...control} type="email" inputMode="email" autoComplete="email" maxLength={254} className="input" />}
-      </Field>
-      <Field name="programInterest" label="Course you are interested in" optional error={errors.programInterest}>
-        {(control) => (programs.length ? (
-          <Dropdown {...control} label="Course you are interested in" defaultValue={selected || 'Undecided'}
-            options={['Undecided', ...programs].map((program) => ({ value: program, label: program }))} />
-        ) : (
-          <input {...control} type="text" maxLength={120} defaultValue={selected} className="input" />
-        ))}
-      </Field>
       <Field name="message" label="Your question" optional hint="Up to 1,000 characters. Please leave out ID numbers and documents." error={errors.message}>
         {(control) => <textarea {...control} rows={4} maxLength={1000} className="input" />}
       </Field>
@@ -118,7 +118,7 @@ export function InquiryForm({ programs, selected }: { programs: string[]; select
         <label>Leave this empty <input type="text" name="website" tabIndex={-1} autoComplete="off" /></label>
       </div>
       <div>
-        <label className="flex min-h-11 items-start gap-3 py-2">
+        <label className="flex min-h-11 items-start gap-3 py-1.5">
           <input type="checkbox" name="consent" required className="mt-0.5 size-6 shrink-0 accent-forest"
             aria-invalid={errors.consent ? true : undefined} aria-describedby={errors.consent ? 'consent-error' : undefined} />
           <span>I agree that the college may contact me about admission.</span>

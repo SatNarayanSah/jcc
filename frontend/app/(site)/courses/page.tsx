@@ -19,6 +19,8 @@ const ROWS: [string, (course: Course) => string | null][] = [
   ['Schedule', (course) => course.schedule],
 ];
 const UNKNOWN = 'Ask the college';
+/** The column someone arrived for. */
+const CHOSEN = 'bg-[#fdf4d9]';
 
 const Ask = ({ course }: { course: Course }) => (
   <Link href={`/admissions?course=${course.slug}`} className="btn btn-primary">
@@ -33,59 +35,69 @@ export default async function Courses({ searchParams }: PageProps<'/courses'>) {
     <>
       <PageHead title="Compare courses">See what each course covers, how long it takes and who can apply.</PageHead>
 
-      <div className="-mt-8 md:hidden">
+      <div className="shell space-y-2 pb-4 pt-2 md:hidden">
         {courses.map((course, index) => (
-          <details key={course.slug} id={course.slug} open={chosen ? course.slug === chosen : index === 0} className="group scroll-mt-16">
-            <summary className={`flex min-h-24 list-none items-center gap-4 px-4 py-3 [&::-webkit-details-marker]:hidden ${COURSE_COLOURS[course.art]}`}>
-              <CourseArt course={course} className="size-18 shrink-0" />
+          <details key={course.slug} id={course.slug} open={chosen ? course.slug === chosen : index === 0} className="page panel group scroll-mt-17">
+            <summary className={`flex min-h-18 list-none items-center gap-3 px-3 py-2 [&::-webkit-details-marker]:hidden ${COURSE_COLOURS[course.art]}`}>
+              <CourseArt course={course} className="size-14 shrink-0" />
               <span className="flex-1">
-                <span className="block text-xl font-bold leading-tight">{course.name}</span>
+                <span className="block font-display text-lg font-semibold leading-tight">{course.name}</span>
                 {course.duration && <span>{course.duration}</span>}
               </span>
               <span className="group-open:rotate-180"><ChevronDown /></span>
             </summary>
-            <dl className="space-y-3 px-4 py-5 text-lg">
+            <dl className="space-y-2 px-3 py-3">
               {ROWS.map(([label, read]) => (
-                <div key={label}>
-                  <dt className="font-bold text-forest">{label}</dt>
+                <div key={label} className="grid grid-cols-[7rem_1fr] gap-2">
+                  <dt className="font-semibold text-forest">{label}</dt>
                   <dd>{read(course) ?? UNKNOWN}</dd>
                 </div>
               ))}
             </dl>
-            <div className="px-4 pb-7"><Ask course={course} /></div>
+            <div className="px-3 pb-3 *:w-full"><Ask course={course} /></div>
           </details>
         ))}
       </div>
 
-      <div className="shell hidden pb-16 md:block">
-        <table className="w-full table-fixed border-collapse text-left text-lg">
-          <caption className="sr-only">Course comparison</caption>
-          <thead>
-            <tr>
-              <td className="w-32 lg:w-40" />
-              {courses.map((course) => (
-                <th key={course.slug} scope="col" className={`p-5 align-top lg:p-6 ${COURSE_COLOURS[course.art]}`}>
-                  <CourseArt course={course} className="mx-auto mb-4 h-auto w-full max-w-44" />
-                  <span className="text-2xl font-bold leading-tight">{course.name}</span>
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {ROWS.map(([label, read]) => (
-              <tr key={label} className="border-b border-line">
-                <th scope="row" className="py-4 pr-3 align-top font-bold text-forest">{label}</th>
+      <div className="shell hidden py-5 md:block">
+        <div className="panel overflow-hidden">
+          <table className="w-full table-fixed border-collapse text-left">
+            <caption className="sr-only">Course comparison</caption>
+            <thead>
+              <tr>
+                <td className="w-32 bg-leaf lg:w-40" />
                 {courses.map((course) => (
-                  <td key={course.slug} className={`px-5 py-4 align-top lg:px-6 ${read(course) ? '' : 'text-muted'} ${course.slug === chosen ? 'bg-leaf' : ''}`}>{read(course) ?? UNKNOWN}</td>
+                  <th key={course.slug} scope="col" className={`px-4 py-2.5 ${COURSE_COLOURS[course.art]}`}>
+                    <span className="flex items-center gap-3 max-lg:flex-col max-lg:items-start max-lg:gap-1">
+                      <CourseArt course={course} className="size-20 shrink-0" />
+                      <span className="font-display text-xl font-semibold leading-tight">{course.name}</span>
+                    </span>
+                  </th>
                 ))}
               </tr>
-            ))}
-            <tr>
-              <th scope="row" className="py-4 pr-3 font-bold text-forest">Questions</th>
-              {courses.map((course) => <td key={course.slug} className={`px-5 py-5 lg:px-6 ${course.slug === chosen ? 'bg-leaf' : ''}`}><Ask course={course} /></td>)}
-            </tr>
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {ROWS.map(([label, read]) => {
+                const values = courses.map((course) => read(course) ?? UNKNOWN);
+                // One answer for every course is said once, across all of them.
+                const shared = values.every((value) => value === values[0]);
+                return (
+                  <tr key={label} className="border-b border-line">
+                    <th scope="row" className="bg-leaf px-4 py-2.5 align-top font-semibold text-forest">{label}</th>
+                    {shared ? <td colSpan={courses.length} className="px-4 py-2.5">{values[0]}{values[0] === UNKNOWN ? ' about any course.' : ''}</td>
+                      : courses.map((course, index) => (
+                        <td key={course.slug} className={`px-4 py-2.5 align-top ${course.slug === chosen ? CHOSEN : ''}`}>{values[index]}</td>
+                      ))}
+                  </tr>
+                );
+              })}
+              <tr>
+                <th scope="row" className="bg-leaf px-4 py-2.5 font-semibold text-forest">Questions</th>
+                {courses.map((course) => <td key={course.slug} className={`px-4 py-2.5 ${course.slug === chosen ? CHOSEN : ''}`}><Ask course={course} /></td>)}
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </>
   );
