@@ -44,6 +44,8 @@ export const config = {
   directDb: database('DATABASE_URL_UNPOOLED', process.env.DATABASE_URL_UNPOOLED || text('DATABASE_URL').replace('-pooler.', '.')),
   host: text('API_HOST', '127.0.0.1'),
   port: int('API_PORT', 4000),
+  /** Set by Render on its own. Empty anywhere else, which turns the keep-awake request off. */
+  renderUrl: process.env.RENDER_EXTERNAL_URL ?? '',
   allowedOrigins: text('ALLOWED_ORIGINS', 'http://localhost:3000')
     .split(',')
     .map((origin) => origin.trim().replace(/\/$/, '')),

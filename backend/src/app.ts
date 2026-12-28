@@ -36,6 +36,12 @@ class HealthController {
     await this.db.query('SELECT 1');
     return { ok: true };
   }
+
+  /** For the keep-awake request. Stays away from the database, so that one can still sleep. */
+  @Get('awake')
+  awake() {
+    return { ok: true };
+  }
 }
 
 @Module({

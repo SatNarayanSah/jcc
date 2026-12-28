@@ -3,8 +3,11 @@ import { randomUUID } from 'node:crypto';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
+import { setTimeout } from 'node:timers/promises';
+import { Logger } from '@nestjs/common';
 import sharp from 'sharp';
 import { samplePdf } from '../src/cli/sample-pdf.js';
+import { keepAwake } from '../src/common/keep-awake.js';
 import { Client, PASSWORD, start } from './harness.js';
 
 let server: Awaited<ReturnType<typeof start>>;
@@ -43,6 +46,33 @@ describe('schema', () => {
     assert.deepEqual([restored, applied, log], [all.slice(0, 3), all.slice(3), all]);
     assert.match(refusal, /missing: documents\.pages/);
     assert.deepEqual(afterRefusal, []);
+  });
+});
+
+describe('keep-awake', () => {
+  it('answers without touching the database', async (t) => {
+    const query = t.mock.method(server.db, 'query');
+    assert.deepEqual((await visitor.get('/health/awake')).body, { ok: true });
+    assert.equal(query.mock.callCount(), 0);
+    assert.equal((await visitor.get('/health')).status, 200);
+    assert.equal(query.mock.callCount(), 1);
+  });
+
+  it('requests the public address repeatedly, survives failures and stops', async (t) => {
+    const urls: string[] = [];
+    t.mock.method(Logger.prototype, 'warn', () => undefined);
+    t.mock.method(globalThis, 'fetch', async (url: string) => {
+      urls.push(url);
+      if (urls.length === 1) throw new Error('offline');
+      return new Response('{}');
+    });
+    const stop = keepAwake('https://api.example.test/', 10);
+    while (urls.length < 3) await setTimeout(5);
+    stop();
+    const count = urls.length;
+    await setTimeout(50);
+    assert.equal(urls.length, count);
+    assert.deepEqual([...new Set(urls)], ['https://api.example.test/api/v1/health/awake']);
   });
 });
 

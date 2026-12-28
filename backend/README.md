@@ -21,7 +21,7 @@ npm run dev
 
 On its first start the API stores the website's first words and the logo (`src/content/content.initial.ts`, `initial-images/`). It never overwrites what staff saved later.
 
-The API is then at http://127.0.0.1:4000/api/v1. `GET /health` confirms the database is reachable. Start the site from `../frontend`.
+The API is then at http://127.0.0.1:4000/api/v1. `GET /health` confirms the database is reachable; `GET /health/awake` only that the API is running. Start the site from `../frontend`.
 
 ## Commands
 
@@ -48,6 +48,14 @@ See `.env.example`. Values already set in the environment win over the file.
 - `TRUST_PROXY_HOPS` is the number of proxies that add `X-Forwarded-For`. If it is wrong, all visitors share one rate limit, or can dodge it.
 - Rate limits are kept in memory, so run one API process.
 - `NODE_ENV=production` marks the session cookie `Secure`, so the site must use HTTPS.
+
+## Staying awake on Render
+
+Render puts a free service to sleep after 15 minutes without a request, and the next visitor waits up to a minute. On Render the API therefore requests its own `/api/v1/health/awake` every 5 minutes (`src/common/keep-awake.ts`). Render provides the address in `RENDER_EXTERNAL_URL`, so there is nothing to set up; elsewhere it is off.
+
+- It cannot wake a service that is already asleep or suspended. One visit does.
+- A workspace gets 750 free hours a month and one service that never sleeps uses up to 744. A second free web service in the same workspace would get both suspended until the next month.
+- Do not point an uptime monitor at `/health` every few minutes: it queries the database, which then never sleeps and uses up Neon's free compute hours. Use `/health/awake`.
 
 ## API
 
